@@ -1,0 +1,507 @@
+/* ==========================================================================
+   BOARDGAME — Dark Emerald Tabletop & Champagne Gold Landing Page
+   ========================================================================== */
+
+:root {
+  --bg-base: #070b0f;
+  --bg-elevated: rgba(15, 20, 28, 0.86);
+  --bg-card: rgba(16, 22, 30, 0.78);
+
+  --gold-bright: #f2d586;
+  --gold-main: #deb85e;
+  --gold-deep: #c49639;
+  --gold-border: rgba(224, 189, 108, 0.28);
+  --gold-border-hover: rgba(235, 198, 110, 0.82);
+
+  --ink-primary: #f2f4f8;
+  --ink-secondary: #9aa4b2;
+  --ink-muted: #707b8a;
+  --ink-on-gold: #1a1408;
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --container-max: 1080px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  background: var(--bg-base);
+  color: var(--ink-primary);
+  line-height: 1.6;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 68px;
+  background: linear-gradient(180deg, rgba(7, 11, 15, 0.78) 0%, rgba(7, 11, 15, 0) 100%);
+  transition: background-color 240ms var(--ease), border-color 240ms var(--ease);
+}
+
+.site-header.is-scrolled {
+  background: rgba(8, 12, 17, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(224, 189, 108, 0.16);
+}
+
+.header-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-emblem {
+  color: var(--gold-bright);
+  font-size: 0.95rem;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gold-bright);
+}
+
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-border);
+  background: rgba(12, 16, 22, 0.55);
+  color: var(--gold-bright);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+
+.header-cta:hover {
+  border-color: var(--gold-border-hover);
+  background: rgba(226, 185, 96, 0.12);
+}
+
+/* ==========================================================================
+   Hero Section (Full-Bleed Dark Emerald Tabletop)
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 0 88px;
+  overflow: hidden;
+}
+
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #09130f;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(7, 11, 15, 0.42) 0%,
+      rgba(7, 11, 15, 0.62) 60%,
+      #070b0f 100%
+    ),
+    radial-gradient(
+      ellipse 72% 65% at 50% 42%,
+      rgba(10, 26, 19, 0.16) 0%,
+      rgba(5, 8, 12, 0.72) 100%
+    ),
+    url('../assets/images/tabletop-bg.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 680px;
+}
+
+.hero-eyebrow {
+  margin: 0 0 16px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(242, 213, 134, 0.82);
+}
+
+.hero-title {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  line-height: 1.1;
+  color: var(--gold-bright);
+  text-shadow: 0 4px 32px rgba(240, 206, 120, 0.28);
+}
+
+.hero-desc {
+  margin: 0 0 34px;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--ink-secondary);
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+}
+
+/* Primary Metallic Gold CTA Button */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 50px;
+  padding: 0 32px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ink-on-gold);
+  background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold-deep) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 224, 0.6),
+    0 10px 28px rgba(196, 150, 57, 0.28);
+  transition:
+    transform 180ms var(--ease),
+    filter 180ms var(--ease),
+    box-shadow 180ms var(--ease);
+}
+
+.btn-gold:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 232, 0.72),
+    0 14px 34px rgba(222, 184, 94, 0.36);
+}
+
+.btn-gold:active {
+  transform: translateY(0);
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  padding: 8px;
+}
+
+.scroll-cue-line {
+  display: block;
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(180deg, rgba(242, 213, 134, 0.65), transparent);
+}
+
+/* ==========================================================================
+   Games Selection Section
+   ========================================================================== */
+
+.games-section {
+  position: relative;
+  scroll-margin-top: 68px;
+  padding: 64px 0 96px;
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(20, 48, 36, 0.24) 0%, transparent 70%),
+    var(--bg-base);
+}
+
+.section-divider {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(224, 189, 108, 0.42) 50%,
+    transparent 100%
+  );
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.section-eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-main);
+}
+
+.section-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.8vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.game-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 26px 24px 22px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
+  transition:
+    transform 220ms var(--ease),
+    border-color 220ms var(--ease),
+    background 220ms var(--ease),
+    box-shadow 220ms var(--ease);
+}
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-border-hover);
+  background: linear-gradient(
+    180deg,
+    rgba(226, 185, 96, 0.13) 0%,
+    rgba(16, 22, 30, 0.92) 72%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 175, 0.18),
+    0 18px 40px rgba(0, 0, 0, 0.52);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--gold-main);
+  transition: border-color 220ms var(--ease), background-color 220ms var(--ease), color 220ms var(--ease);
+}
+
+.game-card:hover .card-icon {
+  border-color: rgba(235, 198, 110, 0.45);
+  background: rgba(226, 185, 96, 0.12);
+  color: var(--gold-bright);
+}
+
+.card-status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.game-card.is-ready .card-status {
+  color: var(--gold-bright);
+}
+
+.card-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.card-en {
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.card-desc {
+  margin: 0 0 22px;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.card-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.card-players {
+  color: var(--ink-muted);
+}
+
+.card-action {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: color 180ms var(--ease), transform 180ms var(--ease);
+}
+
+.game-card:hover .card-action {
+  color: var(--gold-bright);
+  transform: translateX(2px);
+}
+
+/* ==========================================================================
+   Footer & Toast
+   ========================================================================== */
+
+.site-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 28px 0 36px;
+}
+
+.footer-inner {
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: rgba(12, 16, 22, 0.94);
+  border: 1px solid var(--gold-border);
+  color: var(--gold-bright);
+  font-size: 0.84rem;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .game-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 0 18px;
+  }
+
+  .hero {
+    min-height: 72vh;
+    padding: 108px 0 72px;
+  }
+
+  .hero-desc {
+    font-size: 0.94rem;
+  }
+
+  .games-section {
+    padding: 48px 0 72px;
+  }
+
+  .game-grid {
+    grid-template-columns: 1fr;
+  }
+}

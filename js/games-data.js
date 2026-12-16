@@ -1,0 +1,67 @@
+/**
+ * 보드게임 목록
+ * 새 게임을 추가할 때 아래 배열에 항목을 추가하고,
+ * 게임 파일을 연결한 뒤 ready 값을 true로 변경하세요.
+ */
+window.BOARDGAMES = [
+  {
+    id: 'splendor',
+    title: '스플렌더',
+    en: 'SPLENDOR',
+    description: '보석을 모아 개발 카드를 확보하고 귀족의 후원을 얻는 전략 게임',
+    players: '2~4인',
+    icon: 'gem',
+    entry: 'games/splendor/index.html',
+    ready: false,
+  },
+  {
+    id: 'omok',
+    title: '오목',
+    en: 'GOMOKU',
+    description: '흑과 백 돌을 번갈아 놓아 다섯 줄을 먼저 완성하는 추상 전략 게임',
+    players: '2인',
+    icon: 'stones',
+    entry: 'games/omok/index.html',
+    ready: false,
+  },
+  {
+    id: 'chess',
+    title: '체스',
+    en: 'CHESS',
+    description: '여섯 종류의 기물로 상대 킹을 체크메이트로 이끄는 정통 두뇌 대결',
+    players: '2인',
+    icon: 'crown',
+    entry: 'games/chess/index.html',
+    ready: false,
+  },
+  {
+    id: 'othello',
+    title: '오델로',
+    en: 'OTHELLO',
+    description: '상대의 돌을 양쪽에서 감싸 뒤집으며 판세를 역전시키는 전략 보드게임',
+    players: '2인',
+    icon: 'discs',
+    entry: 'games/othello/index.html',
+    ready: false,
+  },
+  {
+    id: 'yutnori',
+    title: '윷놀이',
+    en: 'YUTNORI',
+    description: '윷을 던져 말을 업고 잡으며 지름길로 완주하는 전통 파티 게임',
+    players: '2~4인',
+    icon: 'dice',
+    entry: 'games/yutnori/index.html',
+    ready: false,
+  },
+  {
+    id: 'code-breaker',
+    title: '코드 브레이커',
+    en: 'CODE BREAKER',
+    description: '공개된 단서를 조합해 상대의 숨겨진 숫자 타일을 추리하는 심리전',
+    players: '2~4인',
+    icon: 'key',
+    entry: 'games/code-breaker/index.html',
+    ready: false,
+  },
+];
