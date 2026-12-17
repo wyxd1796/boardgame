@@ -155,10 +155,10 @@ export class SplendorScene3D {
     // Cached card edge & affordable border glow materials
     this.cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xebe0c6, roughness: 0.7 });
     this.affordableCardEdgeMat = new THREE.MeshStandardMaterial({
-      color: 0xf7e193,
+      color: 0xf9e7a2,
       emissive: 0xf5c542,
-      emissiveIntensity: 0.42,
-      roughness: 0.32,
+      emissiveIntensity: 0.63,
+      roughness: 0.3,
       metalness: 0.38,
     });
     this.cardGlowTex = getCardBorderGlowTexture();
@@ -716,8 +716,9 @@ export class SplendorScene3D {
         if (affordable) {
           const glowMat = new THREE.MeshBasicMaterial({
             map: this.cardGlowTex,
+            color: new THREE.Color(1.18, 1.14, 1.0),
             transparent: true,
-            opacity: 0.62,
+            opacity: 0.85,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             side: THREE.DoubleSide,
@@ -1056,11 +1057,11 @@ export class SplendorScene3D {
     // Gentle breathing shimmer on affordable card borders
     if (this.affordableGlows.length > 0) {
       const edgePulse = 0.5 + 0.5 * Math.sin(t * 2.2);
-      this.affordableCardEdgeMat.emissiveIntensity = 0.32 + edgePulse * 0.22;
+      this.affordableCardEdgeMat.emissiveIntensity = 0.48 + edgePulse * 0.33;
       for (const g of this.affordableGlows) {
         const isHovered = g.cardMesh === this.hoveredObject;
         const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + g.phase);
-        g.mat.opacity = isHovered ? 0.92 : 0.44 + pulse * 0.3;
+        g.mat.opacity = isHovered ? 1.0 : 0.66 + pulse * 0.32;
       }
     }
 

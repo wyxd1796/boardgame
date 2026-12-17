@@ -753,18 +753,18 @@ html, body {
   z-index: 5;
 }
 .reserved-thumb.affordable {
-  border-color: var(--gold-bright);
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.55), 0 0 16px rgba(250, 204, 21, 0.3);
+  border-color: #fef08a;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.82), 0 0 24px rgba(250, 204, 21, 0.45);
   animation: affordableBorderGlow 2.6s ease-in-out infinite;
 }
 @keyframes affordableBorderGlow {
   0%, 100% {
-    border-color: rgba(253, 224, 71, 0.72);
-    box-shadow: 0 0 6px rgba(250, 204, 21, 0.4), 0 0 12px rgba(250, 204, 21, 0.18);
+    border-color: rgba(254, 240, 138, 0.88);
+    box-shadow: 0 0 9px rgba(250, 204, 21, 0.6), 0 0 18px rgba(250, 204, 21, 0.28);
   }
   50% {
-    border-color: #fef08a;
-    box-shadow: 0 0 11px rgba(254, 240, 138, 0.78), 0 0 20px rgba(250, 204, 21, 0.42);
+    border-color: #fef9c3;
+    box-shadow: 0 0 16px rgba(254, 240, 138, 0.98), 0 0 28px rgba(250, 204, 21, 0.64), inset 0 0 6px rgba(254, 249, 195, 0.4);
   }
 }
 .reserved-empty {

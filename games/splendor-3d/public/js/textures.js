@@ -620,10 +620,10 @@ export function getCardBorderGlowTexture() {
 
   // 1. Soft feathered outer golden aura along the card perimeter
   ctx.save();
-  ctx.strokeStyle = 'rgba(254, 240, 138, 0.52)';
-  ctx.lineWidth = 9;
-  ctx.shadowColor = 'rgba(250, 204, 21, 0.9)';
-  ctx.shadowBlur = 20;
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.74)';
+  ctx.lineWidth = 10.5;
+  ctx.shadowColor = 'rgba(250, 204, 21, 1)';
+  ctx.shadowBlur = 22;
   ctx.beginPath();
   ctx.roundRect(pad, pad, cardW, cardH, 6);
   ctx.stroke();
@@ -641,14 +641,15 @@ export function getCardBorderGlowTexture() {
   ctx.fill();
   ctx.restore();
 
-  // 3. Crisp delicate luminous rim tracing the card's border
+  // 3. Crisp luminous rim tracing the card's border
   ctx.save();
-  ctx.strokeStyle = 'rgba(255, 250, 220, 0.92)';
-  ctx.lineWidth = 3.5;
-  ctx.shadowColor = 'rgba(250, 204, 21, 0.95)';
-  ctx.shadowBlur = 8;
+  ctx.strokeStyle = 'rgba(255, 252, 230, 1)';
+  ctx.lineWidth = 4.6;
+  ctx.shadowColor = 'rgba(253, 224, 71, 1)';
+  ctx.shadowBlur = 11;
   ctx.beginPath();
   ctx.roundRect(pad, pad, cardW, cardH, 5);
+  ctx.stroke();
   ctx.stroke();
   ctx.restore();
 
