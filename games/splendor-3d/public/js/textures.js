@@ -601,6 +601,62 @@ export function getCardFaceTexture(cardId) {
   return tex;
 }
 
+/** Soft warm-gold luminous border halo texture for affordable cards */
+export function getCardBorderGlowTexture() {
+  const key = 'cardBorderGlow';
+  if (textureCache.has(key)) return textureCache.get(key);
+
+  // Exact 200 px/unit mapping for PlaneGeometry(CARD_W + 0.28, CARD_H + 0.28) = (1.76, 2.36)
+  const w = 352;
+  const h = 472;
+  const pad = 28; // 0.14 world units on each side
+  const cardW = w - pad * 2; // 296 (1.48 * 200)
+  const cardH = h - pad * 2; // 416 (2.08 * 200)
+
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+
+  // 1. Soft feathered outer golden aura along the card perimeter
+  ctx.save();
+  ctx.strokeStyle = 'rgba(254, 240, 138, 0.52)';
+  ctx.lineWidth = 9;
+  ctx.shadowColor = 'rgba(250, 204, 21, 0.9)';
+  ctx.shadowBlur = 20;
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, cardW, cardH, 6);
+  ctx.stroke();
+  ctx.stroke();
+  ctx.restore();
+
+  // 2. Keep interior of the card face completely clear so artwork & cost pips stay crisp
+  ctx.save();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = '#000000';
+  ctx.shadowColor = '#000000';
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.roundRect(pad + 8, pad + 8, cardW - 16, cardH - 16, 4);
+  ctx.fill();
+  ctx.restore();
+
+  // 3. Crisp delicate luminous rim tracing the card's border
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255, 250, 220, 0.92)';
+  ctx.lineWidth = 3.5;
+  ctx.shadowColor = 'rgba(250, 204, 21, 0.95)';
+  ctx.shadowBlur = 8;
+  ctx.beginPath();
+  ctx.roundRect(pad, pad, cardW, cardH, 5);
+  ctx.stroke();
+  ctx.restore();
+
+  const tex = makeCanvasTexture(canvas);
+  textureCache.set(key, tex);
+  return tex;
+}
+
 /** Card Back Texture per Tier (1, 2, 3) */
 export function getCardBackTexture(tier) {
   const key = `cardBack:${tier}`;

@@ -11,6 +11,7 @@ import { CARDS_BY_ID, COLORS, GEM_META, TOKENS } from './data.js';
 import { canAffordCard } from './engine.js';
 import {
   getCardBackTexture,
+  getCardBorderGlowTexture,
   getCardFaceTexture,
   getNobleTexture,
   getTableFeltTexture,
@@ -146,12 +147,22 @@ export class SplendorScene3D {
 
     // Reusable geometries
     this.cardGeo = new THREE.BoxGeometry(CARD_W, CARD_D, CARD_H);
+    this.cardGlowGeo = new THREE.PlaneGeometry(CARD_W + 0.28, CARD_H + 0.28);
     this.nobleGeo = new THREE.BoxGeometry(NOBLE_S, NOBLE_D, NOBLE_S);
     this.chipGeo = new THREE.CylinderGeometry(CHIP_R, CHIP_R * 1.02, CHIP_H, 36);
     this.glowRingGeo = new THREE.RingGeometry(CHIP_R * 1.06, CHIP_R * 1.24, 36);
 
-    // Cached card edge material
+    // Cached card edge & affordable border glow materials
     this.cardEdgeMat = new THREE.MeshStandardMaterial({ color: 0xebe0c6, roughness: 0.7 });
+    this.affordableCardEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xf7e193,
+      emissive: 0xf5c542,
+      emissiveIntensity: 0.42,
+      roughness: 0.32,
+      metalness: 0.38,
+    });
+    this.cardGlowTex = getCardBorderGlowTexture();
+    this.affordableGlows = [];
     this.nobleEdgeMat = new THREE.MeshStandardMaterial({ color: 0xc89b3c, roughness: 0.35, metalness: 0.65 });
 
     // State caches for visual updates
@@ -384,7 +395,7 @@ export class SplendorScene3D {
   }
 
   /** Creates a 3D development card mesh */
-  _createCardMesh(cardId, faceUp = true, tierOverride = null) {
+  _createCardMesh(cardId, faceUp = true, tierOverride = null, affordable = false) {
     const tier = tierOverride ?? CARDS_BY_ID[cardId].tier;
     const faceTex = cardId ? getCardFaceTexture(cardId) : getCardBackTexture(tier);
     const backTex = getCardBackTexture(tier);
@@ -400,13 +411,14 @@ export class SplendorScene3D {
       roughness: 0.4,
       metalness: 0.05,
     });
+    const edgeMat = affordable ? this.affordableCardEdgeMat : this.cardEdgeMat;
     const materials = [
-      this.cardEdgeMat,
-      this.cardEdgeMat,
+      edgeMat,
+      edgeMat,
       topMat,
       botMat,
-      this.cardEdgeMat,
-      this.cardEdgeMat,
+      edgeMat,
+      edgeMat,
     ];
     const mesh = new THREE.Mesh(this.cardGeo, materials);
     mesh.castShadow = true;
@@ -614,7 +626,10 @@ export class SplendorScene3D {
     this.interactiveObjects = [];
 
     const activePlayer = view.players[view.currentPlayerIndex];
-    const isViewerTurn = viewerId == null || activePlayer.id === viewerId;
+    const isViewerTurn =
+      (viewerId == null || activePlayer.id === viewerId) &&
+      !activePlayer.isAI &&
+      view.phase !== 'FINISHED';
     const viewerPlayer = view.players.find((p) => p.id === viewerId) || activePlayer;
 
     this._syncDecks(view, isViewerTurn && view.phase === 'ACTION' && activePlayer.reservedCount < 3);
@@ -667,6 +682,10 @@ export class SplendorScene3D {
   }
 
   _syncMarket(view, viewerPlayer, canAct) {
+    for (const g of this.affordableGlows) {
+      g.mat.dispose();
+    }
+    this.affordableGlows = [];
     this._clearGroup(this.marketGroup);
     this.marketCardMeshes = {};
 
@@ -679,10 +698,10 @@ export class SplendorScene3D {
         if (!cardId) continue;
 
         const x = BOARD_LAYOUT.marketXs[slot];
-        const mesh = this._createCardMesh(cardId, true, tier);
+        const affordable = canAct && canAffordCard(viewerPlayer, cardId);
+        const mesh = this._createCardMesh(cardId, true, tier, affordable);
         mesh.position.set(x, CARD_D / 2 + 0.006, z);
 
-        const affordable = canAct && canAffordCard(viewerPlayer, cardId);
         mesh.userData = {
           kind: 'marketCard',
           cardId,
@@ -693,20 +712,28 @@ export class SplendorScene3D {
           interactive: true,
         };
 
-        // Subtle gleaming golden aura under affordable cards!
+        // Subtle gleaming golden border halo on affordable cards during viewer's turn
         if (affordable) {
-          const glowFrame = new THREE.Mesh(
-            new THREE.PlaneGeometry(CARD_W + 0.14, CARD_H + 0.14),
-            new THREE.MeshBasicMaterial({
-              color: 0xfacc15,
-              transparent: true,
-              opacity: 0.32,
-              side: THREE.DoubleSide,
-            })
-          );
+          const glowMat = new THREE.MeshBasicMaterial({
+            map: this.cardGlowTex,
+            transparent: true,
+            opacity: 0.62,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+          });
+          const glowFrame = new THREE.Mesh(this.cardGlowGeo, glowMat);
           glowFrame.rotation.x = -Math.PI / 2;
-          glowFrame.position.set(x, 0.007, z);
-          this.marketGroup.add(glowFrame);
+          glowFrame.position.set(0, CARD_D / 2 + 0.004, 0);
+          glowFrame.renderOrder = 2;
+          glowFrame.raycast = () => {};
+          mesh.add(glowFrame);
+
+          this.affordableGlows.push({
+            mat: glowMat,
+            cardMesh: mesh,
+            phase: slot * 0.65 + tier * 0.9,
+          });
         }
 
         this.marketGroup.add(mesh);
@@ -1023,6 +1050,17 @@ export class SplendorScene3D {
           ud.interactive;
         const targetY = ud.baseY + (stackHovered ? 0.18 : 0);
         obj.position.y += (targetY - obj.position.y) * Math.min(1, dt * 15);
+      }
+    }
+
+    // Gentle breathing shimmer on affordable card borders
+    if (this.affordableGlows.length > 0) {
+      const edgePulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+      this.affordableCardEdgeMat.emissiveIntensity = 0.32 + edgePulse * 0.22;
+      for (const g of this.affordableGlows) {
+        const isHovered = g.cardMesh === this.hoveredObject;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + g.phase);
+        g.mat.opacity = isHovered ? 0.92 : 0.44 + pulse * 0.3;
       }
     }
 

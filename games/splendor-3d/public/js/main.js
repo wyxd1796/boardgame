@@ -896,13 +896,14 @@ class SplendorApp {
 
     // Bottom Reserved Cards Rack (for viewer)
     const rack = $('reserved-rack');
+    const canBuyNow = humanTurn && view.phase === 'ACTION';
     const slots = [0, 1, 2];
     rack.innerHTML = slots
       .map((i) => {
         const entry = viewer.reserved[i];
         if (!entry) return `<div class="reserved-empty">${i + 1}</div>`;
         const imgUrl = entry.cardId ? getCardDataUrl(entry.cardId) : getCardBackDataUrl(entry.tier);
-        const afford = entry.cardId && canAffordCard(viewer, entry.cardId);
+        const afford = canBuyNow && entry.cardId && canAffordCard(viewer, entry.cardId);
         return `<div class="reserved-thumb ${afford ? 'affordable' : ''}" data-idx="${i}" style="background-image:url('${imgUrl}')"></div>`;
       })
       .join('');
