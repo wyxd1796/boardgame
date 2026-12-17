@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>자정의 신호 — 아컴호러형 3D 테이블탑 보드게임</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Global Ornate Brass Header -->
+    <header class="topbar">
+      <div class="brand" id="btnHomeLogo" title="로비로 이동">
+        <span class="brand-sigil">✦</span>
+        <div>
+          <div class="brand-title">ARKHAM LCG · 자정의 신호</div>
+          <div class="brand-sub">3D 테이블탑 협력 카드 보드게임</div>
+        </div>
+      </div>
+
+      <div class="topbar-center" id="sessionHudBar" style="display:none;">
+        <span class="hud-pill" id="hudScenarioName">폐쇄된 중앙역</span>
+        <span class="hud-pill accent" id="hudRound">라운드 1</span>
+        <div class="phase-strip" id="hudPhaseStrip">
+          <span data-phase="mythos">신화</span>
+          <span data-phase="investigation">조사</span>
+          <span data-phase="enemy">적</span>
+          <span data-phase="upkeep">정리</span>
+        </div>
+        <div class="cam-strip" title="3D 카메라 시점 전환 (마우스 드래그 회전 · 휠 확대)">
+          <button class="cam-btn active" data-cam="overview">전체 테이블</button>
+          <button class="cam-btn" data-cam="focus_map">지도 집중</button>
+          <button class="cam-btn" data-cam="dramatic">시네마틱</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm mobile-cam-btn" id="btnMobileCamCycle" style="display:none;" title="3D 시점 전환">🎥</button>
+        <button class="btn btn-ghost btn-sm" id="btnToggleSound" title="효과음 켜기/끄기"><span class="ico">🔊</span><span class="lbl"> 효과음</span></button>
+        <button class="btn btn-ghost btn-sm hide-xs" id="btnToggleAmbience" title="배경 앰비언스 켜기/끄기">🌧 앰비언스</button>
+        <button class="btn btn-ghost btn-sm" id="btnChaosBag" style="display:none;"><span class="ico">🎲</span><span class="lbl"> 혼돈 주머니</span></button>
+        <button class="btn btn-ghost btn-sm" id="btnEventLog" style="display:none;"><span class="ico">📜</span><span class="lbl"> 로그</span></button>
+        <button class="btn btn-ghost btn-sm hide-xs" id="btnCardCodex">📖 도감</button>
+        <button class="btn btn-ghost btn-sm hide-xs" id="btnRulesHelp">규칙</button>
+        <button class="btn btn-outline btn-sm" id="btnBackToLobby" style="display:none;">로비</button>
+      </div>
+    </header>
+
+    <!-- Toast Banner -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- ==================== VIEW 1: 1920s NOIR LOBBY ==================== -->
+    <main id="viewLobby" class="view-container lobby-view">
+      <section class="hero-card">
+        <div class="hero-ornament"></div>
+        <div class="hero-badge">THREE.JS PHYSICAL TABLETOP · ORIGINAL DEMO CAMPAIGN v1.0</div>
+        <h1>자정의 신호 <span class="hero-en">MIDNIGHT SIGNAL</span></h1>
+        <p class="hero-desc">
+          황동 가스등이 흔들리는 마호가니 테이블 위에서 펼쳐지는 아컴호러형 협력 카드게임.
+          3D 장소 카드를 뒤집어 단서를 발견하고, 손패 부채꼴에서 카드를 투입해 벨벳 혼돈 주머니를 열어보세요.
+        </p>
+      </section>
+
+      <div class="lobby-grid">
+        <section class="panel brass-panel">
+          <div class="panel-header">
+            <h2>새 조사 시작</h2>
+            <span class="badge">1~4인 협력 · 3D 테이블탑 · AI 동료</span>
+          </div>
+
+          <div class="form-row">
+            <label>게임 모드</label>
+            <div class="segmented" id="segMode">
+              <button class="seg-btn active" data-value="campaign">2부작 캠페인 (XP 업그레이드 포함)</button>
+              <button class="seg-btn" data-value="standalone">독립 시나리오</button>
+            </div>
+          </div>
+
+          <div class="form-row two-col">
+            <div>
+              <label for="selDifficulty">난이도</label>
+              <select id="selDifficulty">
+                <option value="easy">쉬움 (Easy)</option>
+                <option value="standard" selected>보통 (Standard)</option>
+                <option value="hard">어려움 (Hard)</option>
+              </select>
+            </div>
+            <div>
+              <label for="selProfile">규칙 프로필</label>
+              <select id="selProfile">
+                <option value="demo" selected>데모 프로필 (v1.0)</option>
+                <option value="legacy">Chapter 1 (기존판)</option>
+                <option value="chapter2">Chapter 2 (2026 신판)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" id="rowRoute" style="display:none;">
+            <label for="selRoute">시나리오 경로 (매개변수)</label>
+            <select id="selRoute">
+              <option value="normal" selected>일반 경로 (1부 기본)</option>
+              <option value="alternate">변이된 선로 (초기 적+파멸 추가)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label>조사자 선택</label>
+            <div id="investigatorPicker" class="inv-picker"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="chkAddAiAlly" />
+              <span>협력 AI 동료 조사자 추가 (2인 파티로 진행)</span>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary btn-lg" id="btnStartGame">✦ 3D 테이블에 착석하여 조사 시작</button>
+            <button class="btn btn-outline" id="btnCreateRoom">멀티플레이 방 만들기</button>
+          </div>
+        </section>
+
+        <div class="lobby-side">
+          <section class="panel brass-panel">
+            <div class="panel-header">
+              <h2>멀티플레이 방 참가</h2>
+              <span class="badge" id="lanIpBadge">LAN 지원</span>
+            </div>
+            <div class="join-row">
+              <input type="text" id="inpPlayerName" placeholder="닉네임" value="조사자 1" maxlength="16" />
+              <input type="text" id="inpRoomCode" placeholder="코드 4자리" maxlength="4" style="text-transform:uppercase;width:115px;" />
+              <button class="btn btn-secondary" id="btnJoinRoom">참가</button>
+            </div>
+            <div id="activeRoomPanel" style="display:none;" class="room-box"></div>
+          </section>
+
+          <section class="panel brass-panel">
+            <div class="panel-header">
+              <h2>저장된 캠페인 & 세션 이어하기</h2>
+              <button class="btn btn-ghost btn-xs" id="btnRefreshSaves">새로고침</button>
+            </div>
+            <div id="savedList" class="saved-list">
+              <div class="empty-hint">저장된 진행 기록이 없습니다.</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 2: FULL-VIEWPORT 3D PHYSICAL TABLETOP ==================== -->
+    <main id="viewGame" class="tabletop-stage" style="display:none;">
+      <!-- Full-bleed WebGL 3D Tabletop Canvas -->
+      <div id="threeCanvasHost" class="three-canvas-host"></div>
+
+      <!-- Subtle Vignette + Camera Hint -->
+      <div class="tabletop-vignette"></div>
+      <div class="camera-hint">🖱 드래그: 테이블 시점 회전 · 휠: 확대/축소 · 3D 카드/적/혼돈 주머니 직접 클릭</div>
+
+      <!-- Mobile Compact Status Ribbon (<= 880px only) -->
+      <div class="mobile-status-ribbon" id="mobileStatusRibbon"></div>
+
+      <!-- Floating Top-Left: Compact Agenda, Act & Field Flags Overlay (Desktop) -->
+      <div class="hud-float-top">
+        <div class="float-card agenda-float" id="agendaCardBox"></div>
+        <div class="float-card act-float" id="actCardBox"></div>
+        <div class="float-card status-float" id="statusSummaryBox"></div>
+      </div>
+
+      <!-- Floating 3D Hover Tooltip & Contextual Click Radial Popover -->
+      <div id="tableHoverTip" class="table-hover-tip" style="display:none;"></div>
+      <div id="tableContextMenu" class="table-context-menu" style="display:none;"></div>
+
+      <!-- Floating Right-Top: Party Mini Status Strip -->
+      <div class="hud-float-party" id="partyPanel"></div>
+
+      <!-- Bottom Foreground Physical Player Desk -->
+      <section class="player-desk" id="playerDesk" data-mobile-tab="actions">
+        <!-- Mobile Thumb Tab Bar (<= 880px only) -->
+        <div class="mobile-desk-nav" id="mobileDeskNav">
+          <button class="mtab-btn active" data-mtab="actions">⚙ 행동</button>
+          <button class="mtab-btn" data-mtab="hand" id="mtabHandBtn">🃏 손패</button>
+          <button class="mtab-btn" data-mtab="board">🕵️ 조사자</button>
+          <button class="mtab-collapse-btn" id="btnCollapseDesk" title="테이블 크게 보기">⌄</button>
+        </div>
+
+        <!-- Left Wing: Physical Investigator Board + Play/Threat Trays -->
+        <div class="desk-left">
+          <div class="investigator-board" id="myInvestigatorBoard"></div>
+          <div class="mat-trays">
+            <div class="tray-box">
+              <div class="tray-head">
+                <span>🛡 플레이 영역</span>
+                <span id="slotSummary" class="slot-mini"></span>
+              </div>
+              <div id="playAreaCards" class="mini-card-strip"></div>
+            </div>
+            <div class="tray-box threat-tray">
+              <div class="tray-head">
+                <span>⚔ 위협 영역</span>
+                <span id="aooWarning" class="aoo-badge" style="display:none;">⚠ 틈새 공격!</span>
+              </div>
+              <div id="threatAreaCards" class="mini-card-strip"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Wing: Curved 3D-Perspective Physical Hand Fan -->
+        <div class="desk-center">
+          <div class="hand-bar-head">
+            <span id="handHeader">내 손패</span>
+            <span id="deckCounters" class="deck-counters"></span>
+          </div>
+          <div id="handCards" class="hand-fan"></div>
+        </div>
+
+        <!-- Right Wing: Brass Action Console (Quick Location Moves + Core Actions) -->
+        <div class="desk-right" id="actionPanel"></div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 3: LEATHER-BOUND CAMPAIGN JOURNAL ==================== -->
+    <main id="viewCampaign" class="view-container campaign-view" style="display:none;">
+      <div class="panel brass-panel campaign-header-panel" id="campaignHeaderPanel"></div>
+      <div class="campaign-grid">
+        <section class="panel brass-panel" id="campaignGraphPanel"></section>
+        <section class="panel brass-panel" id="campaignUpgradePanel"></section>
+      </div>
+    </main>
+
+    <!-- ==================== INTERACTIVE MODAL / SKILL TEST TRAY ==================== -->
+    <div id="modalBackdrop" class="modal-backdrop" style="display:none;">
+      <div class="modal-box" id="modalBox"></div>
+    </div>
+
+    <!-- Drawer for Event Log -->
+    <aside id="eventLogDrawer" class="drawer" style="display:none;">
+      <div class="drawer-header">
+        <h3>📜 사건 및 판정 기록</h3>
+        <button class="btn btn-ghost btn-xs" id="btnCloseDrawer">닫기</button>
+      </div>
+      <div id="eventLogList" class="event-log-list"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

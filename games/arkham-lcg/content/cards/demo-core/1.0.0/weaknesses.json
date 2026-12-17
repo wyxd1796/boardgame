@@ -1,0 +1,66 @@
+[
+  {
+    "id": "demo:card:obsessive_doubt",
+    "revision": "1.0.0",
+    "title_id": "demo:title:obsessive_doubt",
+    "card_type": "treachery",
+    "subtypes": ["weakness", "signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["madness"],
+        "revelation_effects": [
+          { "op": "deal_horror", "target": { "var": "actor" }, "amount": 2, "direct": false }
+        ]
+      }
+    ],
+    "text_key": "demo.card.obsessive_doubt",
+    "art_key": "weakness_madness",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.effects"]
+  },
+  {
+    "id": "demo:card:old_wound",
+    "revision": "1.0.0",
+    "title_id": "demo:title:old_wound",
+    "card_type": "treachery",
+    "subtypes": ["weakness", "signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["injury"],
+        "revelation_effects": [
+          { "op": "deal_damage", "target": { "var": "actor" }, "amount": 2, "direct": true }
+        ]
+      }
+    ],
+    "text_key": "demo.card.old_wound",
+    "art_key": "weakness_injury",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.effects"]
+  },
+  {
+    "id": "demo:card:astral_fracture",
+    "revision": "1.0.0",
+    "title_id": "demo:title:astral_fracture",
+    "card_type": "treachery",
+    "subtypes": ["weakness", "signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["curse"],
+        "revelation_effects": [
+          { "op": "deal_horror", "target": { "var": "actor" }, "amount": 1, "direct": true },
+          { "op": "spend_resource", "target": { "var": "actor" }, "amount": 2, "allow_partial": true }
+        ]
+      }
+    ],
+    "text_key": "demo.card.astral_fracture",
+    "art_key": "weakness_curse",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.effects"]
+  }
+]

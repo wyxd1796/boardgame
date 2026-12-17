@@ -1,0 +1,54 @@
+[
+  {
+    "id": "demo:card:station_agenda_1",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_agenda_1",
+    "card_type": "agenda",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "sequence_key": "1a",
+        "threshold": 5
+      },
+      {
+        "face_id": "back",
+        "sequence_key": "1b",
+        "reverse_face_effects": [
+          { "op": "spawn", "card_ref": { "id": "demo:card:shadow_stalker", "revision": "1.0.0" }, "location": "waiting_hall" }
+        ]
+      }
+    ],
+    "text_key": "demo.card.station_agenda_1",
+    "art_key": "agenda_1",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.progress", "core.enemies"]
+  },
+  {
+    "id": "demo:card:station_agenda_2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_agenda_2",
+    "card_type": "agenda",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "sequence_key": "2a",
+        "threshold": 7
+      },
+      {
+        "face_id": "back",
+        "sequence_key": "2b",
+        "reverse_face_effects": [
+          { "op": "end_scenario", "resolution_id": "abandoned" }
+        ]
+      }
+    ],
+    "text_key": "demo.card.station_agenda_2",
+    "art_key": "agenda_2",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.progress"]
+  }
+]

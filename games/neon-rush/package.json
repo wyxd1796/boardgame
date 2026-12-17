@@ -1,0 +1,10 @@
+{
+  "name": "neon-rush-boardgame",
+  "version": "1.0.0",
+  "description": "NEON RUSH - 2~4인 네온 아케이드 파티 & 심리전 레이스 보드게임 (Zero-dependency Node.js)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

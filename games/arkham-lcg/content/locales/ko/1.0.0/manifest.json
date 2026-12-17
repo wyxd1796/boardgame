@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "demo:pack:locales-ko",
+  "kind": "locales",
+  "revision": "1.0.0",
+  "compatible_profiles": ["demo", "legacy", "chapter2"],
+  "requires_engine": ">=1.0.0 <2.0.0",
+  "requires_features": [],
+  "dependencies": [],
+  "source": {
+    "kind": "original_demo",
+    "attribution": "한국어 표시 텍스트 팩"
+  },
+  "license_status": "original_demo"
+}

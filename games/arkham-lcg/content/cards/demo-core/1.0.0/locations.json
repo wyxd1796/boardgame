@@ -1,0 +1,175 @@
+[
+  {
+    "id": "demo:card:station_entrance",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_entrance",
+    "card_type": "location",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "unrevealed",
+        "shroud": 2,
+        "clue_value": 0,
+        "connection_symbols": ["circle"]
+      },
+      {
+        "face_id": "revealed",
+        "traits": ["station"],
+        "shroud": 2,
+        "clue_value": { "op": "mul", "args": [1, { "var": "starting_investigator_count" }] },
+        "connection_symbols": ["circle", "diamond"],
+        "victory_points": 0,
+        "abilities": [
+          {
+            "ability_id": "flee_station",
+            "trigger": "action",
+            "action_designators": ["resign"],
+            "costs": { "actions": 1 },
+            "effects": [
+              { "op": "resign", "actor": { "var": "actor" } }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.station_entrance",
+    "art_key": "loc_entrance",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.locations", "core.actions"]
+  },
+  {
+    "id": "demo:card:waiting_hall",
+    "revision": "1.0.0",
+    "title_id": "demo:title:waiting_hall",
+    "card_type": "location",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "unrevealed",
+        "shroud": 3,
+        "clue_value": 0,
+        "connection_symbols": ["diamond"]
+      },
+      {
+        "face_id": "revealed",
+        "traits": ["station", "indoor"],
+        "shroud": 3,
+        "clue_value": { "op": "mul", "args": [2, { "var": "starting_investigator_count" }] },
+        "connection_symbols": ["circle", "triangle", "square"],
+        "victory_points": 1,
+        "abilities": []
+      }
+    ],
+    "text_key": "demo.card.waiting_hall",
+    "art_key": "loc_hall",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.locations"]
+  },
+  {
+    "id": "demo:card:substation",
+    "revision": "1.0.0",
+    "title_id": "demo:title:substation",
+    "card_type": "location",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "unrevealed",
+        "shroud": 3,
+        "clue_value": 0,
+        "connection_symbols": ["triangle"]
+      },
+      {
+        "face_id": "revealed",
+        "traits": ["station", "underground"],
+        "shroud": 4,
+        "clue_value": { "op": "mul", "args": [1, { "var": "starting_investigator_count" }] },
+        "connection_symbols": ["diamond", "square"],
+        "victory_points": 1,
+        "abilities": [
+          {
+            "ability_id": "reroute_breaker",
+            "trigger": "action",
+            "costs": { "actions": 1 },
+            "conditions": { "op": "eq", "left": { "var": "flags.breaker_primed" }, "right": false },
+            "effects": [
+              {
+                "op": "start_test",
+                "actor": { "var": "actor" },
+                "stat": "intellect",
+                "difficulty": 3,
+                "on_success": [
+                  { "op": "set_flag", "key": "breaker_primed", "value": true },
+                  { "op": "gain_resource", "target": { "var": "actor" }, "amount": 2 }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.substation",
+    "art_key": "loc_substation",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.locations", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:control_room",
+    "revision": "1.0.0",
+    "title_id": "demo:title:control_room",
+    "card_type": "location",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "unrevealed",
+        "shroud": 4,
+        "clue_value": 0,
+        "connection_symbols": ["square"]
+      },
+      {
+        "face_id": "revealed",
+        "traits": ["station", "restricted"],
+        "shroud": 4,
+        "clue_value": { "op": "mul", "args": [2, { "var": "starting_investigator_count" }] },
+        "connection_symbols": ["diamond", "triangle"],
+        "victory_points": 2,
+        "abilities": [
+          {
+            "ability_id": "restore_main_power",
+            "trigger": "action",
+            "action_designators": ["parley"],
+            "costs": { "actions": 1, "clues": 1 },
+            "conditions": {
+              "op": "all",
+              "args": [
+                { "op": "eq", "left": { "var": "flags.act_unlocked" }, "right": true },
+                { "op": "eq", "left": { "var": "flags.power_restored" }, "right": false }
+              ]
+            },
+            "effects": [
+              {
+                "op": "start_test",
+                "actor": { "var": "actor" },
+                "stat": "intellect",
+                "difficulty": 3,
+                "on_success": [
+                  { "op": "set_flag", "key": "power_restored", "value": true }
+                ],
+                "on_failure": [
+                  { "op": "deal_horror", "target": { "var": "actor" }, "amount": 1, "direct": false }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.control_room",
+    "art_key": "loc_control",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.locations", "core.tests", "core.progress"]
+  }
+]

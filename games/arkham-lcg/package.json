@@ -1,0 +1,14 @@
+{
+  "name": "arkham-lcg-web",
+  "version": "1.0.0",
+  "description": "아컴호러 LCG 기반 모듈 분리형 협력 웹 보드게임 (Zero-dependency Node.js)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

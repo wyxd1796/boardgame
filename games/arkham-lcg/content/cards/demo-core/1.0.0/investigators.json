@@ -1,0 +1,225 @@
+[
+  {
+    "id": "demo:card:researcher",
+    "revision": "1.0.0",
+    "title_id": "demo:title:researcher",
+    "card_type": "investigator",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "faction": "seeker",
+        "traits": ["scholar", "detective"],
+        "stats": { "willpower": 3, "intellect": 4, "combat": 2, "agility": 3 },
+        "health": 6,
+        "sanity": 7,
+        "elder_sign": {
+          "modifier": 1,
+          "effects": [
+            { "op": "draw", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        },
+        "abilities": [
+          {
+            "ability_id": "sharp_insight",
+            "trigger": "action",
+            "action_designators": ["investigate"],
+            "limits": { "per_round": 1 },
+            "costs": { "actions": 1 },
+            "effects": [
+              {
+                "op": "investigate",
+                "actor": { "var": "actor" },
+                "target": { "var": "actor.location_node_id" },
+                "modifiers": { "skill_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deck_rules": {
+      "deck_size": 20,
+      "max_copies_per_title": 2,
+      "options": [
+        { "factions": ["seeker"], "min_level": 0, "max_level": 5 },
+        { "factions": ["neutral"], "min_level": 0, "max_level": 5 },
+        { "factions": ["guardian", "mystic"], "min_level": 0, "max_level": 1 }
+      ],
+      "required_cards": [
+        { "id": "demo:card:elena_notebook", "revision": "1.0.0" }
+      ],
+      "signature_weaknesses": [
+        { "id": "demo:card:obsessive_doubt", "revision": "1.0.0" }
+      ],
+      "basic_weakness_policy": "none_demo_only"
+    },
+    "starter_deck": [
+      { "id": "demo:card:elena_notebook", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:obsessive_doubt", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:lantern", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:magnifying_lens", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:field_assistant", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:deduction_notes", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:quick_analysis", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:emergency_supply", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:swift_step", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:pocket_knife", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:iron_will", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:keen_instinct", "revision": "1.0.0", "quantity": 2 }
+    ],
+    "text_key": "demo.card.researcher",
+    "art_key": "investigator_seeker",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:warden",
+    "revision": "1.0.0",
+    "title_id": "demo:title:warden",
+    "card_type": "investigator",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "faction": "guardian",
+        "traits": ["veteran", "protector"],
+        "stats": { "willpower": 3, "intellect": 2, "combat": 4, "agility": 2 },
+        "health": 9,
+        "sanity": 5,
+        "elder_sign": {
+          "modifier": 2,
+          "effects": [
+            { "op": "gain_resource", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        },
+        "abilities": [
+          {
+            "ability_id": "stalwart_strike",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "limits": { "per_round": 1 },
+            "costs": { "actions": 1, "resources": 1 },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "skill_delta": 1, "damage_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deck_rules": {
+      "deck_size": 20,
+      "max_copies_per_title": 2,
+      "options": [
+        { "factions": ["guardian"], "min_level": 0, "max_level": 5 },
+        { "factions": ["neutral"], "min_level": 0, "max_level": 5 },
+        { "factions": ["seeker"], "min_level": 0, "max_level": 1 }
+      ],
+      "required_cards": [
+        { "id": "demo:card:marcus_badge", "revision": "1.0.0" }
+      ],
+      "signature_weaknesses": [
+        { "id": "demo:card:old_wound", "revision": "1.0.0" }
+      ],
+      "basic_weakness_policy": "none_demo_only"
+    },
+    "starter_deck": [
+      { "id": "demo:card:marcus_badge", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:old_wound", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:service_revolver", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:heavy_crowbar", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:trench_coat", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:field_medic", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:ambush_blow", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:first_aid_kit", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:emergency_supply", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:lantern", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:brutal_force", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:iron_will", "revision": "1.0.0", "quantity": 2 }
+    ],
+    "text_key": "demo.card.warden",
+    "art_key": "investigator_guardian",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:occultist",
+    "revision": "1.0.0",
+    "title_id": "demo:title:occultist",
+    "card_type": "investigator",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "faction": "mystic",
+        "traits": ["occultist", "medium"],
+        "stats": { "willpower": 4, "intellect": 3, "combat": 2, "agility": 3 },
+        "health": 6,
+        "sanity": 8,
+        "elder_sign": {
+          "modifier": 1,
+          "effects": [
+            { "op": "heal_horror", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        },
+        "abilities": [
+          {
+            "ability_id": "ethereal_pulse",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "limits": { "per_round": 1 },
+            "costs": { "actions": 1, "resources": 1 },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "use_stat": "willpower", "skill_delta": 0 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "deck_rules": {
+      "deck_size": 20,
+      "max_copies_per_title": 2,
+      "options": [
+        { "factions": ["mystic"], "min_level": 0, "max_level": 5 },
+        { "factions": ["neutral"], "min_level": 0, "max_level": 5 },
+        { "factions": ["seeker"], "min_level": 0, "max_level": 1 }
+      ],
+      "required_cards": [
+        { "id": "demo:card:noah_pendulum", "revision": "1.0.0" }
+      ],
+      "signature_weaknesses": [
+        { "id": "demo:card:astral_fracture", "revision": "1.0.0" }
+      ],
+      "basic_weakness_policy": "none_demo_only"
+    },
+    "starter_deck": [
+      { "id": "demo:card:noah_pendulum", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:astral_fracture", "revision": "1.0.0", "quantity": 1 },
+      { "id": "demo:card:arcane_bolt", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:vision_talisman", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:ward_charm", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:spirit_guide", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:eldritch_insight", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:mind_mend", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:emergency_supply", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:lantern", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:iron_will", "revision": "1.0.0", "quantity": 2 },
+      { "id": "demo:card:keen_instinct", "revision": "1.0.0", "quantity": 2 }
+    ],
+    "text_key": "demo.card.occultist",
+    "art_key": "investigator_mystic",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  }
+]

@@ -1,0 +1,999 @@
+[
+  {
+    "id": "demo:card:lantern",
+    "revision": "1.0.0",
+    "title_id": "demo:title:lantern",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["item", "tool"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "charge": 3 },
+        "skill_icons": { "intellect": 1 },
+        "abilities": [
+          {
+            "ability_id": "illuminate",
+            "trigger": "action",
+            "action_designators": ["investigate"],
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              {
+                "op": "investigate",
+                "actor": { "var": "actor" },
+                "target": { "var": "actor.location_node_id" },
+                "modifiers": { "difficulty_delta": -2 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.lantern",
+    "art_key": "asset_lantern",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:lantern_mk2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:lantern",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 2,
+        "factions": ["neutral"],
+        "traits": ["item", "tool"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "charge": 4 },
+        "skill_icons": { "intellect": 2, "wild": 1 },
+        "abilities": [
+          {
+            "ability_id": "illuminate_mk2",
+            "trigger": "action",
+            "action_designators": ["investigate"],
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              {
+                "op": "investigate",
+                "actor": { "var": "actor" },
+                "target": { "var": "actor.location_node_id" },
+                "modifiers": { "difficulty_delta": -2, "clue_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.lantern_mk2",
+    "art_key": "asset_lantern",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:magnifying_lens",
+    "revision": "1.0.0",
+    "title_id": "demo:title:magnifying_lens",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 1,
+        "level": 0,
+        "factions": ["seeker"],
+        "traits": ["item", "tool"],
+        "keywords": ["fast"],
+        "slots": { "hand": 1 },
+        "skill_icons": { "intellect": 1 },
+        "passive_modifiers": [
+          { "stat": "intellect", "delta": 1, "when_action": "investigate" }
+        ],
+        "abilities": []
+      }
+    ],
+    "text_key": "demo.card.magnifying_lens",
+    "art_key": "asset_lens",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:field_assistant",
+    "revision": "1.0.0",
+    "title_id": "demo:title:field_assistant",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["seeker"],
+        "traits": ["ally", "scholar"],
+        "slots": { "ally": 1 },
+        "health": 2,
+        "sanity": 2,
+        "skill_icons": { "intellect": 1, "willpower": 1 },
+        "passive_modifiers": [
+          { "stat": "intellect", "delta": 1 }
+        ],
+        "abilities": [
+          {
+            "ability_id": "assist_research",
+            "trigger": "action",
+            "costs": { "actions": 1, "exhaust_source": true },
+            "effects": [
+              { "op": "draw", "target": { "var": "actor" }, "amount": 2 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.field_assistant",
+    "art_key": "asset_ally",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:elena_notebook",
+    "revision": "1.0.0",
+    "title_id": "demo:title:elena_notebook",
+    "card_type": "asset",
+    "subtypes": ["signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["item", "tome"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "secret": 3 },
+        "skill_icons": { "intellect": 2, "wild": 1 },
+        "abilities": [
+          {
+            "ability_id": "cross_reference",
+            "trigger": "action",
+            "costs": { "actions": 1, "tokens": { "secret": 1 } },
+            "effects": [
+              { "op": "discover_clue", "target": { "var": "actor" }, "amount": 1 },
+              { "op": "draw", "target": { "var": "actor" }, "amount": 1 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.elena_notebook",
+    "art_key": "asset_tome",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:service_revolver",
+    "revision": "1.0.0",
+    "title_id": "demo:title:service_revolver",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["item", "weapon", "firearm"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "ammo": 4 },
+        "skill_icons": { "combat": 1 },
+        "abilities": [
+          {
+            "ability_id": "fire_revolver",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1, "tokens": { "ammo": 1 } },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "skill_delta": 1, "damage_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.service_revolver",
+    "art_key": "asset_weapon",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:service_revolver_mk2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:service_revolver",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 2,
+        "factions": ["guardian"],
+        "traits": ["item", "weapon", "firearm"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "ammo": 5 },
+        "skill_icons": { "combat": 2, "agility": 1 },
+        "abilities": [
+          {
+            "ability_id": "fire_heavy_revolver",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1, "tokens": { "ammo": 1 } },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "skill_delta": 2, "damage_delta": 2 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.service_revolver_mk2",
+    "art_key": "asset_weapon",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:heavy_crowbar",
+    "revision": "1.0.0",
+    "title_id": "demo:title:heavy_crowbar",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["item", "weapon", "melee"],
+        "slots": { "hand": 1 },
+        "skill_icons": { "combat": 1 },
+        "abilities": [
+          {
+            "ability_id": "swing_crowbar",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1 },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "skill_delta": 1, "damage_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.heavy_crowbar",
+    "art_key": "asset_melee",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:trench_coat",
+    "revision": "1.0.0",
+    "title_id": "demo:title:trench_coat",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["item", "armor"],
+        "slots": { "body": 1 },
+        "health": 3,
+        "sanity": 1,
+        "skill_icons": { "combat": 1, "willpower": 1 },
+        "abilities": []
+      }
+    ],
+    "text_key": "demo.card.trench_coat",
+    "art_key": "asset_armor",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:field_medic",
+    "revision": "1.0.0",
+    "title_id": "demo:title:field_medic",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["ally", "medic"],
+        "slots": { "ally": 1 },
+        "health": 2,
+        "sanity": 2,
+        "skill_icons": { "combat": 1, "willpower": 1 },
+        "passive_modifiers": [
+          { "stat": "combat", "delta": 1 }
+        ],
+        "abilities": [
+          {
+            "ability_id": "treat_wounds",
+            "trigger": "action",
+            "costs": { "actions": 1, "exhaust_source": true },
+            "effects": [
+              { "op": "heal_damage", "target": { "var": "actor" }, "amount": 2 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.field_medic",
+    "art_key": "asset_ally",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:marcus_badge",
+    "revision": "1.0.0",
+    "title_id": "demo:title:marcus_badge",
+    "card_type": "asset",
+    "subtypes": ["signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["item", "charm"],
+        "slots": { "accessory": 1 },
+        "health": 1,
+        "sanity": 2,
+        "skill_icons": { "combat": 1, "willpower": 1, "wild": 1 },
+        "passive_modifiers": [
+          { "stat": "combat", "delta": 1 },
+          { "stat": "willpower", "delta": 1 }
+        ],
+        "abilities": []
+      }
+    ],
+    "text_key": "demo.card.marcus_badge",
+    "art_key": "asset_charm",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:arcane_bolt",
+    "revision": "1.0.0",
+    "title_id": "demo:title:arcane_bolt",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["spell"],
+        "slots": { "arcane": 1 },
+        "starting_uses": { "charge": 4 },
+        "skill_icons": { "willpower": 1 },
+        "abilities": [
+          {
+            "ability_id": "cast_bolt",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "use_stat": "willpower", "skill_delta": 1, "damage_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.arcane_bolt",
+    "art_key": "asset_spell",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:arcane_bolt_mk2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:arcane_bolt",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 2,
+        "factions": ["mystic"],
+        "traits": ["spell"],
+        "slots": { "arcane": 1 },
+        "starting_uses": { "charge": 5 },
+        "skill_icons": { "willpower": 2, "combat": 1 },
+        "abilities": [
+          {
+            "ability_id": "cast_bolt_mk2",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "use_stat": "willpower", "skill_delta": 2, "damage_delta": 2 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.arcane_bolt_mk2",
+    "art_key": "asset_spell",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:vision_talisman",
+    "revision": "1.0.0",
+    "title_id": "demo:title:vision_talisman",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["spell"],
+        "slots": { "arcane": 1 },
+        "starting_uses": { "charge": 3 },
+        "skill_icons": { "intellect": 1 },
+        "abilities": [
+          {
+            "ability_id": "peer_beyond",
+            "trigger": "action",
+            "action_designators": ["investigate"],
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              {
+                "op": "investigate",
+                "actor": { "var": "actor" },
+                "target": { "var": "actor.location_node_id" },
+                "modifiers": { "use_stat": "willpower", "clue_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.vision_talisman",
+    "art_key": "asset_spell",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:ward_charm",
+    "revision": "1.0.0",
+    "title_id": "demo:title:ward_charm",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["item", "charm"],
+        "slots": { "accessory": 1 },
+        "health": 1,
+        "sanity": 3,
+        "skill_icons": { "willpower": 1 },
+        "passive_modifiers": [
+          { "stat": "willpower", "delta": 1 }
+        ],
+        "abilities": []
+      }
+    ],
+    "text_key": "demo.card.ward_charm",
+    "art_key": "asset_charm",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:spirit_guide",
+    "revision": "1.0.0",
+    "title_id": "demo:title:spirit_guide",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 3,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["ally", "occult"],
+        "slots": { "ally": 1 },
+        "health": 1,
+        "sanity": 3,
+        "skill_icons": { "willpower": 1, "agility": 1 },
+        "abilities": [
+          {
+            "ability_id": "channel_aether",
+            "trigger": "action",
+            "costs": { "actions": 1, "exhaust_source": true },
+            "effects": [
+              { "op": "gain_resource", "target": { "var": "actor" }, "amount": 2 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.spirit_guide",
+    "art_key": "asset_ally",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:noah_pendulum",
+    "revision": "1.0.0",
+    "title_id": "demo:title:noah_pendulum",
+    "card_type": "asset",
+    "subtypes": ["signature"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["item", "relic"],
+        "slots": { "hand": 1 },
+        "starting_uses": { "charge": 3 },
+        "skill_icons": { "willpower": 2, "wild": 1 },
+        "abilities": [
+          {
+            "ability_id": "steady_resonance",
+            "trigger": "action",
+            "costs": { "actions": 1, "tokens": { "charge": 1 } },
+            "effects": [
+              { "op": "heal_horror", "target": { "var": "actor" }, "amount": 2 },
+              { "op": "gain_resource", "target": { "var": "actor" }, "amount": 1 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.noah_pendulum",
+    "art_key": "asset_charm",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:pocket_knife",
+    "revision": "1.0.0",
+    "title_id": "demo:title:pocket_knife",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 1,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["item", "weapon", "melee"],
+        "slots": { "hand": 1 },
+        "skill_icons": { "combat": 1 },
+        "abilities": [
+          {
+            "ability_id": "slash_knife",
+            "trigger": "action",
+            "action_designators": ["fight"],
+            "costs": { "actions": 1 },
+            "effects": [
+              {
+                "op": "fight",
+                "actor": { "var": "actor" },
+                "modifiers": { "skill_delta": 1 }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.pocket_knife",
+    "art_key": "asset_melee",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:first_aid_kit",
+    "revision": "1.0.0",
+    "title_id": "demo:title:first_aid_kit",
+    "card_type": "asset",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["item", "science"],
+        "slots": {},
+        "starting_uses": { "supply": 3 },
+        "skill_icons": { "willpower": 1 },
+        "abilities": [
+          {
+            "ability_id": "apply_bandage",
+            "trigger": "action",
+            "costs": { "actions": 1, "tokens": { "supply": 1 } },
+            "effects": [
+              { "op": "heal_damage", "target": { "var": "actor" }, "amount": 1 },
+              { "op": "heal_horror", "target": { "var": "actor" }, "amount": 1 }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.first_aid_kit",
+    "art_key": "asset_tool",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:emergency_supply",
+    "revision": "1.0.0",
+    "title_id": "demo:title:emergency_supply",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 0,
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["supply"],
+        "skill_icons": { "wild": 1 },
+        "action_designators": [],
+        "resolution_effects": [
+          { "op": "gain_resource", "target": { "var": "actor" }, "amount": 3 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.emergency_supply",
+    "art_key": "event_supply",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:quick_analysis",
+    "revision": "1.0.0",
+    "title_id": "demo:title:quick_analysis",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["seeker"],
+        "traits": ["insight"],
+        "skill_icons": { "intellect": 2 },
+        "action_designators": [],
+        "resolution_effects": [
+          { "op": "discover_clue", "target": { "var": "actor" }, "amount": 1 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.quick_analysis",
+    "art_key": "event_insight",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:quick_analysis_mk2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:quick_analysis",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 2,
+        "factions": ["seeker"],
+        "traits": ["insight"],
+        "keywords": ["fast"],
+        "skill_icons": { "intellect": 2, "wild": 1 },
+        "action_designators": [],
+        "resolution_effects": [
+          { "op": "discover_clue", "target": { "var": "actor" }, "amount": 2 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.quick_analysis_mk2",
+    "art_key": "event_insight",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:swift_step",
+    "revision": "1.0.0",
+    "title_id": "demo:title:swift_step",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 1,
+        "level": 0,
+        "factions": ["seeker"],
+        "traits": ["tactic"],
+        "keywords": ["fast"],
+        "skill_icons": { "agility": 1 },
+        "action_designators": ["evade"],
+        "resolution_effects": [
+          { "op": "evade", "actor": { "var": "actor" }, "modifiers": { "skill_delta": 2 } }
+        ]
+      }
+    ],
+    "text_key": "demo.card.swift_step",
+    "art_key": "event_tactic",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:ambush_blow",
+    "revision": "1.0.0",
+    "title_id": "demo:title:ambush_blow",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 2,
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["tactic"],
+        "skill_icons": { "combat": 2 },
+        "action_designators": ["fight"],
+        "resolution_effects": [
+          {
+            "op": "fight",
+            "actor": { "var": "actor" },
+            "modifiers": { "skill_delta": 2, "damage_delta": 2 }
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.ambush_blow",
+    "art_key": "event_tactic",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.tests", "core.enemies"]
+  },
+  {
+    "id": "demo:card:eldritch_insight",
+    "revision": "1.0.0",
+    "title_id": "demo:title:eldritch_insight",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 1,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["spell", "insight"],
+        "skill_icons": { "willpower": 1, "intellect": 1 },
+        "action_designators": [],
+        "resolution_effects": [
+          { "op": "draw", "target": { "var": "actor" }, "amount": 2 },
+          { "op": "discover_clue", "target": { "var": "actor" }, "amount": 1 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.eldritch_insight",
+    "art_key": "event_spell",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:mind_mend",
+    "revision": "1.0.0",
+    "title_id": "demo:title:mind_mend",
+    "card_type": "event",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "cost": 1,
+        "level": 0,
+        "factions": ["mystic"],
+        "traits": ["spell"],
+        "skill_icons": { "willpower": 2 },
+        "action_designators": [],
+        "resolution_effects": [
+          { "op": "heal_horror", "target": { "var": "actor" }, "amount": 2 },
+          { "op": "heal_damage", "target": { "var": "actor" }, "amount": 1 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.mind_mend",
+    "art_key": "event_spell",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.actions", "core.effects"]
+  },
+  {
+    "id": "demo:card:deduction_notes",
+    "revision": "1.0.0",
+    "title_id": "demo:title:deduction_notes",
+    "card_type": "skill",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "level": 0,
+        "factions": ["seeker"],
+        "traits": ["practiced"],
+        "skill_icons": { "intellect": 2 },
+        "test_effects": {
+          "on_success": [
+            { "op": "discover_clue", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        }
+      }
+    ],
+    "text_key": "demo.card.deduction_notes",
+    "art_key": "skill_seeker",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:brutal_force",
+    "revision": "1.0.0",
+    "title_id": "demo:title:brutal_force",
+    "card_type": "skill",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "level": 0,
+        "factions": ["guardian"],
+        "traits": ["innate"],
+        "skill_icons": { "combat": 2 },
+        "test_effects": {
+          "on_success": [
+            { "op": "draw", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        }
+      }
+    ],
+    "text_key": "demo.card.brutal_force",
+    "art_key": "skill_guardian",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:iron_will",
+    "revision": "1.0.0",
+    "title_id": "demo:title:iron_will",
+    "card_type": "skill",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["innate"],
+        "skill_icons": { "willpower": 2, "wild": 1 },
+        "test_effects": {
+          "on_success": [
+            { "op": "draw", "target": { "var": "actor" }, "amount": 1 }
+          ]
+        }
+      }
+    ],
+    "text_key": "demo.card.iron_will",
+    "art_key": "skill_neutral",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:keen_instinct",
+    "revision": "1.0.0",
+    "title_id": "demo:title:keen_instinct",
+    "card_type": "skill",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "level": 0,
+        "factions": ["neutral"],
+        "traits": ["innate"],
+        "skill_icons": { "wild": 2 },
+        "test_effects": {}
+      }
+    ],
+    "text_key": "demo.card.keen_instinct",
+    "art_key": "skill_neutral",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests"]
+  },
+  {
+    "id": "demo:card:master_resolve",
+    "revision": "1.0.0",
+    "title_id": "demo:title:master_resolve",
+    "card_type": "skill",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "level": 1,
+        "factions": ["neutral"],
+        "traits": ["practiced"],
+        "skill_icons": { "wild": 3 },
+        "test_effects": {
+          "on_success": [
+            { "op": "gain_resource", "target": { "var": "actor" }, "amount": 2 }
+          ]
+        }
+      }
+    ],
+    "text_key": "demo.card.master_resolve",
+    "art_key": "skill_neutral",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  }
+]

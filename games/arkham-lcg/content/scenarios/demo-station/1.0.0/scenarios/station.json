@@ -1,0 +1,173 @@
+{
+  "id": "demo:scenario:station",
+  "revision": "1.0.0",
+  "compatible_profiles": ["demo", "legacy", "chapter2"],
+  "supported_modes": ["standalone", "campaign"],
+  "text_key": "demo.scenario.station",
+  "start_parameters": {
+    "route": { "type": "string", "enum": ["normal", "alternate"], "default": "normal" }
+  },
+  "flags": {
+    "breaker_primed": { "type": "boolean", "default": false },
+    "act_unlocked": { "type": "boolean", "default": false },
+    "power_restored": { "type": "boolean", "default": false }
+  },
+  "reference_card_ref": { "id": "demo:card:station_reference", "revision": "1.0.0" },
+  "map": {
+    "nodes": [
+      {
+        "node_id": "entrance",
+        "card_ref": { "id": "demo:card:station_entrance", "revision": "1.0.0" },
+        "initial_face": "revealed",
+        "layout": { "x": 18, "y": 50 }
+      },
+      {
+        "node_id": "waiting_hall",
+        "card_ref": { "id": "demo:card:waiting_hall", "revision": "1.0.0" },
+        "initial_face": "unrevealed",
+        "layout": { "x": 49, "y": 50 }
+      },
+      {
+        "node_id": "substation",
+        "card_ref": { "id": "demo:card:substation", "revision": "1.0.0" },
+        "initial_face": "unrevealed",
+        "layout": { "x": 80, "y": 24 }
+      },
+      {
+        "node_id": "control_room",
+        "card_ref": { "id": "demo:card:control_room", "revision": "1.0.0" },
+        "initial_face": "unrevealed",
+        "layout": { "x": 80, "y": 76 }
+      }
+    ],
+    "edges": [
+      { "from": "entrance", "to": "waiting_hall", "direction": "both" },
+      { "from": "waiting_hall", "to": "substation", "direction": "both" },
+      { "from": "waiting_hall", "to": "control_room", "direction": "both" },
+      { "from": "substation", "to": "control_room", "direction": "both" }
+    ]
+  },
+  "encounter_sets": [
+    { "id": "demo:encounter_set:station", "revision": "1.0.0" }
+  ],
+  "act_stack": [
+    { "id": "demo:card:station_act_1", "revision": "1.0.0" },
+    { "id": "demo:card:station_act_2", "revision": "1.0.0" }
+  ],
+  "agenda_stack": [
+    { "id": "demo:card:station_agenda_1", "revision": "1.0.0" },
+    { "id": "demo:card:station_agenda_2", "revision": "1.0.0" }
+  ],
+  "difficulty_profiles": {
+    "easy": {
+      "reference_face": "standard",
+      "bag": [
+        { "kind": "numeric", "value": 1, "count": 2 },
+        { "kind": "numeric", "value": 0, "count": 3 },
+        { "kind": "numeric", "value": -1, "count": 3 },
+        { "kind": "numeric", "value": -2, "count": 1 },
+        { "kind": "symbol", "symbol": "skull", "count": 2 },
+        { "kind": "symbol", "symbol": "cultist", "count": 1 },
+        { "kind": "elder_sign", "count": 1 },
+        { "kind": "auto_fail", "count": 1 }
+      ]
+    },
+    "standard": {
+      "reference_face": "standard",
+      "bag": [
+        { "kind": "numeric", "value": 1, "count": 1 },
+        { "kind": "numeric", "value": 0, "count": 2 },
+        { "kind": "numeric", "value": -1, "count": 3 },
+        { "kind": "numeric", "value": -2, "count": 2 },
+        { "kind": "numeric", "value": -3, "count": 1 },
+        { "kind": "symbol", "symbol": "skull", "count": 2 },
+        { "kind": "symbol", "symbol": "cultist", "count": 1 },
+        { "kind": "symbol", "symbol": "tablet", "count": 1 },
+        { "kind": "elder_sign", "count": 1 },
+        { "kind": "auto_fail", "count": 1 }
+      ]
+    },
+    "hard": {
+      "reference_face": "hard",
+      "bag": [
+        { "kind": "numeric", "value": 0, "count": 2 },
+        { "kind": "numeric", "value": -1, "count": 2 },
+        { "kind": "numeric", "value": -2, "count": 3 },
+        { "kind": "numeric", "value": -3, "count": 2 },
+        { "kind": "numeric", "value": -4, "count": 1 },
+        { "kind": "symbol", "symbol": "skull", "count": 2 },
+        { "kind": "symbol", "symbol": "cultist", "count": 2 },
+        { "kind": "symbol", "symbol": "tablet", "count": 1 },
+        { "kind": "symbol", "symbol": "elder_thing", "count": 1 },
+        { "kind": "elder_sign", "count": 1 },
+        { "kind": "auto_fail", "count": 1 }
+      ]
+    }
+  },
+  "setup_steps": [
+    { "op": "build_map" },
+    { "op": "place_investigators", "node": "entrance" },
+    { "op": "build_encounter_deck" },
+    { "op": "initialize_progress_stacks" },
+    { "op": "initialize_chaos_bag" },
+    { "op": "initialize_player_decks" },
+    { "op": "draw_opening_hands" },
+    { "op": "mulligan" },
+    { "op": "grant_starting_resources", "amount": 5 },
+    {
+      "op": "spawn_enemy",
+      "when_param": { "route": "alternate" },
+      "card_ref": { "id": "demo:card:station_guard", "revision": "1.0.0" },
+      "node": "waiting_hall"
+    },
+    {
+      "op": "add_doom_to_agenda",
+      "when_param": { "route": "alternate" },
+      "amount": 1
+    },
+    { "op": "enter_first_round" }
+  ],
+  "special_rules": [],
+  "resolution_rules": [
+    {
+      "resolution_id": "restored",
+      "priority": 1,
+      "xp_bonus": 2,
+      "condition": { "op": "eq", "left": { "var": "flags.power_restored" }, "right": true }
+    },
+    {
+      "resolution_id": "escaped",
+      "priority": 2,
+      "xp_bonus": 1,
+      "condition": {
+        "op": "all",
+        "args": [
+          { "op": "eq", "left": { "var": "all_investigators_eliminated" }, "right": true },
+          { "op": "gt", "left": { "var": "resigned_investigator_count" }, "right": 0 }
+        ]
+      }
+    },
+    {
+      "resolution_id": "abandoned",
+      "priority": 3,
+      "xp_bonus": 0,
+      "condition": { "op": "eq", "left": { "var": "all_investigators_eliminated" }, "right": true }
+    }
+  ],
+  "result_contract": {
+    "outcomes": ["restored", "escaped", "abandoned"],
+    "fields": {
+      "power_restored": { "type": "boolean", "required": true },
+      "breaker_primed": { "type": "boolean", "required": false }
+    }
+  },
+  "provenance": { "kind": "original_demo", "review_status": "tested" },
+  "requires_features": [
+    "core.actions",
+    "core.tests",
+    "core.effects",
+    "core.enemies",
+    "core.locations",
+    "core.progress"
+  ]
+}

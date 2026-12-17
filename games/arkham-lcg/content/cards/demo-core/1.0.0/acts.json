@@ -1,0 +1,58 @@
+[
+  {
+    "id": "demo:card:station_act_1",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_act_1",
+    "card_type": "act",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "sequence_key": "1a",
+        "threshold": { "op": "mul", "args": [2, { "var": "starting_investigator_count" }] },
+        "advancement_conditions": { "type": "spend_clues" }
+      },
+      {
+        "face_id": "back",
+        "sequence_key": "1b",
+        "reverse_face_effects": [
+          { "op": "set_flag", "key": "act_unlocked", "value": true },
+          { "op": "spawn", "card_ref": { "id": "demo:card:rail_abomination", "revision": "1.0.0" }, "location": "control_room" }
+        ]
+      }
+    ],
+    "text_key": "demo.card.station_act_1",
+    "art_key": "act_1",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.progress", "core.enemies"]
+  },
+  {
+    "id": "demo:card:station_act_2",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_act_2",
+    "card_type": "act",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "sequence_key": "2a",
+        "threshold": { "op": "mul", "args": [3, { "var": "starting_investigator_count" }] },
+        "advancement_conditions": { "type": "spend_clues_or_objective", "objective_flag": "power_restored" }
+      },
+      {
+        "face_id": "back",
+        "sequence_key": "2b",
+        "reverse_face_effects": [
+          { "op": "set_flag", "key": "power_restored", "value": true },
+          { "op": "end_scenario", "resolution_id": "restored" }
+        ]
+      }
+    ],
+    "text_key": "demo.card.station_act_2",
+    "art_key": "act_2",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.progress"]
+  }
+]

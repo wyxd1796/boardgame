@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>SPLENDOR 3D — 르네상스 보드게임 테이블탑</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Live 3D Tabletop Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Floating Emoji Reaction Stage -->
+  <div id="emoji-stage"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast-bar" class="hidden"></div>
+
+  <!-- Hover Tooltip -->
+  <div id="hover-tooltip" class="glass-panel hidden"></div>
+
+  <!-- ===== LOBBY OVERLAY ===== -->
+  <div id="lobby-overlay">
+    <div class="glass-panel lobby-card">
+      <div class="brand-header">
+        <h1 class="brand-title">SPLENDOR</h1>
+        <p class="brand-sub">3D RENAISSANCE TABLETOP EDITION · 기본판 통합 규칙 v1.0</p>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="solo">
+          <span class="tab-icon">♟️</span>
+          <span class="tab-label">솔로 플레이</span>
+          <span class="tab-desc">AI 보석 상인들과 대결</span>
+        </button>
+        <button class="mode-tab" data-mode="local">
+          <span class="tab-icon">🎲</span>
+          <span class="tab-label">로컬 멀티</span>
+          <span class="tab-desc">한 화면에서 2~4인 대전</span>
+        </button>
+        <button class="mode-tab" data-mode="online">
+          <span class="tab-icon">🌐</span>
+          <span class="tab-label">온라인 멀티</span>
+          <span class="tab-desc">방 코드로 실시간 대전</span>
+        </button>
+      </div>
+
+      <!-- SOLO CONFIG -->
+      <div id="panel-solo">
+        <div class="form-grid">
+          <div class="field">
+            <label>플레이어 이름</label>
+            <input id="solo-name" type="text" value="나 (수석 상인)" maxlength="14" />
+          </div>
+          <div class="field">
+            <label>선 플레이어 결정</label>
+            <select id="solo-first">
+              <option value="self">나부터 시작</option>
+              <option value="random">무작위 추첨</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>총 인원 (2~4인 기본판 규칙)</label>
+            <div class="pill-group" id="solo-count-pills">
+              <button class="pill-btn" data-val="2">2인</button>
+              <button class="pill-btn active" data-val="3">3인</button>
+              <button class="pill-btn" data-val="4">4인</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>AI 전략 난이도</label>
+            <div class="pill-group" id="solo-diff-pills">
+              <button class="pill-btn" data-val="easy">입문</button>
+              <button class="pill-btn active" data-val="medium">전략가</button>
+              <button class="pill-btn" data-val="hard">마스터</button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-start-solo" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
+          ✨ 3D 테이블에서 솔로 게임 시작
+        </button>
+      </div>
+
+      <!-- LOCAL MULTIPLAYER CONFIG -->
+      <div id="panel-local" class="hidden">
+        <div class="form-grid">
+          <div class="field">
+            <label>참여 인원</label>
+            <div class="pill-group" id="local-count-pills">
+              <button class="pill-btn active" data-val="2">2인</button>
+              <button class="pill-btn" data-val="3">3인</button>
+              <button class="pill-btn" data-val="4">4인</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>턴 전환 비밀 가림막 (비공개 예약 보호)</label>
+            <select id="local-privacy">
+              <option value="off">꺼짐 (빠른 진행)</option>
+              <option value="on">켜짐 (비공개 예약 카드 보호)</option>
+            </select>
+          </div>
+          <div class="field full" id="local-names-box"></div>
+        </div>
+        <button id="btn-start-local" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
+          🎲 로컬 멀티플레이어 시작
+        </button>
+      </div>
+
+      <!-- ONLINE MULTIPLAYER CONFIG -->
+      <div id="panel-online" class="hidden">
+        <div id="online-connect-view">
+          <div class="form-grid">
+            <div class="field">
+              <label>내 닉네임</label>
+              <input id="online-name" type="text" value="르네상스 상인" maxlength="14" />
+            </div>
+            <div class="field">
+              <label>최대 인원 (방 생성 시)</label>
+              <select id="online-max-players">
+                <option value="2">2인방</option>
+                <option value="3">3인방</option>
+                <option value="4" selected>4인방</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <button id="btn-create-room" class="btn btn-gold" style="padding:12px;">🏰 새 방 만들기</button>
+            <div style="display:flex; gap:8px;">
+              <input id="join-code-input" type="text" placeholder="방 코드 4자리" maxlength="4"
+                style="flex:1; background:rgba(7,12,14,0.9); border:1px solid var(--gold-dim); border-radius:9px; padding:10px; color:var(--ivory); text-transform:uppercase; font-weight:800; letter-spacing:0.15em; text-align:center;" />
+              <button id="btn-join-room" class="btn">참가</button>
+            </div>
+          </div>
+          <p id="online-status-note" style="font-size:12px; color:var(--muted); margin:12px 0 0; text-align:center;">
+            같은 PC의 새 브라우저 탭이나 같은 Wi-Fi 기기에서 방 코드를 입력해 실시간 대전할 수 있습니다.
+          </p>
+        </div>
+
+        <div id="online-room-view" class="room-box hidden">
+          <div class="room-code-banner">
+            <div>
+              <div style="font-size:11px; color:var(--muted);">초대 방 코드</div>
+              <div id="room-code-display" class="room-code-value">----</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-copy-code" class="btn btn-sm">📋 코드 복사</button>
+              <button id="btn-leave-room" class="btn btn-sm btn-danger">나가기</button>
+            </div>
+          </div>
+          <div id="room-seat-list" class="seat-list"></div>
+          <div id="room-host-controls" style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+            <div style="display:flex; gap:6px;">
+              <button id="btn-add-ai" class="btn btn-sm">🤖 AI 추가</button>
+              <select id="room-ai-level" style="background:rgba(7,12,14,0.9); border:1px solid var(--gold-dim); border-radius:8px; color:var(--ivory); padding:5px 8px; font-size:12px;">
+                <option value="easy">입문 AI</option>
+                <option value="medium" selected>전략가 AI</option>
+                <option value="hard">마스터 AI</option>
+              </select>
+            </div>
+            <button id="btn-start-online" class="btn btn-gold">✨ 게임 시작</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IN-GAME HUD LAYER ===== -->
+  <div id="hud-layer" class="hidden">
+    <!-- Top Status & Camera Toolbar -->
+    <div class="top-bar">
+      <div class="glass-panel status-pill">
+        <span id="hud-round" style="font-size:12.5px; color:var(--muted); font-weight:700;">라운드 1</span>
+        <span style="color:var(--gold-dim);">|</span>
+        <div class="turn-badge">
+          <span class="turn-dot"></span>
+          <span id="hud-turn-text">차례 준비 중</span>
+        </div>
+        <span id="hud-final-badge" class="final-round-pill hidden">🔥 마지막 라운드!</span>
+      </div>
+
+      <div class="glass-panel toolbar-group">
+        <button class="btn btn-sm cam-btn" data-cam="tabletop" title="기본 테이블 시점">🎥<span class="hide-xs"> 테이블</span></button>
+        <button class="btn btn-sm cam-btn" data-cam="topdown" title="위에서 내려다보기">🗺️<span class="hide-xs"> 탑뷰</span></button>
+        <button class="btn btn-sm cam-btn hide-xs" data-cam="closeup" title="보석 은행·내 매트 확대">🔍 근접</button>
+        <button id="btn-mobile-drawer" class="btn btn-sm show-mobile-only" title="플레이어 현황 및 기록">👥<span class="hide-xxs"> 현황</span></button>
+        <button id="btn-sound" class="btn btn-sm" title="사운드 켜기/끄기">🔊</button>
+        <button id="btn-rules" class="btn btn-sm" title="스플렌더 규칙 안내">📜<span class="hide-xs"> 규칙</span></button>
+        <button id="btn-back-lobby" class="btn btn-sm btn-danger" title="로비로 돌아가기">🚪<span class="hide-xs"> 나가기</span></button>
+      </div>
+    </div>
+
+    <!-- Mobile Compact Score Strip (visible <= 900px) -->
+    <div id="mobile-score-strip" class="mobile-score-strip"></div>
+
+    <!-- Left Players Rail (Desktop) -->
+    <div id="players-rail" class="players-rail"></div>
+
+    <!-- Right Chat & Emoji Panel (Desktop) -->
+    <div class="glass-panel chat-panel">
+      <div class="chat-header">💬 테이블 채팅</div>
+      <div id="chat-list" class="chat-list"></div>
+      <div class="emoji-bar" id="emoji-bar-desktop">
+        <button class="emoji-btn" data-emoji="👏" title="박수">👏</button>
+        <button class="emoji-btn" data-emoji="💎" title="보석">💎</button>
+        <button class="emoji-btn" data-emoji="🔥" title="열정">🔥</button>
+        <button class="emoji-btn" data-emoji="😱" title="충격">😱</button>
+        <button class="emoji-btn" data-emoji="👑" title="왕관">👑</button>
+        <button class="emoji-btn" data-emoji="😂" title="폭소">😂</button>
+        <button class="emoji-btn taunt" data-emoji="😜" title="메롱~">😜</button>
+        <button class="emoji-btn taunt" data-emoji="😏" title="씨익 (여유)">😏</button>
+        <button class="emoji-btn taunt" data-emoji="🤡" title="에구 실수~">🤡</button>
+        <button class="emoji-btn taunt" data-emoji="🥱" title="하품 (너무 쉽네)">🥱</button>
+        <button class="emoji-btn taunt" data-emoji="😈" title="가로채기!">😈</button>
+        <button class="emoji-btn taunt" data-emoji="😭" title="울지마~">😭</button>
+      </div>
+      <form id="chat-form-desktop" class="chat-input-row">
+        <input id="chat-input-desktop" type="text" placeholder="메시지 입력..." maxlength="140" autocomplete="off" />
+        <button type="submit" class="btn btn-gold btn-sm">전송</button>
+      </form>
+    </div>
+
+    <!-- Bottom Tactile Action Dock -->
+    <div class="glass-panel bottom-dock">
+      <div class="dock-bank-row">
+        <div class="dock-section">
+          <div class="dock-label" id="dock-bank-hint">보석 공급처 (3D 칩 또는 아래 버튼 클릭)</div>
+          <div id="bank-tray" class="bank-tray"></div>
+        </div>
+
+        <div id="gem-confirm-box" class="gem-confirm-box">
+          <button id="btn-confirm-gems" class="btn btn-gold btn-sm" disabled>보석 획득</button>
+          <button id="btn-clear-gems" class="btn btn-sm" disabled>초기화</button>
+        </div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <div class="dock-personal-row">
+        <div id="mobile-self-bar" class="mobile-self-bar show-mobile-only"></div>
+        <div class="dock-section">
+          <div class="dock-label">내 예약 카드 (최대 3장)</div>
+          <div id="reserved-rack" class="reserved-rack"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE PLAYERS & CHAT DRAWER ===== -->
+  <div id="mobile-drawer-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box mobile-sheet">
+      <div class="sheet-header">
+        <div class="sheet-tabs">
+          <button id="tab-sheet-players" class="btn btn-sm btn-gold">👥 플레이어</button>
+          <button id="tab-sheet-chat" class="btn btn-sm">💬 채팅 · 이모지</button>
+        </div>
+        <button id="btn-close-drawer" class="btn btn-sm">✕</button>
+      </div>
+      <div id="mobile-drawer-players" class="sheet-body"></div>
+      <div id="mobile-drawer-chat" class="sheet-body mobile-chat-body hidden">
+        <div id="chat-list-mobile" class="chat-list" style="max-height:42dvh;"></div>
+        <div class="emoji-bar" id="emoji-bar-mobile">
+          <button class="emoji-btn" data-emoji="👏" title="박수">👏</button>
+          <button class="emoji-btn" data-emoji="💎" title="보석">💎</button>
+          <button class="emoji-btn" data-emoji="🔥" title="열정">🔥</button>
+          <button class="emoji-btn" data-emoji="😱" title="충격">😱</button>
+          <button class="emoji-btn" data-emoji="👑" title="왕관">👑</button>
+          <button class="emoji-btn" data-emoji="😂" title="폭소">😂</button>
+          <button class="emoji-btn taunt" data-emoji="😜" title="메롱~">😜</button>
+          <button class="emoji-btn taunt" data-emoji="😏" title="씨익 (여유)">😏</button>
+          <button class="emoji-btn taunt" data-emoji="🤡" title="에구 실수~">🤡</button>
+          <button class="emoji-btn taunt" data-emoji="🥱" title="하품 (너무 쉽네)">🥱</button>
+          <button class="emoji-btn taunt" data-emoji="😈" title="가로채기!">😈</button>
+          <button class="emoji-btn taunt" data-emoji="😭" title="울지마~">😭</button>
+        </div>
+        <form id="chat-form-mobile" class="chat-input-row">
+          <input id="chat-input-mobile" type="text" placeholder="메시지 입력..." maxlength="140" autocomplete="off" />
+          <button type="submit" class="btn btn-gold btn-sm">전송</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CARD INSPECTION & BUY/RESERVE MODAL ===== -->
+  <div id="card-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box">
+      <div class="card-inspect-layout">
+        <img id="cm-img" class="card-inspect-img" alt="개발 카드" />
+        <div>
+          <h3 id="cm-title" style="margin:0 0 6px; color:var(--gold-bright); font-family:Georgia,serif;">개발 카드</h3>
+          <p id="cm-subtitle" style="margin:0 0 12px; font-size:12.5px; color:var(--muted);"></p>
+
+          <div id="cm-payment-section">
+            <div style="font-size:12px; font-weight:700; color:var(--gold); margin-bottom:6px;">
+              지불 내역 (영구 보너스 자동 할인 · 황금 대체 조절 가능)
+            </div>
+            <div id="cm-payment-rows"></div>
+            <div id="cm-gold-summary" style="font-size:12.5px; margin:8px 0 14px; color:#fde68a;"></div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button id="cm-buy-btn" class="btn btn-gold">💎 이 카드 구매하기</button>
+            <button id="cm-reserve-btn" class="btn">🔖 이 카드 예약하기</button>
+            <button id="cm-close-btn" class="btn btn-sm" style="margin-top:4px;">닫기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RETURN EXCESS TOKENS MODAL ===== -->
+  <div id="return-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:440px;">
+      <h3 style="margin:0 0 6px; color:var(--gold-bright);">⚖️ 초과 보석 반납 (상한 10개)</h3>
+      <p id="return-subtitle" style="margin:0 0 14px; font-size:13px; color:var(--muted);"></p>
+      <div id="return-rows"></div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button id="btn-confirm-return" class="btn btn-gold" disabled>반납 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHOOSE NOBLE MODAL ===== -->
+  <div id="noble-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:600px; text-align:center;">
+      <h3 style="margin:0 0 6px; color:var(--gold-bright);">👑 귀족 방문!</h3>
+      <p style="margin:0 0 8px; font-size:13.5px; color:var(--muted);">
+        여러 귀족의 조건을 동시에 충족했습니다. 이번 턴에 영입할 귀족 1명을 선택하세요 (+3 명성).
+      </p>
+      <div id="noble-choices" class="noble-choices"></div>
+    </div>
+  </div>
+
+  <!-- ===== VICTORY MODAL ===== -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:540px; text-align:center;">
+      <div style="font-size:44px; margin-bottom:4px;">🏆</div>
+      <h2 id="victory-headline" style="margin:0 0 6px; color:var(--gold-bright); font-family:Georgia,serif;">게임 종료</h2>
+      <p id="victory-sub" style="margin:0 0 18px; font-size:13px; color:var(--muted);"></p>
+      <div id="victory-rankings"></div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+        <button id="btn-rematch" class="btn btn-gold">🔄 다시 한 판</button>
+        <button id="btn-victory-lobby" class="btn">🏠 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RULES MODAL ===== -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:580px; max-height:82vh; overflow-y:auto;">
+      <h3 style="margin:0 0 12px; color:var(--gold-bright);">📜 스플렌더 기본판 핵심 규칙 및 조작법</h3>
+      <ul style="font-size:13px; line-height:1.7; padding-left:18px; color:#dce6e3;">
+        <li><b>3D 조작:</b> PC는 <b>좌클릭</b> 선택 · <b>우클릭 드래그</b> 회전 · <b>휠</b> 확대/축소, 모바일은 <b>탭</b> 선택 · <b>한 손가락 드래그</b> 이동 · <b>두 손가락 핀치</b> 확대/회전.</li>
+        <li><b>턴의 4가지 행동 (택1):</b>
+          <br>1) 서로 다른 일반 보석 3색 각 1개 획득 (남은 색이 1~2색뿐이면 그만큼 획득)
+          <br>2) 공급처에 <b>4개 이상</b> 남은 동일 색 일반 보석 2개 획득 (같은 색 두 번 클릭)
+          <br>3) 공개 카드 또는 단계별 더미 맨 위 카드 1장 예약 (최대 3장, 황금 공급 시 황금 1개 획득)
+          <br>4) 공개 카드 또는 본인 예약 카드 1장 구매 (보유 카드 보너스 영구 할인 + 보석/황금 지불)
+        </li>
+        <li><b>보석 상한 10개:</b> 턴 종료 시 일반+황금 합계가 10개를 초과하면 초과분을 반납합니다.</li>
+        <li><b>귀족 방문 (+3점):</b> 보유 <b>개발 카드 보너스</b>가 귀족 요구를 충족하면 자동 영입(복수 시 1명 선택). 턴당 최대 1명.</li>
+        <li><b>종료 및 승리:</b> 누군가 <b>15점 이상</b> 달성 시 마지막 라운드를 진행하며, 최고 명성 → 동점 시 구매 카드 수가 적은 사람 승리 (완전 동률 시 공동 승리).</li>
+      </ul>
+      <div style="text-align:right; margin-top:14px;">
+        <button id="btn-close-rules" class="btn btn-gold btn-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LOCAL PRIVACY CURTAIN ===== -->
+  <div id="privacy-curtain" class="hidden">
+    <div class="glass-panel" style="padding:36px 44px; max-width:420px;">
+      <div style="font-size:38px; margin-bottom:10px;">🎭</div>
+      <h2 id="privacy-next-name" style="margin:0 0 8px; color:var(--gold-bright);"></h2>
+      <p style="margin:0 0 22px; font-size:13.5px; color:var(--muted);">
+        비공개 예약 카드를 보호하기 위해 화면을 가렸습니다.<br />차례인 플레이어만 준비 버튼을 눌러주세요.
+      </p>
+      <button id="btn-privacy-ready" class="btn btn-gold" style="width:100%; padding:12px;">✨ 내 차례 시작하기</button>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

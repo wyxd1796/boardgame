@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "pack_id": "demo:pack:scenarios",
+  "kind": "scenarios",
+  "revision": "1.0.0",
+  "compatible_profiles": ["demo", "legacy", "chapter2"],
+  "requires_engine": ">=1.0.0 <2.0.0",
+  "requires_features": [
+    "core.actions",
+    "core.tests",
+    "core.effects",
+    "core.enemies",
+    "core.locations",
+    "core.progress"
+  ],
+  "dependencies": [
+    { "pack_id": "demo:pack:cards", "revision": "1.0.0" }
+  ],
+  "source": {
+    "kind": "original_demo",
+    "attribution": "자체 창작 아컴호러형 시나리오 팩 (폐쇄된 중앙역)"
+  },
+  "license_status": "original_demo"
+}

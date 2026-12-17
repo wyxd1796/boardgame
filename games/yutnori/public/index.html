@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>윷놀이 한마당 — 전통 파티 윷놀이 (3D)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="hanji-bg" aria-hidden="true"></div>
+  <div id="toast-container" class="toast-container"></div>
+  <div id="emoji-stage" class="emoji-stage" aria-hidden="true"></div>
+  <div id="yut-callout-overlay" class="yut-callout-overlay hidden" aria-hidden="true"></div>
+  <canvas id="yut-3d-canvas" class="yut-3d-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== SCREEN 1: HOME LOBBY ==================== -->
+  <main id="screen-home" class="screen active">
+    <div class="home-shell">
+      <header class="hanok-hero">
+        <div class="hero-seal">전통 파티 보드게임 · 2~4인</div>
+        <h1 class="hero-title">윷놀이 한마당</h1>
+        <p class="hero-sub">Three.js 3D 나무 윷가락 · 빽도 · 낙 · 특수 이벤트 칸이 어우러진 흥겨운 한판!</p>
+        <div class="hero-actions">
+          <button id="btn-home-rules" class="btn btn-paper btn-sm">📜 윷놀이 규칙</button>
+          <button id="btn-home-sound" class="btn btn-paper btn-sm">🔊 소리 켜짐</button>
+        </div>
+      </header>
+
+      <div class="mode-grid">
+        <!-- Online Multiplayer -->
+        <section class="hanji-card card-crimson">
+          <div class="card-head">
+            <span class="card-emblem">🌐</span>
+            <div>
+              <h2>온라인 마당 (멀티플레이)</h2>
+              <p>마당 코드로 친구들과 실시간 윷놀이 (+ AI 혼합 가능)</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="online-name">내 이름 (별명)</label>
+            <input id="online-name" type="text" maxlength="12" placeholder="이름 입력 (예: 윷신)" autocomplete="off" />
+          </div>
+
+          <div class="online-split">
+            <div class="sub-box">
+              <div class="sub-label">새 마당 열기</div>
+              <div class="seg-btns" id="online-rule-toggle">
+                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
+                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+              </div>
+              <button id="btn-create-room" class="btn btn-crimson btn-block">🪵 마당 만들기</button>
+            </div>
+
+            <div class="divider-v">또는</div>
+
+            <div class="sub-box">
+              <div class="sub-label">마당 코드 참가</div>
+              <input id="join-code-input" class="code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+              <button id="btn-join-room" class="btn btn-indigo btn-block">🏮 마당 입장</button>
+            </div>
+          </div>
+          <div id="ws-status-pill" class="ws-status">서버 연결 확인 중...</div>
+        </section>
+
+        <!-- Local Pass-and-Play + AI -->
+        <section class="hanji-card card-ochre">
+          <div class="card-head">
+            <span class="card-emblem">🪵</span>
+            <div>
+              <h2>로컬 한판 &amp; AI 대전</h2>
+              <p>한 기기에서 친구들과 번갈아 던지거나 AI와 바로 대결</p>
+            </div>
+          </div>
+
+          <div class="local-config-row">
+            <div class="cfg-group">
+              <span class="cfg-label">인원</span>
+              <div class="seg-btns" id="local-count-toggle">
+                <button type="button" class="seg-btn" data-count="2">2인</button>
+                <button type="button" class="seg-btn" data-count="3">3인</button>
+                <button type="button" class="seg-btn active" data-count="4">4인</button>
+              </div>
+            </div>
+            <div class="cfg-group">
+              <span class="cfg-label">규칙</span>
+              <div class="seg-btns" id="local-rule-toggle">
+                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
+                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+              </div>
+            </div>
+            <div class="cfg-group">
+              <span class="cfg-label">말 수</span>
+              <div class="seg-btns" id="local-pieces-toggle">
+                <button type="button" class="seg-btn" data-pieces="3">3개</button>
+                <button type="button" class="seg-btn active" data-pieces="4">4개</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="local-player-list" class="local-player-list"></div>
+
+          <button id="btn-start-local" class="btn btn-ochre btn-block btn-lg">🎉 윷판 바로 벌이기!</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: ONLINE WAITING ROOM ==================== -->
+  <section id="screen-room" class="screen">
+    <div class="room-shell">
+      <div class="room-topbar">
+        <button id="btn-leave-room" class="btn btn-paper btn-sm">← 나가기</button>
+        <div class="room-code-banner">
+          <span class="room-code-label">마당 코드</span>
+          <strong id="room-code-display" class="room-code-value">----</strong>
+          <button id="btn-copy-code" class="btn btn-crimson btn-xs">📋 코드 복사</button>
+          <button id="btn-copy-link" class="btn btn-paper btn-xs">🔗 초대 링크</button>
+        </div>
+        <button id="btn-room-rules" class="btn btn-paper btn-sm">📜 규칙</button>
+      </div>
+
+      <div class="room-grid">
+        <div class="hanji-card card-crimson">
+          <div class="room-section-head">
+            <h3>참가자 (<span id="room-member-count">1</span>/4)</h3>
+            <div id="room-host-controls" class="host-controls">
+              <div class="seg-btns" id="room-rule-toggle">
+                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
+                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+              </div>
+              <div class="seg-btns" id="room-pieces-toggle">
+                <button type="button" class="seg-btn" data-pieces="3">말 3개</button>
+                <button type="button" class="seg-btn active" data-pieces="4">말 4개</button>
+              </div>
+              <button id="btn-add-bot" class="btn btn-paper btn-sm">🤖 AI 추가</button>
+            </div>
+          </div>
+
+          <div id="room-slots" class="room-slots"></div>
+
+          <div class="theme-picker-bar">
+            <span class="theme-picker-label">내 말 색상:</span>
+            <div id="room-theme-picker" class="theme-picker-list"></div>
+          </div>
+
+          <div class="room-footer-actions">
+            <button id="btn-ready-toggle" class="btn btn-indigo btn-lg hidden">✔ 준비 완료</button>
+            <button id="btn-start-online" class="btn btn-crimson btn-lg hidden">🪵 윷놀이 시작!</button>
+            <p id="room-wait-hint" class="wait-hint">방장이 윷판을 열 때까지 기다리는 중...</p>
+          </div>
+        </div>
+
+        <aside class="hanji-card chat-panel">
+          <h3>💬 사랑방 채팅</h3>
+          <div id="room-chat-messages" class="chat-messages"></div>
+          <form id="room-chat-form" class="chat-form">
+            <input id="room-chat-input" type="text" maxlength="120" placeholder="친구에게 인사하기..." autocomplete="off" />
+            <button type="submit" class="btn btn-crimson btn-sm">전송</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: YUTNORI ARENA ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="arena-layout">
+      <!-- Top Bar -->
+      <header class="arena-topbar">
+        <div class="topbar-left">
+          <span class="brand-yut">윷놀이 한마당</span>
+          <span id="hud-mode-badge" class="hud-pill">파티 룰</span>
+          <span id="hud-room-badge" class="hud-pill pill-clickable hidden" title="클릭해서 마당 코드 복사">코드: ----</span>
+        </div>
+
+        <div class="topbar-center">
+          <div id="turn-banner" class="turn-banner">
+            <span id="turn-seal-dot" class="turn-seal-dot">紅</span>
+            <span id="turn-banner-text">윷판 준비 중...</span>
+            <span id="hud-round" class="round-tag">1회전</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-game-3d" class="btn btn-paper btn-xs" title="Three.js 3D 윷가락 애니메이션 켜기/끄기">✨ 3D 켜짐</button>
+          <button id="btn-game-sound" class="btn btn-paper btn-xs" title="소리 켜기/끄기">🔊</button>
+          <button id="btn-game-rules" class="btn btn-paper btn-xs">📜 규칙</button>
+          <button id="btn-game-exit" class="btn btn-paper btn-xs">🚪 나가기</button>
+        </div>
+      </header>
+
+      <div class="arena-body">
+        <!-- Straw Mat Board + Action Deck -->
+        <div class="arena-main-col">
+          <!-- Woven Straw Mat (멍석) Yut Board -->
+          <div class="straw-mat-frame">
+            <div id="yut-board-wrap" class="yut-board-wrap">
+              <svg id="yut-board-svg" class="yut-board-svg" viewBox="0 0 100 100" aria-hidden="true">
+                <!-- Outer square -->
+                <rect x="12" y="12" width="76" height="76" class="board-line-outer" />
+                <!-- Diagonals -->
+                <line x1="12" y1="12" x2="88" y2="88" class="board-line-diag" />
+                <line x1="88" y1="12" x2="12" y2="88" class="board-line-diag" />
+              </svg>
+              <div id="yut-nodes-layer" class="yut-nodes-layer"></div>
+              <div id="yut-pieces-layer" class="yut-pieces-layer"></div>
+              <button id="board-center-throw-btn" class="board-center-throw-btn hidden" type="button">
+                <span id="center-throw-badge" class="center-throw-badge">내 차례!</span>
+                <span class="center-throw-main">윷 던지기!</span>
+                <span id="center-throw-sub" class="center-throw-sub">클릭 또는 Space</span>
+              </button>
+              <div id="board-tooltip" class="board-tooltip hidden"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Panel: Current Pieces Status (현재 말 현황) -->
+          <div id="pieces-status-panel" class="pieces-status-panel">
+            <div class="pieces-status-head">
+              <div class="pieces-head-left">
+                <span class="pieces-status-title">현재 말 현황</span>
+                <div id="pending-rolls-bar" class="pending-rolls-bar inline-rolls"></div>
+              </div>
+              <span id="status-guide-text" class="status-guide-text">내 차례가 되면 윷판 가운데 버튼을 눌러 던지세요!</span>
+            </div>
+            <div id="scoreboard-list" class="scoreboard-list scoreboard-horizontal"></div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Emoji Reactions & Chat Only -->
+        <aside class="arena-sidebar">
+          <div class="side-card">
+            <div class="side-title">🎉 흥겨운 추임새</div>
+            <div id="emoji-bar" class="emoji-bar">
+              <button type="button" class="emoji-btn" data-emoji="🎉">🎉</button>
+              <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+              <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+              <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="emoji-btn" data-emoji="🍶">🍶</button>
+              <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+            </div>
+          </div>
+
+          <div class="side-card side-chat-card">
+            <div class="side-title">💬 채팅</div>
+            <div id="game-chat-wrap" class="game-chat-wrap">
+              <div id="game-chat-messages" class="chat-messages"></div>
+              <form id="game-chat-form" class="chat-form">
+                <input id="game-chat-input" type="text" maxlength="120" placeholder="채팅 입력..." autocomplete="off" />
+                <button type="submit" class="btn btn-crimson btn-xs">전송</button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: RULES ==================== -->
+  <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide hanji-card card-crimson">
+      <div class="modal-head">
+        <h3>📜 윷놀이 한마당 규칙 안내</h3>
+        <button id="btn-close-rules" class="icon-close" type="button">✕</button>
+      </div>
+      <div class="rules-content">
+        <div class="rules-section">
+          <h4>🏁 승리 목표</h4>
+          <p>자기 말(4개 또는 3개)을 <strong>참먹이(출발)</strong>에서 시작해 한 바퀴 돌아 <strong>참먹이를 통과(완주)</strong>시키면 승리합니다!</p>
+        </div>
+        <div class="rules-section">
+          <h4>🪵 윷가락 결과</h4>
+          <div class="yut-legend-grid">
+            <div class="legend-chip"><strong>도 (+1칸)</strong><span>평평한 배 1개</span></div>
+            <div class="legend-chip"><strong>개 (+2칸)</strong><span>평평한 배 2개</span></div>
+            <div class="legend-chip"><strong>걸 (+3칸)</strong><span>평평한 배 3개</span></div>
+            <div class="legend-chip"><strong>윷 (+4칸 · +1던짐)</strong><span>배 4개 모두!</span></div>
+            <div class="legend-chip"><strong>모 (+5칸 · +1던짐)</strong><span>둥근 등 4개 모두!</span></div>
+            <div class="legend-chip highlight"><strong>빽도 (-1칸)</strong><span>빨간 '빽' 윷가락 1개만 배! (1번 칸에서 참먹이로 가면 다음 턴 즉시 골인!)</span></div>
+          </div>
+        </div>
+        <div class="rules-section">
+          <h4>⚔️ 잡기 · 업기 · 지름길</h4>
+          <ul>
+            <li><strong>지름길</strong>: 오른쪽 위 모서리, 왼쪽 위 모서리, 정중앙 <strong>방</strong>에 딱 멈추면 다음 이동 시 지름길로 직행합니다!</li>
+            <li><strong>업기</strong>: 내 말이 있는 칸에 도착하면 합체해 함께 이동합니다!</li>
+            <li><strong>잡기</strong>: 상대 말이 있는 칸에 도착하면 상대 말을 출발 전으로 돌려보내고 <strong>윷 한 번 더 던지기</strong>!</li>
+          </ul>
+        </div>
+        <div class="rules-section party-box">
+          <h4>🎉 파티 룰 특별 요소 (기본 ON)</h4>
+          <ul>
+            <li><strong>💨 낙 (0칸)</strong>: 약 8% 확률로 윷가락이 멍석 밖으로 튕겨나가 0칸 처리!</li>
+            <li><strong>🍶 막걸리 / 🏮 황금 연등</strong>: 윷 한 번 더 던지기!</li>
+            <li><strong>🌪️ 순풍 질주 (+2칸)</strong> · <strong>🎁 복주머니 (랜덤 행운)</strong> · <strong>🐸 미끄덩 진흙 (-2칸)</strong> · <strong>👹 도깨비 장난 (상대 말 -2칸)</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WINNER ==================== -->
+  <div id="modal-winner" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide hanji-card card-ochre">
+      <div class="winner-hero">
+        <div class="winner-seal">🎊 경 축 🎊</div>
+        <h2 id="winner-title" class="winner-title">장원 급제!</h2>
+        <p id="winner-sub" class="winner-sub">모든 말을 완주했습니다!</p>
+      </div>
+      <div id="winner-rankings" class="winner-rankings"></div>
+      <div class="winner-actions">
+        <button id="btn-rematch" class="btn btn-crimson btn-lg">🔄 한 판 더!</button>
+        <button id="btn-winner-lobby" class="btn btn-paper btn-lg">🏠 마당으로</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

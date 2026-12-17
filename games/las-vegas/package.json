@@ -1,0 +1,10 @@
+{
+  "name": "las-vegas-boardgame",
+  "version": "1.0.0",
+  "description": "LAS VEGAS - 2~5인 클래식 라스베가스 멀티플레이 보드게임 (Zero-dependency Node.js)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LAS VEGAS — 클래식 라스베가스 보드게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="wood-tabletop" aria-hidden="true"></div>
+  <div class="table-lamp-pool" aria-hidden="true"></div>
+
+  <div id="toast-container" class="toast-container"></div>
+  <div id="emoji-stage" class="emoji-stage" aria-hidden="true"></div>
+  <canvas id="vegas-3d-canvas" class="vegas-3d-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== SCREEN 1: HOME LOBBY ==================== -->
+  <main id="screen-home" class="screen active">
+    <div class="home-shell">
+      <header class="vegas-marquee">
+        <div class="marquee-eyebrow">★ WELCOME TO FABULOUS ★</div>
+        <h1 class="marquee-title">LAS VEGAS</h1>
+        <p class="marquee-sub">6개의 카지노 · 8개의 주사위 · 동점 상쇄 눈치 싸움의 클래식 명작 (2~5인)</p>
+        <div class="marquee-actions">
+          <button id="btn-home-rules" class="btn btn-ghost btn-sm">📖 게임 규칙</button>
+          <button id="btn-home-sound" class="btn btn-ghost btn-sm">🔊 사운드 ON</button>
+        </div>
+      </header>
+
+      <div class="mode-grid">
+        <!-- Online Multiplayer -->
+        <section class="card casino-panel panel-gold">
+          <div class="panel-head">
+            <span class="panel-emblem">🌐</span>
+            <div>
+              <h2>온라인 멀티플레이</h2>
+              <p>테이블 코드로 친구들과 실시간 대전 (2~5인 + AI 혼합)</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="online-name">플레이어 닉네임</label>
+            <input id="online-name" type="text" maxlength="12" placeholder="닉네임 입력 (예: 베가스킹)" autocomplete="off" />
+          </div>
+
+          <div class="online-split">
+            <div class="sub-box">
+              <div class="sub-label">새 VIP 테이블 열기</div>
+              <p class="sub-note">오리지널 클래식 룰 · 4라운드 · 54장 공식 지폐 덱</p>
+              <button id="btn-create-room" class="btn btn-gold btn-block">🎰 테이블 만들기</button>
+            </div>
+
+            <div class="divider-v">OR</div>
+
+            <div class="sub-box">
+              <div class="sub-label">테이블 코드 참가</div>
+              <input id="join-code-input" class="code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+              <button id="btn-join-room" class="btn btn-ruby btn-block">🎲 테이블 입장</button>
+            </div>
+          </div>
+          <div id="ws-status-pill" class="ws-status">서버 연결 확인 중...</div>
+        </section>
+
+        <!-- Local Pass-and-Play + AI -->
+        <section class="card casino-panel panel-emerald">
+          <div class="panel-head">
+            <span class="panel-emblem">🎲</span>
+            <div>
+              <h2>로컬 멀티 &amp; AI 대전</h2>
+              <p>한 기기에서 친구와 번갈아 플레이하거나 AI 딜러와 바로 대결</p>
+            </div>
+          </div>
+
+          <div class="local-config-row">
+            <span class="config-label">참가 인원</span>
+            <div class="seg-btns" id="local-count-toggle">
+              <button type="button" class="seg-btn" data-count="2">2인</button>
+              <button type="button" class="seg-btn" data-count="3">3인</button>
+              <button type="button" class="seg-btn active" data-count="4">4인</button>
+              <button type="button" class="seg-btn" data-count="5">5인</button>
+            </div>
+          </div>
+
+          <div id="local-player-list" class="local-player-list"></div>
+
+          <button id="btn-start-local" class="btn btn-gold btn-block btn-lg">💰 라스베가스 바로 시작!</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: ONLINE WAITING ROOM ==================== -->
+  <section id="screen-room" class="screen">
+    <div class="room-shell">
+      <div class="room-topbar">
+        <button id="btn-leave-room" class="btn btn-ghost btn-sm">← 로비로</button>
+        <div class="room-code-banner">
+          <span class="room-code-label">TABLE CODE</span>
+          <strong id="room-code-display" class="room-code-value">----</strong>
+          <button id="btn-copy-code" class="btn btn-gold btn-xs">📋 코드 복사</button>
+          <button id="btn-copy-link" class="btn btn-ghost btn-xs">🔗 초대 링크</button>
+        </div>
+        <button id="btn-room-rules" class="btn btn-ghost btn-sm">📖 규칙</button>
+      </div>
+
+      <div class="room-grid">
+        <div class="card casino-panel panel-gold">
+          <div class="room-section-head">
+            <h3>테이블 참가자 (<span id="room-member-count">1</span>/5)</h3>
+            <div id="room-host-controls" class="host-controls">
+              <button id="btn-add-bot" class="btn btn-ghost btn-sm">🤖 AI 딜러 추가</button>
+            </div>
+          </div>
+
+          <div id="room-slots" class="room-slots"></div>
+
+          <div class="color-picker-bar">
+            <span class="color-picker-label">내 주사위 색상:</span>
+            <div id="room-color-picker" class="color-picker-list"></div>
+          </div>
+
+          <div class="room-footer-actions">
+            <button id="btn-ready-toggle" class="btn btn-gold btn-lg hidden">✔ 준비 완료</button>
+            <button id="btn-start-online" class="btn btn-gold btn-lg hidden">🎰 게임 시작!</button>
+            <p id="room-wait-hint" class="wait-hint">방장이 게임을 시작할 때까지 기다리는 중...</p>
+          </div>
+        </div>
+
+        <aside class="card casino-panel chat-panel">
+          <h3>💬 VIP 라운지 채팅</h3>
+          <div id="room-chat-messages" class="chat-messages"></div>
+          <form id="room-chat-form" class="chat-form">
+            <input id="room-chat-input" type="text" maxlength="120" placeholder="메시지 입력..." autocomplete="off" />
+            <button type="submit" class="btn btn-gold btn-sm">전송</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: CASINO TABLE ARENA ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="arena-layout">
+      <!-- Top Bar -->
+      <header class="arena-topbar">
+        <div class="topbar-left">
+          <span class="brand-vegas">LAS VEGAS</span>
+          <span id="hud-round-pill" class="hud-pill">ROUND 1 / 4</span>
+          <span id="hud-room-badge" class="hud-pill pill-clickable hidden" title="클릭해서 테이블 코드 복사">TABLE: ----</span>
+        </div>
+
+        <div class="topbar-center">
+          <div id="turn-banner" class="turn-banner">
+            <span id="turn-color-dot" class="turn-dot"></span>
+            <span id="turn-banner-text">테이블 세팅 중...</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-game-3d" class="btn btn-ghost btn-xs" title="Three.js 3D 애니메이션 켜기/끄기">✨ 3D ON</button>
+          <button id="btn-game-sound" class="btn btn-ghost btn-xs" title="사운드 켜기/끄기">🔊</button>
+          <button id="btn-game-rules" class="btn btn-ghost btn-xs">📖 규칙</button>
+          <button id="btn-game-exit" class="btn btn-ghost btn-xs">🚪 나가기</button>
+        </div>
+      </header>
+
+      <div class="arena-body">
+        <!-- Main Physical Tabletop: 6 Cardboard Casino Boards + Velvet Dice Tray -->
+        <div class="arena-main-col">
+          <!-- Tabletop Felt Mat & Physical Props -->
+          <div class="tabletop-board-surface">
+            <div class="tabletop-props-bar">
+              <div class="table-prop-deck">
+                <div class="deck-stack-visual" aria-hidden="true">
+                  <span class="deck-card-layer l3"></span>
+                  <span class="deck-card-layer l2"></span>
+                  <span class="deck-card-layer l1">$</span>
+                </div>
+                <div class="deck-prop-text">
+                  <span class="deck-prop-label">지폐 덱</span>
+                  <strong id="hud-deck-count">54장</strong>
+                </div>
+              </div>
+
+              <div class="tabletop-emblem">
+                <span class="emblem-star">★</span>
+                <span>LAS VEGAS TABLE</span>
+                <span class="emblem-star">★</span>
+              </div>
+
+              <div class="round-clay-chip">
+                <span class="chip-sub">ROUND</span>
+                <strong id="hud-round-chip">1/4</strong>
+              </div>
+            </div>
+
+            <!-- 6 Physical Cardboard Casino Boards -->
+            <div id="casinos-grid" class="casinos-grid"></div>
+          </div>
+
+          <!-- Bottom Mahogany & Velvet Dice Rolling Tray -->
+          <div id="dice-tray" class="dice-tray">
+            <div class="tray-left">
+              <div class="tray-player-head">
+                <span id="tray-color-chip" class="tray-color-chip"></span>
+                <div>
+                  <div id="tray-player-name" class="tray-player-name">플레이어</div>
+                  <div id="tray-dice-left" class="tray-dice-left">남은 주사위: 8개</div>
+                </div>
+              </div>
+              <div id="tray-remaining-dots" class="tray-remaining-dots"></div>
+            </div>
+
+            <div class="tray-center">
+              <div id="tray-prompt" class="tray-prompt">주사위 컵을 눌러 라스베가스 카지노에 베팅하세요!</div>
+              <div id="rolled-dice-area" class="rolled-dice-area"></div>
+            </div>
+
+            <div class="tray-right">
+              <button id="btn-roll-dice" class="btn btn-dice-cup btn-roll-big">
+                <span class="cup-rim"></span>
+                <span class="roll-icon">🎲</span>
+                <span class="roll-label">주사위 굴리기</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Cash Standings, Reactions, Log/Chat -->
+        <aside class="arena-sidebar">
+          <div class="side-card">
+            <div class="side-title">💰 상금 순위 &amp; 남은 주사위</div>
+            <div id="scoreboard-list" class="scoreboard-list"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-title">✨ 테이블 리액션</div>
+            <div id="emoji-bar" class="emoji-bar">
+              <button type="button" class="emoji-btn" data-emoji="🤑">🤑</button>
+              <button type="button" class="emoji-btn" data-emoji="😈">😈</button>
+              <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+              <button type="button" class="emoji-btn" data-emoji="🎲">🎲</button>
+              <button type="button" class="emoji-btn" data-emoji="💀">💀</button>
+              <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+            </div>
+          </div>
+
+          <div class="side-card side-log-card">
+            <div class="side-tabs">
+              <button id="tab-log" class="side-tab active" type="button">📜 진행 로그</button>
+              <button id="tab-chat" class="side-tab" type="button">💬 채팅 <span id="chat-unread-dot" class="unread-dot hidden"></span></button>
+            </div>
+            <div id="game-log-list" class="game-log-list"></div>
+            <div id="game-chat-wrap" class="game-chat-wrap hidden">
+              <div id="game-chat-messages" class="chat-messages"></div>
+              <form id="game-chat-form" class="chat-form">
+                <input id="game-chat-input" type="text" maxlength="120" placeholder="채팅 입력..." autocomplete="off" />
+                <button type="submit" class="btn btn-gold btn-xs">전송</button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: ROUND SHOWDOWN ==================== -->
+  <div id="modal-round" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide casino-panel panel-gold">
+      <div class="showdown-head">
+        <div id="showdown-badge" class="showdown-badge">ROUND 1 SHOWDOWN</div>
+        <h2 id="showdown-title">🎰 카지노 정산 결과!</h2>
+      </div>
+      <div id="showdown-casinos" class="showdown-casinos"></div>
+      <div id="showdown-earnings" class="showdown-earnings"></div>
+      <div class="showdown-actions">
+        <button id="btn-next-round" class="btn btn-gold btn-lg">▶ 다음 라운드 시작!</button>
+        <p id="showdown-wait-msg" class="wait-hint hidden">방장이 다음 라운드를 시작할 때까지 기다리는 중...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: FINAL WINNER ==================== -->
+  <div id="modal-winner" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide casino-panel panel-gold">
+      <div class="winner-hero">
+        <div class="winner-crown">👑</div>
+        <h2 id="winner-title" class="winner-title">LAS VEGAS CHAMPION!</h2>
+        <p id="winner-sub" class="winner-sub">4라운드 최종 정산 완료</p>
+      </div>
+      <div id="winner-rankings" class="winner-rankings"></div>
+      <div class="winner-actions">
+        <button id="btn-view-final-showdown" class="btn btn-ghost btn-sm">🎰 4라운드 카지노 정산 보기</button>
+        <button id="btn-rematch" class="btn btn-gold btn-lg">🔄 다시 한 판!</button>
+        <button id="btn-winner-lobby" class="btn btn-ghost btn-lg">🏠 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RULES GUIDE ==================== -->
+  <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide casino-panel panel-gold">
+      <div class="modal-head">
+        <h3>📖 LAS VEGAS 클래식 규칙 가이드</h3>
+        <button id="btn-close-rules" class="icon-close" type="button">✕</button>
+      </div>
+      <div class="rules-content">
+        <div class="rules-section">
+          <h4>🎰 게임 개요 (총 4라운드)</h4>
+          <p>매 라운드마다 <strong>1~6번 카지노</strong>에 합계 <strong>$50,000 이상</strong>이 되도록 지폐($10,000~$90,000)가 놓입니다. 각 플레이어는 <strong>주사위 8개</strong>를 가지고 시작하며, 4라운드 종료 후 가장 많은 상금을 모은 사람이 승리합니다!</p>
+        </div>
+        <div class="rules-section">
+          <h4>🎲 내 턴 진행 방법</h4>
+          <ol>
+            <li><strong>주사위 굴리기</strong>: 내가 가진 남은 주사위를 <strong>모두 한꺼번에</strong> 굴립니다.</li>
+            <li><strong>눈금 선택 &amp; 배치</strong>: 나온 숫자(1~6) 중 <strong>딱 하나의 숫자</strong>를 골라, 그 숫자가 나온 주사위 <strong>전부</strong>를 해당 번호의 카지노에 배치합니다.</li>
+            <li>모든 플레이어의 주사위가 소진되면 라운드가 종료되고 1~6번 카지노를 정산합니다!</li>
+          </ol>
+        </div>
+        <div class="rules-section rules-highlight">
+          <h4>⚡ 핵심 규칙: 동점 상쇄 (Tie Cancellation)!</h4>
+          <p>한 카지노에서 <strong>주사위 개수가 똑같은 플레이어들은 서로 상쇄되어 탈락</strong>합니다!</p>
+          <ul>
+            <li>예: 3번 카지노($90,000)에 A가 <strong>3개</strong>, B가 <strong>3개</strong>, C가 <strong>1개</strong>를 놓았다면 → A와 B는 동점 상쇄 탈락! <strong>C가 주사위 1개로 $90,000 독식!!</strong></li>
+            <li>상쇄되고 남은 플레이어들끼리 주사위 개수 순서대로 1등이 가장 큰 지폐, 2등이 두 번째 지폐를 가져갑니다.</li>
+          </ul>
+        </div>
+        <div class="rules-section">
+          <h4>🏆 최종 승리 &amp; 동점 처리</h4>
+          <p>4라운드 후 총 상금이 가장 높은 플레이어가 우승합니다. 상금이 동점이라면 <strong>보유한 지폐 카드 장수가 많은 플레이어</strong>가 승리합니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

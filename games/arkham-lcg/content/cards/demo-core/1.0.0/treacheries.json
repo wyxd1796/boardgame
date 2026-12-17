@@ -1,0 +1,126 @@
+[
+  {
+    "id": "demo:card:dark_corridor",
+    "revision": "1.0.0",
+    "title_id": "demo:title:dark_corridor",
+    "card_type": "treachery",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["hazard"],
+        "revelation_effects": [
+          {
+            "op": "start_test",
+            "actor": { "var": "actor" },
+            "stat": "willpower",
+            "difficulty": 3,
+            "on_failure": [
+              { "op": "deal_horror", "target": { "var": "actor" }, "amount": 2, "direct": false }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.dark_corridor",
+    "art_key": "treachery_dark",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:static_whisper",
+    "revision": "1.0.0",
+    "title_id": "demo:title:static_whisper",
+    "card_type": "treachery",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["terror"],
+        "revelation_effects": [
+          {
+            "op": "start_test",
+            "actor": { "var": "actor" },
+            "stat": "agility",
+            "difficulty": 3,
+            "on_failure": [
+              { "op": "deal_damage", "target": { "var": "actor" }, "amount": 2, "direct": false }
+            ]
+          }
+        ]
+      }
+    ],
+    "text_key": "demo.card.static_whisper",
+    "art_key": "treachery_static",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  },
+  {
+    "id": "demo:card:blackout_surge",
+    "revision": "1.0.0",
+    "title_id": "demo:title:blackout_surge",
+    "card_type": "treachery",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["omen"],
+        "keywords": ["surge"],
+        "revelation_effects": [
+          { "op": "add_doom", "target": "current_agenda", "amount": 1 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.blackout_surge",
+    "art_key": "treachery_omen",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.effects", "core.progress"]
+  },
+  {
+    "id": "demo:card:paralyzing_dread",
+    "revision": "1.0.0",
+    "title_id": "demo:title:paralyzing_dread",
+    "card_type": "treachery",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["terror"],
+        "attach_to": "actor_threat",
+        "revelation_effects": [
+          { "op": "attach", "target": { "var": "actor" } }
+        ],
+        "abilities": [
+          {
+            "ability_id": "shake_off_dread",
+            "trigger": "action",
+            "costs": { "actions": 1 },
+            "effects": [
+              {
+                "op": "start_test",
+                "actor": { "var": "actor" },
+                "stat": "willpower",
+                "difficulty": 3,
+                "on_success": [
+                  { "op": "discard", "target": { "var": "source" } }
+                ]
+              }
+            ]
+          }
+        ],
+        "passive_modifiers": [
+          { "stat": "intellect", "delta": -1 },
+          { "stat": "combat", "delta": -1 }
+        ]
+      }
+    ],
+    "text_key": "demo.card.paralyzing_dread",
+    "art_key": "treachery_dread",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests", "core.effects"]
+  }
+]

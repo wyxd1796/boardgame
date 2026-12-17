@@ -1,0 +1,15 @@
+[
+  {
+    "id": "demo:encounter_set:station",
+    "revision": "1.0.0",
+    "entries": [
+      { "card_ref": { "id": "demo:card:station_guard", "revision": "1.0.0" }, "quantity": 2 },
+      { "card_ref": { "id": "demo:card:shadow_stalker", "revision": "1.0.0" }, "quantity": 2 },
+      { "card_ref": { "id": "demo:card:signal_wraith", "revision": "1.0.0" }, "quantity": 1 },
+      { "card_ref": { "id": "demo:card:dark_corridor", "revision": "1.0.0" }, "quantity": 2 },
+      { "card_ref": { "id": "demo:card:static_whisper", "revision": "1.0.0" }, "quantity": 2 },
+      { "card_ref": { "id": "demo:card:blackout_surge", "revision": "1.0.0" }, "quantity": 1 },
+      { "card_ref": { "id": "demo:card:paralyzing_dread", "revision": "1.0.0" }, "quantity": 2 }
+    ]
+  }
+]

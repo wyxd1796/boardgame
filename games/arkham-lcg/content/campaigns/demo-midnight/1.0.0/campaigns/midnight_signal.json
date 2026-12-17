@@ -1,0 +1,107 @@
+{
+  "id": "demo:campaign:midnight_signal",
+  "revision": "1.0.0",
+  "compatible_profiles": ["demo", "legacy", "chapter2"],
+  "text_key": "demo.campaign.midnight_signal",
+  "entry_node": "station_first",
+  "log_schema": {
+    "restored_signal": { "type": "boolean", "default": false },
+    "escaped_first_night": { "type": "boolean", "default": false },
+    "final_signal_cleared": { "type": "boolean", "default": false }
+  },
+  "nodes": [
+    {
+      "node_id": "station_first",
+      "kind": "scenario",
+      "text_key": "demo.campaign.node.station_first",
+      "scenario_ref": { "id": "demo:scenario:station", "revision": "1.0.0" },
+      "start_parameters": { "route": "normal" },
+      "result_mapping": [
+        { "from": "outcome_fields.power_restored", "to": "log.restored_signal", "op": "set" }
+      ]
+    },
+    {
+      "node_id": "upgrade_break",
+      "kind": "upgrade",
+      "text_key": "demo.campaign.node.upgrade_break"
+    },
+    {
+      "node_id": "station_return",
+      "kind": "scenario",
+      "text_key": "demo.campaign.node.station_return",
+      "scenario_ref": { "id": "demo:scenario:station", "revision": "1.0.0" },
+      "start_parameters": { "route": "alternate" },
+      "result_mapping": [
+        { "from": "outcome_fields.power_restored", "to": "log.final_signal_cleared", "op": "set" }
+      ]
+    },
+    {
+      "node_id": "success_end",
+      "kind": "terminal",
+      "outcome": "completed",
+      "text_key": "demo.campaign.node.success_end"
+    },
+    {
+      "node_id": "failure_end",
+      "kind": "terminal",
+      "outcome": "failed",
+      "text_key": "demo.campaign.node.failure_end"
+    }
+  ],
+  "edges": [
+    {
+      "from": "station_first",
+      "to": "upgrade_break",
+      "priority": 1,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "restored" }
+    },
+    {
+      "from": "station_first",
+      "to": "upgrade_break",
+      "priority": 2,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "escaped" }
+    },
+    {
+      "from": "station_first",
+      "to": "failure_end",
+      "priority": 3,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "abandoned" }
+    },
+    {
+      "from": "upgrade_break",
+      "to": "station_return",
+      "priority": 1,
+      "when": true
+    },
+    {
+      "from": "station_return",
+      "to": "success_end",
+      "priority": 1,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "restored" }
+    },
+    {
+      "from": "station_return",
+      "to": "failure_end",
+      "priority": 2,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "escaped" }
+    },
+    {
+      "from": "station_return",
+      "to": "failure_end",
+      "priority": 3,
+      "when": { "op": "eq", "left": { "var": "result.resolution_id" }, "right": "abandoned" }
+    }
+  ],
+  "persistent_rules": {
+    "carry_trauma": true,
+    "carry_xp": true
+  },
+  "rewards_policy": {
+    "xp_floor": 0
+  },
+  "failure_policy": {
+    "on_investigator_killed_or_insane": "replace_with_fresh_deck"
+  },
+  "provenance": { "kind": "original_demo", "review_status": "tested" },
+  "requires_features": ["core.campaign"]
+}

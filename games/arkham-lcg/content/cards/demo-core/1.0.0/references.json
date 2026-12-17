@@ -1,0 +1,34 @@
+[
+  {
+    "id": "demo:card:station_reference",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_reference",
+    "card_type": "reference",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "standard",
+        "token_effects": {
+          "skull": { "modifier": -1, "label_key": "demo.ref.skull.standard" },
+          "cultist": { "modifier": -2, "on_fail_effects": [{ "op": "deal_horror", "target": { "var": "actor" }, "amount": 1, "direct": false }], "label_key": "demo.ref.cultist.standard" },
+          "tablet": { "modifier": -2, "on_fail_effects": [{ "op": "spend_resource", "target": { "var": "actor" }, "amount": 1, "allow_partial": true }], "label_key": "demo.ref.tablet.standard" },
+          "elder_thing": { "modifier": -3, "label_key": "demo.ref.elder_thing.standard" }
+        }
+      },
+      {
+        "face_id": "hard",
+        "token_effects": {
+          "skull": { "modifier": -2, "label_key": "demo.ref.skull.hard" },
+          "cultist": { "modifier": -3, "on_fail_effects": [{ "op": "deal_horror", "target": { "var": "actor" }, "amount": 1, "direct": true }], "label_key": "demo.ref.cultist.hard" },
+          "tablet": { "modifier": -3, "on_fail_effects": [{ "op": "deal_damage", "target": { "var": "actor" }, "amount": 1, "direct": false }], "label_key": "demo.ref.tablet.hard" },
+          "elder_thing": { "modifier": -4, "label_key": "demo.ref.elder_thing.hard" }
+        }
+      }
+    ],
+    "text_key": "demo.card.station_reference",
+    "art_key": null,
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.tests"]
+  }
+]

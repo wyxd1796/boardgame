@@ -1,0 +1,320 @@
+{
+  "demo.card.researcher": {
+    "name": "엘레나 반스",
+    "subtitle": "기록보관소 탐구자",
+    "text": "행동(라운드당 1회): 조사합니다. 이 테스트에서 지식 +1을 얻습니다.\n고대 표식: +1. 카드를 1장 뽑습니다.",
+    "flavor": "기록이 사라진 자리에는 언제나 더 어두운 진실이 남아 있다."
+  },
+  "demo.card.warden": {
+    "name": "마커스 콜",
+    "subtitle": "퇴역 철도 경비대장",
+    "text": "행동(라운드당 1회), 자원 1 소비: 전투합니다. 이 공격에서 힘 +1, 피해 +1을 얻습니다.\n고대 표식: +2. 자원을 1개 얻습니다.",
+    "flavor": "뒤로 물러서. 어둠 속 저것과 마주하는 건 내 몫이다."
+  },
+  "demo.card.occultist": {
+    "name": "노아 벨",
+    "subtitle": "주파수 영매사",
+    "text": "행동(라운드당 1회), 자원 1 소비: 의지를 사용하여 전투합니다.\n고대 표식: +1. 공포를 1 회복합니다.",
+    "flavor": "자정의 전파 사이로 무언가가 우리의 이름을 부르고 있다."
+  },
+  "demo.card.lantern": {
+    "name": "황동 손전등",
+    "text": "사용(충전 3).\n행동, 충전 1 소비: 조사합니다. 이 테스트 동안 장소의 장막값이 -2 됩니다.",
+    "flavor": "오래된 황동 램프가 짙은 안개를 가른다."
+  },
+  "demo.card.lantern_mk2": {
+    "name": "개량형 황동 손전등 (Lv.2)",
+    "text": "사용(충전 4).\n행동, 충전 1 소비: 조사합니다. 이 테스트 동안 장막값 -2, 성공 시 단서를 1개 추가로 발견합니다.",
+    "flavor": "특수 렌즈를 덧대어 기묘한 잔상까지 드러낸다."
+  },
+  "demo.card.magnifying_lens": {
+    "name": "정밀 확대경",
+    "text": "신속(Fast).\n조사하는 동안 지식 +1을 얻습니다.",
+    "flavor": "미세한 긁힘 하나도 놓치지 않는다."
+  },
+  "demo.card.field_assistant": {
+    "name": "현장 조수",
+    "text": "지식 +1.\n행동, 이 카드를 소진: 카드를 2장 뽑습니다.",
+    "flavor": "교수님, 역무실 도면에서 이상한 표시를 찾았습니다!"
+  },
+  "demo.card.elena_notebook": {
+    "name": "엘레나의 암호 수첩",
+    "text": "엘레나 전용. 사용(비밀 3).\n행동, 비밀 1 소비: 현재 장소에서 단서를 1개 발견하고 카드를 1장 뽑습니다.",
+    "flavor": "수십 년간의 사건 기록이 빽빽이 적혀 있다."
+  },
+  "demo.card.service_revolver": {
+    "name": "제식 리볼버",
+    "text": "사용(탄약 4).\n행동, 탄약 1 소비: 전투합니다. 힘 +1, 피해 +1을 얻습니다.",
+    "flavor": "묵직한 철제 약실이 확실한 대답을 보장한다."
+  },
+  "demo.card.service_revolver_mk2": {
+    "name": "중구경 제식 리볼버 (Lv.2)",
+    "text": "사용(탄약 5).\n행동, 탄약 1 소비: 전투합니다. 힘 +2, 피해 +2를 얻습니다.",
+    "flavor": "괴물을 멈추려면 더 무거운 탄환이 필요하다."
+  },
+  "demo.card.heavy_crowbar": {
+    "name": "강철 지렛대",
+    "text": "행동: 전투합니다. 힘 +1, 피해 +1을 얻습니다.",
+    "flavor": "문도 따고, 어둠 속 괴물도 내려칠 수 있다."
+  },
+  "demo.card.trench_coat": {
+    "name": "두꺼운 방호 코트",
+    "text": "체력 3 / 정신력 1의 피해를 대신 받을 수 있습니다.",
+    "flavor": "비바람과 발톱을 막아주는 낡은 외투."
+  },
+  "demo.card.field_medic": {
+    "name": "야전 의무병",
+    "text": "힘 +1.\n행동, 이 카드를 소진: 피해를 2 회복합니다.",
+    "flavor": "아직 쓰러지긴 일러. 상처부터 묶자."
+  },
+  "demo.card.marcus_badge": {
+    "name": "경비대장의 휘장",
+    "text": "마커스 전용. 힘 +1, 의지 +1.",
+    "flavor": "끝까지 자리를 지키겠다는 맹세의 증표."
+  },
+  "demo.card.arcane_bolt": {
+    "name": "비전 전격",
+    "text": "사용(충전 4).\n행동, 충전 1 소비: 의지로 전투합니다. 의지 +1, 피해 +1을 얻습니다.",
+    "flavor": "푸른 불꽃이 허공을 가르며 표적을 꿰뚫는다."
+  },
+  "demo.card.arcane_bolt_mk2": {
+    "name": "강화된 비전 전격 (Lv.2)",
+    "text": "사용(충전 5).\n행동, 충전 1 소비: 의지로 전투합니다. 의지 +2, 피해 +2를 얻습니다.",
+    "flavor": "격류처럼 솟구치는 비전의 낙뢰."
+  },
+  "demo.card.vision_talisman": {
+    "name": "투시의 부적",
+    "text": "사용(충전 3).\n행동, 충전 1 소비: 의지로 조사합니다. 성공 시 단서를 1개 추가로 발견합니다.",
+    "flavor": "육안으로는 볼 수 없는 흔적이 선명히 떠오른다."
+  },
+  "demo.card.ward_charm": {
+    "name": "수호의 은부적",
+    "text": "의지 +1. 체력 1 / 정신력 3의 피해를 대신 받을 수 있습니다.",
+    "flavor": "차가운 은빛이 불길한 속삭임을 막아낸다."
+  },
+  "demo.card.spirit_guide": {
+    "name": "영매 안내인",
+    "text": "행동, 이 카드를 소진: 자원을 2개 얻습니다.",
+    "flavor": "보이지 않는 흐름을 읽어내어 힘을 빌려준다."
+  },
+  "demo.card.noah_pendulum": {
+    "name": "노아의 진자",
+    "text": "노아 전용. 사용(충전 3).\n행동, 충전 1 소비: 공포를 2 회복하고 자원을 1개 얻습니다.",
+    "flavor": "일정한 박동이 흔들리는 정신을 붙잡아준다."
+  },
+  "demo.card.pocket_knife": {
+    "name": "비상 단검",
+    "text": "행동: 전투합니다. 힘 +1을 얻습니다.",
+    "flavor": "작지만 급박한 순간에 생명을 구한다."
+  },
+  "demo.card.first_aid_kit": {
+    "name": "구급 상자",
+    "text": "사용(보급품 3).\n행동, 보급품 1 소비: 피해 1과 공포 1을 회복합니다.",
+    "flavor": "붕대와 진정제가 정갈히 담겨 있다."
+  },
+  "demo.card.emergency_supply": {
+    "name": "긴급 보급품",
+    "text": "자원을 3개 얻습니다.",
+    "flavor": "어둠 속에서는 예비 물자가 곧 생명이다."
+  },
+  "demo.card.quick_analysis": {
+    "name": "신속한 현장 분석",
+    "text": "현재 장소에서 단서를 1개 발견합니다.",
+    "flavor": "파편들이 하나의 그림으로 맞춰졌다."
+  },
+  "demo.card.quick_analysis_mk2": {
+    "name": "진실의 통찰 (Lv.2)",
+    "text": "신속(Fast). 현재 장소에서 단서를 2개 발견합니다.",
+    "flavor": "한순간의 번뜩임으로 사건의 핵심을 꿰뚫는다."
+  },
+  "demo.card.swift_step": {
+    "name": "신속한 이탈",
+    "text": "신속(Fast). 회피 행동으로 간주됩니다. 민첩 +2를 얻고 교전 중인 적을 회피합니다.",
+    "flavor": "어둠의 손길이 닿기 직전에 몸을 뺐다."
+  },
+  "demo.card.ambush_blow": {
+    "name": "기습 강타",
+    "text": "전투 행동으로 간주됩니다. 힘 +2, 피해 +2를 얻고 적을 공격합니다.",
+    "flavor": "빈틈을 노린 결정적인 일격."
+  },
+  "demo.card.eldritch_insight": {
+    "name": "비전의 계시",
+    "text": "카드를 2장 뽑고 현재 장소에서 단서를 1개 발견합니다.",
+    "flavor": "경계 너머에서 스쳐 지나간 진실의 조각."
+  },
+  "demo.card.mind_mend": {
+    "name": "정신 진정 의식",
+    "text": "공포를 2, 피해를 1 회복합니다.",
+    "flavor": "깊은 호흡과 함께 어둠의 메아리가 잦아든다."
+  },
+  "demo.card.deduction_notes": {
+    "name": "치밀한 추리",
+    "text": "이 테스트에 성공하면 현재 장소에서 단서를 1개 추가로 발견합니다.",
+    "flavor": "모든 단서는 서로 이어져 있다."
+  },
+  "demo.card.brutal_force": {
+    "name": "압도적인 완력",
+    "text": "이 테스트에 성공하면 카드를 1장 뽑습니다.",
+    "flavor": "온 힘을 실어 돌파한다."
+  },
+  "demo.card.iron_will": {
+    "name": "강철 같은 의지",
+    "text": "이 테스트에 성공하면 카드를 1장 뽑습니다.",
+    "flavor": "결코 굴복하지 않겠다."
+  },
+  "demo.card.keen_instinct": {
+    "name": "예리한 직감",
+    "text": "모든 능력 테스트에 투입할 수 있는 만능 아이콘 2개를 제공합니다.",
+    "flavor": "이성이 멈출 때 본능이 길을 연다."
+  },
+  "demo.card.master_resolve": {
+    "name": "각성한 결의 (Lv.1)",
+    "text": "만능 아이콘 3개. 이 테스트에 성공하면 자원을 2개 얻습니다.",
+    "flavor": "위기 속에서 오히려 정신이 맑아진다."
+  },
+  "demo.card.obsessive_doubt": {
+    "name": "집요한 의심 (약점)",
+    "text": "공개: 공포를 2 받습니다.",
+    "flavor": "내가 믿고 있던 기록마저 거짓이라면?"
+  },
+  "demo.card.old_wound": {
+    "name": "옛 상처의 통증 (약점)",
+    "text": "공개: 직접 피해를 2 받습니다.",
+    "flavor": "차가운 밤공기에 낡은 흉터가 찢어질 듯 쑤신다."
+  },
+  "demo.card.astral_fracture": {
+    "name": "영적 균열 (약점)",
+    "text": "공개: 직접 공포 1을 받고 자원을 2개 잃습니다.",
+    "flavor": "정신의 경계에 금이 가며 힘이 새어나간다."
+  },
+  "demo.card.station_guard": {
+    "name": "변이된 역 경비원",
+    "text": "추적(Hunter). 공허한 눈으로 침입자를 쫓습니다.",
+    "flavor": "제복 아래에서 검은 안개가 스며 나온다."
+  },
+  "demo.card.shadow_stalker": {
+    "name": "그림자 추적자",
+    "text": "추적(Hunter), 반격(Retaliate). 승점 1.",
+    "flavor": "가로등 불빛이 꺼지는 순간 그림자가 덮친다."
+  },
+  "demo.card.signal_wraith": {
+    "name": "전파의 망령",
+    "text": "초연(Aloof), 경계(Alert). 승점 1.",
+    "flavor": "무전기 잡음 속에서 형체를 이루는 반투명한 존재."
+  },
+  "demo.card.rail_abomination": {
+    "name": "선로의 흉물 (정예)",
+    "text": "정예. 추적(Hunter), 반격(Retaliate). 체력 2 + 2×인원. 승점 2.",
+    "flavor": "뒤틀린 철로와 어둠이 엉켜 거대한 괴수로 일어섰다."
+  },
+  "demo.card.dark_corridor": {
+    "name": "어둠의 복도",
+    "text": "공개: 의지(3) 테스트. 실패 시 공포를 2 받습니다.",
+    "flavor": "끝없는 어둠이 시야와 이성을 집어삼킨다."
+  },
+  "demo.card.static_whisper": {
+    "name": "전파의 속삭임",
+    "text": "공개: 민첩(3) 테스트. 실패 시 피해를 2 받습니다.",
+    "flavor": "고압선의 불꽃과 찢어지는 굉음이 쏟아진다."
+  },
+  "demo.card.blackout_surge": {
+    "name": "정전의 파동",
+    "text": "쇄도(Surge). 공개: 현재 주요사건에 파멸을 1개 올립니다.",
+    "flavor": "역 전체의 조명이 일제히 꺼지며 시간이 앞당겨진다."
+  },
+  "demo.card.paralyzing_dread": {
+    "name": "마비되는 공포",
+    "text": "공개: 위협 영역에 부착됩니다. 지식 -1, 힘 -1.\n행동: 의지(3) 테스트. 성공 시 이 카드를 버립니다.",
+    "flavor": "발이 바닥에 얼어붙은 듯 움직이지 않는다."
+  },
+  "demo.card.station_entrance": {
+    "name": "중앙역 입구",
+    "text": "행동(후퇴): 시나리오에서 후퇴합니다.",
+    "flavor": "녹슨 철문 너머로 안개 낀 플랫폼이 펼쳐져 있다."
+  },
+  "demo.card.waiting_hall": {
+    "name": "적막한 대합실",
+    "text": "승점 1. 대합실 중앙의 시계탑이 자정에서 멈춰 있다.",
+    "flavor": "버려진 여행 가방과 흩어진 승차권이 바닥을 덮고 있다."
+  },
+  "demo.card.substation": {
+    "name": "지하 변전실",
+    "text": "승점 1. 행동(차단기 미가동 시): 지식(3) 테스트. 성공 시 예비 차단기를 가동하고 자원을 2개 얻습니다.",
+    "flavor": "낡은 변압기에서 푸른 스파크가 튄다."
+  },
+  "demo.card.control_room": {
+    "name": "중앙 제어실",
+    "text": "승점 2. 행동(협상, 주요목적 1 완료 후), 단서 1 소비: 지식(3) 테스트. 성공 시 주 전력을 복구합니다! 실패 시 공포 1.",
+    "flavor": "수십 개의 계기판 중앙에 붉은 비상 복구 레버가 보인다."
+  },
+  "demo.card.station_act_1": {
+    "name": "목적 1: 차단된 역의 비밀",
+    "text": "단서(2×인원)를 소비하여 진전: 중앙 제어실의 봉인이 풀리고 '선로의 흉물'이 제어실에 출현합니다!",
+    "back_text": "경보음과 함께 중앙 제어실의 철문이 열렸다. 하지만 선로 깊은 곳에서 거대한 흉물이 기어 올라온다!"
+  },
+  "demo.card.station_act_2": {
+    "name": "목적 2: 자정의 신호 차단",
+    "text": "중앙 제어실에서 주 전력을 복구하거나, 단서(3×인원)를 소비하여 진전하면 시나리오에 승리합니다!",
+    "back_text": "주 전력이 복구되며 기괴한 전파가 멎었다. 중앙역을 감싸던 어둠이 서서히 걷힌다."
+  },
+  "demo.card.station_agenda_1": {
+    "name": "사건 1: 다가오는 정전",
+    "text": "파멸 문턱 5. 진전 시 '그림자 추적자'가 대합실에 출현합니다.",
+    "back_text": "비상등마저 깜빡이며 꺼지자 어둠 속에서 날카로운 그림자가 깨어났다."
+  },
+  "demo.card.station_agenda_2": {
+    "name": "사건 2: 삼켜진 중앙역",
+    "text": "파멸 문턱 7. 진전 시 중앙역이 어둠에 완전히 잠식되어 시나리오가 종료됩니다.",
+    "back_text": "자정의 종소리가 울려 퍼지며 중앙역은 영원한 정적 속으로 가라앉았다."
+  },
+  "demo.card.station_reference": {
+    "name": "시나리오 참조: 폐쇄된 중앙역",
+    "text": "기호 혼돈 토큰의 효과를 정의합니다."
+  },
+  "demo.ref.skull.standard": "해골: -1",
+  "demo.ref.cultist.standard": "광신도: -2 (실패 시 공포 1)",
+  "demo.ref.tablet.standard": "석판: -2 (실패 시 자원 1 손실)",
+  "demo.ref.elder_thing.standard": "고대 존재: -3",
+  "demo.ref.skull.hard": "해골: -2",
+  "demo.ref.cultist.hard": "광신도: -3 (실패 시 직접 공포 1)",
+  "demo.ref.tablet.hard": "석판: -3 (실패 시 피해 1)",
+  "demo.ref.elder_thing.hard": "고대 존재: -4",
+  "demo.scenario.station": {
+    "name": "폐쇄된 중앙역",
+    "subtitle": "자정의 신호 — 제1막 / 변이된 선로",
+    "description": "자정 직후 모든 열차가 멈춘 중앙역. 기괴한 전파의 근원을 찾고 주 전력을 복구해 역을 봉쇄해야 합니다.",
+    "resolutions": {
+      "restored": {
+        "title": "결말 1 — 전력 복구 완료 (승리)",
+        "text": "주 발전기가 굉음을 내며 돌아가자 역을 뒤덮던 검은 안개와 불길한 신호가 순식간에 흩어졌습니다. 조사자들은 결정적인 단서를 확보하고 경험치를 얻었습니다!"
+      },
+      "escaped": {
+        "title": "결말 2 — 간신히 탈출 (부분 성공)",
+        "text": "전력을 완전히 복구하지는 못했지만, 조사자들은 목숨을 건져 역을 빠져나왔습니다. 기록을 정비하고 다시 맞설 준비를 해야 합니다."
+      },
+      "abandoned": {
+        "title": "결말 3 — 어둠에 잠식된 역 (패배)",
+        "text": "조사자들은 역의 공포 앞에 쓰러졌고, 자정의 신호는 도시 전역으로 퍼져나갔습니다..."
+      }
+    }
+  },
+  "demo.campaign.midnight_signal": {
+    "name": "자정의 신호 (Midnight Signal)",
+    "description": "2부작 협력 캠페인. 중앙역의 이상 전파를 조사하고, 얻은 경험치(XP)로 덱을 강화한 뒤 변이된 선로로 재돌입합니다."
+  },
+  "demo.campaign.node.station_first": {
+    "name": "1부: 폐쇄된 중앙역 (일반 경로)"
+  },
+  "demo.campaign.node.upgrade_break": {
+    "name": "중간 정비: 경험치(XP) 덱 업그레이드"
+  },
+  "demo.campaign.node.station_return": {
+    "name": "2부: 변이된 선로 (재돌입 경로)"
+  },
+  "demo.campaign.node.success_end": {
+    "name": "캠페인 완료: 자정의 신호 봉인"
+  },
+  "demo.campaign.node.failure_end": {
+    "name": "캠페인 실패: 어둠의 확산"
+  }
+}

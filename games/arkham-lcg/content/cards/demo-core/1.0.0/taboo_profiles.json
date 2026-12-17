@@ -1,0 +1,18 @@
+[
+  {
+    "id": "demo:taboo:none",
+    "revision": "1.0.0",
+    "name": "기본 (금기 미적용)",
+    "xp_adjustments": {},
+    "banned_titles": []
+  },
+  {
+    "id": "demo:taboo:strict",
+    "revision": "1.0.0",
+    "name": "엄격한 금기 프로필 (예시)",
+    "xp_adjustments": {
+      "demo:card:quick_analysis_mk2": 1
+    },
+    "banned_titles": []
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "demo:card:station_guard",
+    "revision": "1.0.0",
+    "title_id": "demo:title:station_guard",
+    "card_type": "enemy",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["humanoid", "corrupted"],
+        "fight": 3,
+        "health": 3,
+        "evade": 2,
+        "damage": 1,
+        "horror": 1,
+        "keywords": ["hunter"],
+        "victory_points": 0
+      }
+    ],
+    "text_key": "demo.card.station_guard",
+    "art_key": "enemy_guard",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.enemies"]
+  },
+  {
+    "id": "demo:card:shadow_stalker",
+    "revision": "1.0.0",
+    "title_id": "demo:title:shadow_stalker",
+    "card_type": "enemy",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["monster", "shadow"],
+        "fight": 3,
+        "health": 2,
+        "evade": 4,
+        "damage": 1,
+        "horror": 2,
+        "keywords": ["hunter", "retaliate"],
+        "victory_points": 1
+      }
+    ],
+    "text_key": "demo.card.shadow_stalker",
+    "art_key": "enemy_stalker",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.enemies"]
+  },
+  {
+    "id": "demo:card:signal_wraith",
+    "revision": "1.0.0",
+    "title_id": "demo:title:signal_wraith",
+    "card_type": "enemy",
+    "subtypes": [],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["monster", "spectral"],
+        "fight": 2,
+        "health": 3,
+        "evade": 3,
+        "damage": 0,
+        "horror": 2,
+        "keywords": ["alert", "aloof"],
+        "victory_points": 1
+      }
+    ],
+    "text_key": "demo.card.signal_wraith",
+    "art_key": "enemy_wraith",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.enemies"]
+  },
+  {
+    "id": "demo:card:rail_abomination",
+    "revision": "1.0.0",
+    "title_id": "demo:title:rail_abomination",
+    "card_type": "enemy",
+    "subtypes": ["elite"],
+    "compatible_profiles": ["demo", "legacy", "chapter2"],
+    "faces": [
+      {
+        "face_id": "front",
+        "traits": ["monster", "elite"],
+        "fight": 4,
+        "health": { "op": "add", "args": [2, { "op": "mul", "args": [2, { "var": "starting_investigator_count" }] }] },
+        "evade": 3,
+        "damage": 2,
+        "horror": 1,
+        "keywords": ["hunter", "retaliate"],
+        "victory_points": 2
+      }
+    ],
+    "text_key": "demo.card.rail_abomination",
+    "art_key": "enemy_boss",
+    "provenance": { "kind": "original_demo", "review_status": "tested" },
+    "requires_features": ["core.enemies"]
+  }
+]

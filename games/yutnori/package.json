@@ -1,0 +1,10 @@
+{
+  "name": "yutnori-boardgame",
+  "version": "1.0.0",
+  "description": "윷놀이 한마당 - 2~4인 전통 파티 윷놀이 멀티플레이 + Three.js 3D 윷가락",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

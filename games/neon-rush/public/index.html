@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON RUSH — 네온 아케이드 파티 보드게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Animated Cyber Grid Backdrop -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow glow-cyan" aria-hidden="true"></div>
+  <div class="bg-glow glow-magenta" aria-hidden="true"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Floating Emoji Overlay -->
+  <div id="emoji-stage" class="emoji-stage" aria-hidden="true"></div>
+
+  <!-- ==================== SCREEN 1: HOME LOBBY ==================== -->
+  <main id="screen-home" class="screen active">
+    <div class="home-shell">
+      <header class="hero-header">
+        <div class="hero-badge">2~4인 파티 &amp; 심리전 레이스</div>
+        <h1 class="hero-title" data-text="NEON RUSH">NEON RUSH</h1>
+        <p class="hero-sub">주사위 심리전 · 비밀 EMP 지뢰 · 대역전 위치 스왑으로 네온 서킷을 정복하라!</p>
+        <div class="hero-actions">
+          <button id="btn-home-rules" class="btn btn-ghost btn-sm">❓ 게임 규칙 보기</button>
+          <button id="btn-home-sound" class="btn btn-ghost btn-sm">🔊 사운드 ON</button>
+        </div>
+      </header>
+
+      <div class="mode-grid">
+        <!-- Online Multiplayer Card -->
+        <section class="panel neon-panel panel-cyan">
+          <div class="panel-head">
+            <span class="panel-icon">🌐</span>
+            <div>
+              <h2>온라인 멀티플레이</h2>
+              <p>방 코드 하나로 친구들과 실시간 대전 (+ AI 봇 혼합 가능)</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="online-name">내 닉네임</label>
+            <input id="online-name" type="text" maxlength="12" placeholder="닉네임 입력 (예: 네온킹)" autocomplete="off" />
+          </div>
+
+          <div class="online-split">
+            <div class="sub-box">
+              <div class="sub-label">새 방 만들기</div>
+              <div class="track-toggle" id="online-track-toggle">
+                <button type="button" class="toggle-opt active" data-mode="classic">40칸 클래식</button>
+                <button type="button" class="toggle-opt" data-mode="speed">28칸 스피드</button>
+              </div>
+              <button id="btn-create-room" class="btn btn-cyan btn-block">⚡ 방 만들기</button>
+            </div>
+
+            <div class="divider-v">OR</div>
+
+            <div class="sub-box">
+              <div class="sub-label">방 코드로 참가</div>
+              <input id="join-code-input" class="code-input" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" />
+              <button id="btn-join-room" class="btn btn-magenta btn-block">🚀 방 참가하기</button>
+            </div>
+          </div>
+          <div id="ws-status-pill" class="ws-status">서버 연결 확인 중...</div>
+        </section>
+
+        <!-- Local / Pass-and-Play + AI Card -->
+        <section class="panel neon-panel panel-magenta">
+          <div class="panel-head">
+            <span class="panel-icon">🎮</span>
+            <div>
+              <h2>로컬 멀티 &amp; AI 대전</h2>
+              <p>한 기기에서 친구와 번갈아 플레이하거나 AI 봇과 바로 대결</p>
+            </div>
+          </div>
+
+          <div class="local-config-row">
+            <div class="config-pill-group">
+              <span class="config-label">인원</span>
+              <div class="seg-btns" id="local-count-toggle">
+                <button type="button" class="seg-btn" data-count="2">2인</button>
+                <button type="button" class="seg-btn" data-count="3">3인</button>
+                <button type="button" class="seg-btn active" data-count="4">4인</button>
+              </div>
+            </div>
+            <div class="config-pill-group">
+              <span class="config-label">트랙</span>
+              <div class="seg-btns" id="local-track-toggle">
+                <button type="button" class="seg-btn active" data-mode="classic">40칸</button>
+                <button type="button" class="seg-btn" data-mode="speed">28칸</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="local-player-list" class="local-player-list"></div>
+
+          <button id="btn-start-local" class="btn btn-lime btn-block btn-lg">🏁 로컬 게임 바로 시작!</button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SCREEN 2: ONLINE WAITING ROOM ==================== -->
+  <section id="screen-room" class="screen">
+    <div class="room-shell">
+      <div class="room-topbar">
+        <button id="btn-leave-room" class="btn btn-ghost btn-sm">← 나가기</button>
+        <div class="room-code-banner">
+          <span class="room-code-label">ROOM CODE</span>
+          <strong id="room-code-display" class="room-code-value">----</strong>
+          <button id="btn-copy-code" class="btn btn-cyan btn-xs">📋 코드 복사</button>
+          <button id="btn-copy-link" class="btn btn-ghost btn-xs">🔗 초대 링크</button>
+        </div>
+        <button id="btn-room-rules" class="btn btn-ghost btn-sm">❓ 규칙</button>
+      </div>
+
+      <div class="room-grid">
+        <div class="panel neon-panel panel-cyan">
+          <div class="room-section-head">
+            <h3>참가자 (<span id="room-member-count">1</span>/4)</h3>
+            <div id="room-host-controls" class="host-controls">
+              <div class="seg-btns" id="room-track-toggle">
+                <button type="button" class="seg-btn active" data-mode="classic">40칸 클래식</button>
+                <button type="button" class="seg-btn" data-mode="speed">28칸 스피드</button>
+              </div>
+              <button id="btn-add-bot" class="btn btn-ghost btn-sm">🤖 AI 봇 추가</button>
+            </div>
+          </div>
+
+          <div id="room-slots" class="room-slots"></div>
+
+          <div class="avatar-picker-bar">
+            <span class="avatar-picker-label">내 캐릭터 선택:</span>
+            <div id="room-avatar-picker" class="avatar-picker-list"></div>
+          </div>
+
+          <div class="room-footer-actions">
+            <button id="btn-ready-toggle" class="btn btn-magenta btn-lg hidden">⚡ 준비 완료</button>
+            <button id="btn-start-online" class="btn btn-lime btn-lg hidden">🏁 레이스 시작!</button>
+            <p id="room-wait-hint" class="wait-hint">방장이 게임을 시작할 때까지 기다리는 중...</p>
+          </div>
+        </div>
+
+        <!-- Room Lobby Chat -->
+        <aside class="panel neon-panel chat-panel">
+          <h3>💬 대기실 채팅</h3>
+          <div id="room-chat-messages" class="chat-messages"></div>
+          <form id="room-chat-form" class="chat-form">
+            <input id="room-chat-input" type="text" maxlength="120" placeholder="친구에게 메시지 보내기..." autocomplete="off" />
+            <button type="submit" class="btn btn-cyan btn-sm">전송</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 3: GAME ARENA ==================== -->
+  <section id="screen-game" class="screen">
+    <div class="arena-layout">
+      <!-- Top HUD -->
+      <header class="arena-topbar">
+        <div class="topbar-left">
+          <span class="brand-mini">NEON RUSH</span>
+          <span id="hud-mode-badge" class="hud-pill">CLASSIC 40</span>
+          <span id="hud-room-badge" class="hud-pill pill-clickable hidden" title="클릭해서 방 코드 복사">ROOM: ----</span>
+        </div>
+
+        <div class="topbar-center">
+          <div id="turn-banner" class="turn-banner">
+            <span id="turn-avatar-dot" class="turn-dot"></span>
+            <span id="turn-banner-text">턴 준비 중...</span>
+            <span id="hud-round" class="round-tag">R1</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-game-sound" class="btn btn-ghost btn-xs" title="사운드 켜기/끄기">🔊</button>
+          <button id="btn-game-rules" class="btn btn-ghost btn-xs">❓ 규칙</button>
+          <button id="btn-game-exit" class="btn btn-ghost btn-xs">🚪 나가기</button>
+        </div>
+      </header>
+
+      <!-- Main Body -->
+      <div class="arena-body">
+        <!-- Board + Control Deck Column -->
+        <div class="arena-main-col">
+          <!-- Mine Placement Banner (shown when targeting a tile) -->
+          <div id="tile-target-banner" class="tile-target-banner hidden">
+            <span>💣 EMP 지뢰를 설치할 반짝이는 칸을 클릭하세요!</span>
+            <button id="btn-cancel-tile-target" class="btn btn-ghost btn-xs">취소</button>
+          </div>
+
+          <!-- Board Wrapper -->
+          <div id="board-viewport" class="board-viewport">
+            <div id="board-canvas" class="board-canvas">
+              <svg id="board-svg" class="board-svg" aria-hidden="true"></svg>
+              <div id="board-tiles" class="board-tiles"></div>
+              <div id="board-tokens" class="board-tokens"></div>
+              <div id="board-fx" class="board-fx"></div>
+            </div>
+            <!-- Board Tooltip -->
+            <div id="tile-tooltip" class="tile-tooltip hidden"></div>
+          </div>
+
+          <!-- Control Deck -->
+          <div id="control-deck" class="control-deck">
+            <!-- Active Player Info -->
+            <div class="deck-status">
+              <div class="my-identity">
+                <div id="deck-avatar" class="deck-avatar">⚡</div>
+                <div>
+                  <div id="deck-player-name" class="deck-name">플레이어</div>
+                  <div id="deck-buffs" class="deck-buffs"></div>
+                </div>
+              </div>
+              <div class="energy-meter">
+                <div class="energy-header">
+                  <span>⚡ 에너지</span>
+                  <strong id="deck-energy-text">4 / 10</strong>
+                </div>
+                <div class="energy-bar-track">
+                  <div id="deck-energy-fill" class="energy-bar-fill" style="width: 40%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hand of Cards -->
+            <div class="deck-hand-wrap">
+              <div class="deck-section-label">
+                <span>아이템 카드 (턴 중 자유 사용)</span>
+                <span id="deck-hand-count" class="hand-count-pill">0 / 4</span>
+              </div>
+              <div id="deck-hand" class="deck-hand"></div>
+            </div>
+
+            <!-- Dice Dock -->
+            <div class="deck-dice-wrap">
+              <div class="dice-visual-box">
+                <div id="neon-die" class="neon-die">
+                  <span id="neon-die-value">🎲</span>
+                </div>
+                <div id="neon-die-sub" class="neon-die-sub">주사위 선택</div>
+              </div>
+              <div class="dice-buttons">
+                <button id="btn-roll-normal" class="dice-btn dice-normal" data-mode="normal">
+                  <span class="dice-btn-top">🎲 일반 <small>무료</small></span>
+                  <span class="dice-btn-sub">1~6 이동</span>
+                </button>
+                <button id="btn-roll-turbo" class="dice-btn dice-turbo" data-mode="turbo">
+                  <span class="dice-btn-top">🔥 터보 <small>⚡2</small></span>
+                  <span class="dice-btn-sub">0·0·5·7·8·9</span>
+                </button>
+                <div class="precision-wrap">
+                  <button id="btn-roll-precision" class="dice-btn dice-precision" data-mode="precision">
+                    <span class="dice-btn-top">🎯 정밀 <small>⚡3</small></span>
+                    <span class="dice-btn-sub">1~3 지정</span>
+                  </button>
+                  <div id="precision-picker" class="precision-picker hidden">
+                    <span>칸 선택:</span>
+                    <button type="button" class="prec-num" data-val="1">+1</button>
+                    <button type="button" class="prec-num" data-val="2">+2</button>
+                    <button type="button" class="prec-num" data-val="3">+3</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Sidebar: Rankings, Log, Reactions & Chat -->
+        <aside class="arena-sidebar">
+          <div class="side-card">
+            <div class="side-title">🏆 실시간 순위</div>
+            <div id="scoreboard-list" class="scoreboard-list"></div>
+          </div>
+
+          <!-- Quick Emoji Reactions -->
+          <div class="side-card emoji-card">
+            <div class="side-title">✨ 파티 리액션</div>
+            <div id="emoji-bar" class="emoji-bar">
+              <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
+              <button type="button" class="emoji-btn" data-emoji="😈">😈</button>
+              <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
+              <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
+              <button type="button" class="emoji-btn" data-emoji="💀">💀</button>
+              <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+            </div>
+          </div>
+
+          <!-- Event Log & Chat Tabs -->
+          <div class="side-card side-log-card">
+            <div class="side-tabs">
+              <button id="tab-log" class="side-tab active" type="button">⚡ 경기 로그</button>
+              <button id="tab-chat" class="side-tab" type="button">💬 채팅 <span id="chat-unread-dot" class="unread-dot hidden"></span></button>
+            </div>
+            <div id="game-log-list" class="game-log-list"></div>
+            <div id="game-chat-wrap" class="game-chat-wrap hidden">
+              <div id="game-chat-messages" class="chat-messages"></div>
+              <form id="game-chat-form" class="chat-form">
+                <input id="game-chat-input" type="text" maxlength="120" placeholder="채팅 입력..." autocomplete="off" />
+                <button type="submit" class="btn btn-cyan btn-xs">전송</button>
+              </form>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODAL: TARGET OPPONENT ==================== -->
+  <div id="modal-target" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card neon-panel panel-magenta">
+      <div class="modal-head">
+        <h3 id="target-modal-title">🎯 대상 선택</h3>
+        <button id="btn-close-target" class="icon-close" type="button">✕</button>
+      </div>
+      <p id="target-modal-desc" class="modal-desc"></p>
+      <div id="target-player-list" class="target-player-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RULES GUIDE ==================== -->
+  <div id="modal-rules" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide neon-panel panel-cyan">
+      <div class="modal-head">
+        <h3>⚡ NEON RUSH 게임 가이드</h3>
+        <button id="btn-close-rules" class="icon-close" type="button">✕</button>
+      </div>
+      <div class="rules-content">
+        <div class="rules-section">
+          <h4>🏁 승리 목표</h4>
+          <p>트랙 끝의 <strong>FINISH(결승선)</strong>을 가장 먼저 통과하는 플레이어가 승리합니다! 매 턴 시작 시 <strong>⚡ 에너지 +2</strong>가 자동 충전됩니다 (최대 10).</p>
+        </div>
+
+        <div class="rules-section">
+          <h4>🎲 3가지 주사위 심리전</h4>
+          <div class="rules-grid-3">
+            <div class="rule-chip"><strong>🎲 일반 (무료)</strong><span>1~6 안정적인 이동</span></div>
+            <div class="rule-chip"><strong>🔥 터보 (⚡2)</strong><span>0, 0, 5, 7, 8, 9 — 대박 아니면 과열!</span></div>
+            <div class="rule-chip"><strong>🎯 정밀 (⚡3)</strong><span>1, 2, 3 중 원하는 칸 정확히 저격!</span></div>
+          </div>
+        </div>
+
+        <div class="rules-section">
+          <h4>💥 충돌 &amp; 비밀 지뢰</h4>
+          <ul>
+            <li><strong>추월 충돌 (CLASH)</strong>: 다른 플레이어가 있는 칸에 정확히 도착하면 상대를 <strong>-2칸 밀어내고 ⚡1 강탈</strong>!</li>
+            <li><strong>EMP 지뢰 (💣)</strong>: 상대가 지뢰 칸을 밟거나 지나가면 즉시 폭발(<strong>-3칸 &amp; 다음 턴 감속</strong>)! 내 지뢰는 내가 밟아도 안전합니다.</li>
+            <li><strong>네온 실드 (🛡️)</strong>: 상대의 공격 카드, 위치 스왑, 지뢰, 레이저, 충돌을 <strong>1회 완벽 차단</strong>하고 ⚡+2 반사 획득!</li>
+          </ul>
+        </div>
+
+        <div class="rules-section">
+          <h4>🃏 8종 방해 &amp; 역전 아이템 카드</h4>
+          <div id="rules-cards-grid" class="rules-cards-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: WINNER PODIUM ==================== -->
+  <div id="modal-winner" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-wide neon-panel panel-gold">
+      <div class="winner-hero">
+        <div class="winner-crown">👑</div>
+        <h2 id="winner-title" class="winner-title">NEON CHAMPION!</h2>
+        <p id="winner-sub" class="winner-sub">결승선 돌파!</p>
+      </div>
+      <div id="winner-rankings" class="winner-rankings"></div>
+      <div class="winner-actions">
+        <button id="btn-rematch" class="btn btn-lime btn-lg">🔄 다시 한 판!</button>
+        <button id="btn-winner-lobby" class="btn btn-ghost btn-lg">🏠 로비로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
