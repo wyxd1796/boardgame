@@ -1,5 +1,5 @@
 // 윷놀이 한마당 — Three.js 3D Wooden Yut Sticks & Traditional Courtyard FX Engine
-import * as THREE from '/vendor/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 
 function easeOutCubic(t) {
   return 1 - Math.pow(1 - t, 3);

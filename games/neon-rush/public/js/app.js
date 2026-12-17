@@ -9,7 +9,7 @@ import {
   rollDice,
   getRankings,
   decideBotAction,
-} from '/shared/gameEngine.js';
+} from '../../shared/gameEngine.js';
 import { sound } from './sound.js';
 import { NetworkClient } from './network.js';
 import { BoardRenderer } from './boardRenderer.js';

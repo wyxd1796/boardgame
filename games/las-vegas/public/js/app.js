@@ -11,7 +11,7 @@ import {
   previewPlacement,
   getRankings,
   decideBotFace,
-} from '/shared/vegasEngine.js';
+} from '../../shared/vegasEngine.js';
 import { sound } from './sound.js';
 import { NetworkClient } from './network.js';
 import { Vegas3DStage } from './vegas3d.js';

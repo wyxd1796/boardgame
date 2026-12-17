@@ -10,7 +10,7 @@ import {
   throwYut,
   movePiece,
   decideBotMove,
-} from '/shared/yutEngine.js';
+} from '../../shared/yutEngine.js';
 import { sound } from './sound.js';
 import { NetworkClient } from './network.js';
 import { Yut3DStage } from './yut3d.js';

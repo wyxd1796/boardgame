@@ -1,5 +1,5 @@
 // Interactive Serpentine Neon Circuit Board Renderer
-import { AVATARS, TILE_META } from '/shared/gameEngine.js';
+import { AVATARS, TILE_META } from '../../shared/gameEngine.js';
 
 export class BoardRenderer {
   constructor({ viewportEl, canvasEl, svgEl, tilesEl, tokensEl, fxEl, tooltipEl, onTileClick }) {

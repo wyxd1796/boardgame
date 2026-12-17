@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>보드게임</title>
+  <title>새 보드게임</title>
   <style>
     body {
       margin: 0;
       min-height: 100vh;
       padding: 32px 24px;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
       background: #0a1016;
       color: #f2f4f8;
     }
@@ -25,8 +25,21 @@
 <body>
   <a class="back-link" href="../../index.html">← 메인으로</a>
   <main>
-    <h1>새 보드게임 페이지</h1>
-    <p>이 위치에 보드게임 화면을 배치합니다.</p>
+    <h1>새 보드게임 템플릿</h1>
+    <p>이 폴더를 복사해 <code>games/&lt;게임ID&gt;/</code>로 만든 뒤 게임 화면을 구현하세요.</p>
+    <p>별도 백엔드 서버 없이 <code>../../js/supabase-room.js</code>를 import하면 실시간 방 멀티플레이를 바로 사용할 수 있습니다.</p>
   </main>
+
+  <script type="module">
+    // Supabase Realtime 공용 방 모듈 사용 예시:
+    // import { SupabaseRoomTransport, generateRoomCode } from '../../js/supabase-room.js';
+    // const transport = new SupabaseRoomTransport({ gameId: 'my-new-game', prefix: 'g' });
+    // await transport.init();
+    // const code = await transport.hostRoom({
+    //   code: generateRoomCode(4),
+    //   onClientMessage: (fromId, msg) => { /* 방장 규칙 처리 후 broadcastFromHost */ },
+    //   onLocalReceive: (msg) => { /* 내 화면 갱신 */ },
+    // });
+  </script>
 </body>
 </html>

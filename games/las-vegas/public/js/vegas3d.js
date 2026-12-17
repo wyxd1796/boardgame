@@ -1,6 +1,6 @@
 // LAS VEGAS — Three.js WebGL 3D Casino Animation Stage
 // Handles 3D physics-bounce dice rolling, casino dice tossing, banknote dealing, payout arcs, and victory gold showers.
-import * as THREE from '/vendor/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 
 // BoxGeometry material slot mapping (opposite faces sum to 7):
 // 0:+X -> 3, 1:-X -> 4, 2:+Y -> 1, 3:-Y -> 6, 4:+Z -> 2, 5:-Z -> 5
