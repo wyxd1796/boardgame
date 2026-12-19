@@ -895,3 +895,61 @@ export function getNobleDataUrl(nobleId) {
   const tex = getNobleTexture(nobleId);
   return tex.image.toDataURL('image/png');
 }
+
+/** Crisp tabletop count plaque placed in front of each 3D bank chip stack */
+export function getBankCountBadgeTexture(color, count, picked = 0) {
+  const key = `bankBadge:${color}:${count}:${picked}`;
+  if (textureCache.has(key)) return textureCache.get(key);
+
+  const w = 256;
+  const h = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  const meta = GEM_META[color];
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Pill background
+  ctx.beginPath();
+  ctx.roundRect(8, 10, w - 16, h - 20, 38);
+  ctx.fillStyle = picked > 0 ? 'rgba(42, 34, 8, 0.94)' : 'rgba(8, 16, 15, 0.86)';
+  ctx.fill();
+  ctx.lineWidth = picked > 0 ? 6 : 4;
+  ctx.strokeStyle =
+    picked > 0 ? '#fde047' : count === 0 ? 'rgba(148, 163, 184, 0.3)' : 'rgba(212, 175, 55, 0.65)';
+  ctx.stroke();
+
+  // Gem color dot on left
+  ctx.beginPath();
+  ctx.arc(54, h / 2, 20, 0, Math.PI * 2);
+  ctx.fillStyle = meta.hex;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = color === 'white' ? '#475569' : '#f8fafc';
+  ctx.stroke();
+
+  // Remaining count number
+  ctx.font = '900 46px "Segoe UI", Arial, sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = count === 0 ? '#64748b' : '#f8fafc';
+  const numX = picked > 0 ? 116 : 146;
+  ctx.fillText(String(count), numX, h / 2 + 2);
+
+  // Picked badge (+1 / +2) when selected
+  if (picked > 0) {
+    ctx.beginPath();
+    ctx.roundRect(154, 22, 76, 52, 24);
+    ctx.fillStyle = '#fde047';
+    ctx.fill();
+    ctx.font = '900 34px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#1a1103';
+    ctx.fillText(`+${picked}`, 192, h / 2 + 2);
+  }
+
+  const tex = makeCanvasTexture(canvas);
+  textureCache.set(key, tex);
+  return tex;
+}

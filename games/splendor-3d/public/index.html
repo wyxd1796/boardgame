@@ -234,8 +234,8 @@
     <div class="glass-panel bottom-dock">
       <div class="dock-bank-row">
         <div class="dock-section">
-          <div class="dock-label" id="dock-bank-hint">보석 공급처 (3D 칩 또는 아래 버튼 클릭)</div>
-          <div id="bank-tray" class="bank-tray"></div>
+          <div class="dock-label" id="dock-bank-hint">선택한 3D 보석</div>
+          <div id="selected-gems-preview" class="selected-gems-preview"></div>
         </div>
 
         <div id="gem-confirm-box" class="gem-confirm-box">
@@ -247,7 +247,13 @@
       <div class="dock-divider"></div>
 
       <div class="dock-personal-row">
-        <div id="mobile-self-bar" class="mobile-self-bar show-mobile-only"></div>
+        <div class="dock-section">
+          <div class="dock-label" id="my-gems-label">내 보석 현황 (카드 할인 / 보유 칩 0/10)</div>
+          <div id="my-gem-status" class="my-gem-status"></div>
+        </div>
+
+        <div class="dock-divider hide-mobile-only"></div>
+
         <div class="dock-section">
           <div class="dock-label">내 예약 카드 (최대 3장)</div>
           <div id="reserved-rack" class="reserved-rack"></div>

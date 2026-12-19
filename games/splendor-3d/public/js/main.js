@@ -844,43 +844,50 @@ class SplendorApp {
       btn.addEventListener('click', () => this._openMobileDrawer('players'));
     });
 
-    // Mobile Self Bonus & Token Summary Bar inside Bottom Dock
-    const selfBar = $('mobile-self-bar');
-    selfBar.innerHTML = TOKENS.map((t) => {
-      const bCount = t === 'gold' ? null : viewer.bonuses[t];
-      const tCount = viewer.tokens[t];
-      return `
-        <div class="self-mini-item">
-          ${
-            bCount !== null
-              ? `<div class="self-mini-b gem-${t} ${bCount === 0 ? 'mini-zero' : ''}">${bCount}</div>`
-              : `<div style="height:16px; font-size:9px; color:var(--gold); display:flex; align-items:center;">★</div>`
-          }
-          <div class="self-mini-t gem-${t} ${tCount === 0 ? 'mini-zero' : ''}">${tCount}</div>
-        </div>`;
-    }).join('');
+    // Bottom Dock: My Gem & Bonus Wallet (always visible on both PC and Mobile)
+    const myTokenTotal = getTokenTotal(viewer.tokens);
+    $('my-gems-label').textContent = `내 보석 현황 (카드 할인 / 보유 칩 ${myTokenTotal}/10)`;
+    $('my-gem-status').innerHTML =
+      TOKENS.map((t) => {
+        const bCount = t === 'gold' ? null : viewer.bonuses[t];
+        const tCount = viewer.tokens[t];
+        return `
+          <div class="my-gem-col" title="${GEM_META[t].ko} — ${
+            bCount !== null ? `영구 할인 ${bCount}, ` : ''
+          }보유 칩 ${tCount}">
+            ${
+              bCount !== null
+                ? `<div class="my-gem-bonus gem-${t} ${bCount === 0 ? 'mini-zero' : ''}">${bCount}</div>`
+                : `<div style="height:22px; font-size:11px; color:var(--gold); display:flex; align-items:center;">★</div>`
+            }
+            <div class="my-gem-token gem-${t} ${tCount === 0 ? 'mini-zero' : ''}">${tCount}</div>
+          </div>`;
+      }).join('') +
+      `<div class="my-gem-cap" title="최대 보유 가능 보석 칩은 10개입니다">
+         <span class="cap-num" style="color:${myTokenTotal >= 10 ? '#f87171' : 'var(--gold-bright)'};">${myTokenTotal}/10</span>
+         <span class="cap-lbl">칩 합계</span>
+       </div>`;
 
-    // Bottom Gem Supply Tray
-    const bankTray = $('bank-tray');
-    const selCounts = {};
-    for (const c of this.selectedTokens) selCounts[c] = (selCounts[c] || 0) + 1;
-
-    bankTray.innerHTML = TOKENS.map((t) => {
-      const cnt = view.supply[t];
-      const picked = selCounts[t] || 0;
-      const disabled = !humanTurn || view.phase !== 'ACTION' || t === 'gold' || cnt === 0;
-      return `
-        <button class="chip-btn gem-${t} ${picked > 0 ? 'selected' : ''}" data-c="${t}" ${
-          disabled ? 'disabled' : ''
-        } title="${GEM_META[t].ko} (${cnt}개 남음)">
-          <span>${cnt}</span>
-          ${picked > 0 ? `<span class="chip-badge">+${picked}</span>` : ''}
-        </button>`;
-    }).join('');
-
-    bankTray.querySelectorAll('.chip-btn').forEach((btn) => {
-      btn.addEventListener('click', () => this._handleSupplyClick(btn.dataset.c));
-    });
+    // Selected 3D Gems Preview (selection happens exclusively via 3D chips on the table)
+    const preview = $('selected-gems-preview');
+    if (this.selectedTokens.length === 0) {
+      preview.innerHTML = `<span class="selected-gems-empty">3D 보석 칩 클릭</span>`;
+    } else {
+      preview.innerHTML = this.selectedTokens
+        .map(
+          (c, i) =>
+            `<button class="picked-gem-chip gem-${c}" data-idx="${i}" title="클릭하여 선택 취소">${GEM_META[c].short}</button>`
+        )
+        .join('');
+      preview.querySelectorAll('.picked-gem-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          this.selectedTokens.splice(idx, 1);
+          sfx.chipClink();
+          this._refreshUI();
+        });
+      });
+    }
 
     const canConfirm = this._canConfirmSelectedGems();
     $('btn-confirm-gems').disabled = !canConfirm;

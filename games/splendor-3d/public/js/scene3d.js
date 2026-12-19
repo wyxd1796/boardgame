@@ -10,6 +10,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CARDS_BY_ID, COLORS, GEM_META, TOKENS } from './data.js';
 import { canAffordCard } from './engine.js';
 import {
+  getBankCountBadgeTexture,
   getCardBackTexture,
   getCardBorderGlowTexture,
   getCardFaceTexture,
@@ -848,6 +849,47 @@ export class SplendorScene3D {
         selRing.rotation.x = -Math.PI / 2;
         selRing.position.set(x, 0.012, z);
         this.bankGroup.add(selRing);
+      }
+
+      // Crisp tabletop count & selection plaque right in front of the 3D chip stack
+      const badgeTex = getBankCountBadgeTexture(token, count, picked);
+      const badgeMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.06, 0.4),
+        new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, depthWrite: false })
+      );
+      badgeMesh.rotation.x = -Math.PI / 2;
+      badgeMesh.position.set(x, 0.018, z + 0.68);
+      badgeMesh.userData = {
+        kind: 'supplyChip',
+        color: token,
+        count,
+        isTop: false,
+        isPicked: false,
+        baseY: 0.018,
+        interactive: canTake && token !== 'gold' && count > 0,
+      };
+      this.bankGroup.add(badgeMesh);
+      this.interactiveObjects.push(badgeMesh);
+
+      // Generous invisible hitbox cylinder so tapping/clicking even a 1-chip stack never misses
+      if (count > 0) {
+        const hitH = Math.max(0.45, count * (CHIP_H + 0.004) + (picked > 0 ? 0.7 : 0.12));
+        const hitbox = new THREE.Mesh(
+          new THREE.CylinderGeometry(CHIP_R * 1.18, CHIP_R * 1.18, hitH, 16),
+          new THREE.MeshBasicMaterial({ visible: false })
+        );
+        hitbox.position.set(x, hitH / 2, z);
+        hitbox.userData = {
+          kind: 'supplyChip',
+          color: token,
+          count,
+          isTop: false,
+          isPicked: false,
+          baseY: hitH / 2,
+          interactive: canTake && token !== 'gold',
+        };
+        this.bankGroup.add(hitbox);
+        this.interactiveObjects.push(hitbox);
       }
 
       this.bankStacks[token] = { chips: stackChips };
