@@ -144,6 +144,10 @@
                 <button type="button" class="seg-btn active" data-party="false">정통 룰</button>
                 <button type="button" class="seg-btn" data-party="true">파티 룰</button>
               </div>
+              <div id="online-party-options" class="party-sub-options hidden">
+                <button type="button" class="opt-toggle-chip active" data-opt="nak">✓ 낙 (8%)</button>
+                <button type="button" class="opt-toggle-chip active" data-opt="events">✓ 특수 이벤트</button>
+              </div>
               <button id="btn-create-room" class="btn btn-crimson btn-block">🪵 마당 만들기</button>
             </div>
 
@@ -193,6 +197,12 @@
             </div>
           </div>
 
+          <div id="local-party-options" class="party-sub-options local-party-bar hidden">
+            <span class="cfg-label">파티 세부</span>
+            <button type="button" class="opt-toggle-chip active" data-opt="nak">✓ 낙 (8%)</button>
+            <button type="button" class="opt-toggle-chip active" data-opt="events">✓ 특수 이벤트 칸</button>
+          </div>
+
           <div id="local-player-list" class="local-player-list"></div>
 
           <button id="btn-start-local" class="btn btn-ochre btn-block btn-lg">🎉 윷판 바로 벌이기!</button>
@@ -230,6 +240,10 @@
               <div class="seg-btns" id="room-rule-toggle">
                 <button type="button" class="seg-btn active" data-party="false">정통 룰</button>
                 <button type="button" class="seg-btn" data-party="true">파티 룰</button>
+              </div>
+              <div id="room-party-options" class="party-sub-options hidden">
+                <button type="button" class="opt-toggle-chip active" data-opt="nak">✓ 낙</button>
+                <button type="button" class="opt-toggle-chip active" data-opt="events">✓ 특수 이벤트</button>
               </div>
               <div class="seg-btns" id="room-pieces-toggle">
                 <button type="button" class="seg-btn" data-pieces="3">말 3개</button>
@@ -385,6 +399,7 @@
               </div>
               <span id="status-guide-text" class="status-guide-text">내 차례가 되면 윷판 가운데 버튼을 눌러 던지세요!</span>
             </div>
+            <div id="move-options-bar" class="move-options-bar hidden"></div>
             <div id="scoreboard-list" class="scoreboard-list scoreboard-horizontal"></div>
           </div>
         </div>

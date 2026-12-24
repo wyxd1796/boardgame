@@ -97,6 +97,8 @@ function serializeRoom(room) {
     code: room.code,
     hostId: room.hostId,
     partyMode: room.partyMode,
+    enableNak: room.enableNak,
+    enableEvents: room.enableEvents,
     piecesPerPlayer: room.piecesPerPlayer,
     status: room.status,
     members: room.members.map((m) => ({
@@ -235,10 +237,13 @@ attachWebSocketServer(server, (ws) => {
         }
         const name = String(msg.name || '선비').trim().slice(0, 12) || '선비';
         const code = generateRoomCode();
+        const partyMode = msg.partyMode === true;
         const room = {
           code,
           hostId: clientId,
-          partyMode: msg.partyMode === true,
+          partyMode,
+          enableNak: partyMode ? msg.enableNak !== false : false,
+          enableEvents: partyMode ? msg.enableEvents !== false : false,
           piecesPerPlayer: Number(msg.piecesPerPlayer) === 3 ? 3 : 4,
           status: 'lobby',
           members: [{ id: clientId, name, themeIndex: 0, isBot: false, ready: true, ws }],
@@ -320,7 +325,19 @@ attachWebSocketServer(server, (ws) => {
 
       case 'set_options': {
         if (!currentRoom || currentRoom.status !== 'lobby' || currentRoom.hostId !== clientId) return;
-        if (typeof msg.partyMode === 'boolean') currentRoom.partyMode = msg.partyMode;
+        if (typeof msg.partyMode === 'boolean') {
+          const prev = currentRoom.partyMode;
+          currentRoom.partyMode = msg.partyMode;
+          if (msg.partyMode && !prev) {
+            currentRoom.enableNak = msg.enableNak !== false;
+            currentRoom.enableEvents = msg.enableEvents !== false;
+          } else if (!msg.partyMode) {
+            currentRoom.enableNak = false;
+            currentRoom.enableEvents = false;
+          }
+        }
+        if (typeof msg.enableNak === 'boolean' && currentRoom.partyMode) currentRoom.enableNak = msg.enableNak;
+        if (typeof msg.enableEvents === 'boolean' && currentRoom.partyMode) currentRoom.enableEvents = msg.enableEvents;
         if (msg.piecesPerPlayer === 3 || msg.piecesPerPlayer === 4) {
           currentRoom.piecesPerPlayer = msg.piecesPerPlayer;
         }
@@ -380,7 +397,12 @@ attachWebSocketServer(server, (ws) => {
             isBot: m.isBot,
             connected: true,
           })),
-          { partyMode: currentRoom.partyMode, piecesPerPlayer: currentRoom.piecesPerPlayer }
+          {
+            partyMode: currentRoom.partyMode,
+            enableNak: currentRoom.enableNak,
+            enableEvents: currentRoom.enableEvents,
+            piecesPerPlayer: currentRoom.piecesPerPlayer,
+          }
         );
         broadcastRoom(currentRoom);
         broadcastGameState(currentRoom);
@@ -434,7 +456,12 @@ attachWebSocketServer(server, (ws) => {
             isBot: m.isBot,
             connected: true,
           })),
-          { partyMode: currentRoom.partyMode, piecesPerPlayer: currentRoom.piecesPerPlayer }
+          {
+            partyMode: currentRoom.partyMode,
+            enableNak: currentRoom.enableNak,
+            enableEvents: currentRoom.enableEvents,
+            piecesPerPlayer: currentRoom.piecesPerPlayer,
+          }
         );
         broadcastRoom(currentRoom);
         broadcastGameState(currentRoom);

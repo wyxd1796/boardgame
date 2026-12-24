@@ -201,10 +201,10 @@ export function computeBackdoMove(curPos, prevNode = OFFBOARD_POS) {
 }
 
 // Realistic Korean Yut stick probability distribution (with Party Nak ~8%)
-function rollYutOutcome(partyMode) {
+function rollYutOutcome(enableNak) {
   // Each stick has ~55% chance of flat side (배) in real wooden Yut
-  // With Nak (~8% in party mode), remaining 92% distributed realistically:
-  if (partyMode && Math.random() < 0.08) {
+  // With Nak (~8% when enabled), remaining 92% distributed realistically:
+  if (enableNak && Math.random() < 0.08) {
     return 'nak';
   }
   const r = Math.random();
@@ -220,6 +220,8 @@ function rollYutOutcome(partyMode) {
 export function createInitialGameState(playerConfigs, options = {}) {
   const piecesPerPlayer = Number(options.piecesPerPlayer) === 3 ? 3 : 4;
   const partyMode = options.partyMode === true; // default false (정통 룰)
+  const enableNak = partyMode ? options.enableNak !== false : false;
+  const enableEvents = partyMode ? options.enableEvents !== false : false;
 
   const players = playerConfigs.map((cfg, idx) => ({
     id: cfg.id || `p_${idx + 1}`,
@@ -244,7 +246,9 @@ export function createInitialGameState(playerConfigs, options = {}) {
 
   const state = {
     partyMode,
-    partyTiles: partyMode ? generateRandomPartyTiles() : {},
+    enableNak,
+    enableEvents,
+    partyTiles: enableEvents ? generateRandomPartyTiles() : {},
     piecesPerPlayer,
     players,
     turnIndex: 0,
@@ -257,9 +261,19 @@ export function createInitialGameState(playerConfigs, options = {}) {
     log: [],
   };
 
+  const ruleDesc = !partyMode
+    ? '정통 룰'
+    : enableNak && enableEvents
+      ? '파티 룰: 낙·특수칸 ON'
+      : enableNak
+        ? '파티 룰: 낙 ON'
+        : enableEvents
+          ? '파티 룰: 특수칸 ON'
+          : '파티 룰: 기본';
+
   addLog(
     state,
-    `윷놀이 한마당 시작! (${partyMode ? '파티 룰: 빽도·낙·특수칸 ON' : '정통 룰'} · 말 ${piecesPerPlayer}개 완주 승리)`,
+    `윷놀이 한마당 시작! (${ruleDesc} · 말 ${piecesPerPlayer}개 완주 승리)`,
     'system'
   );
   addLog(state, `▶ ${state.players[0].name}님부터 윷을 던집니다!`, 'turn');
@@ -342,7 +356,8 @@ export function throwYut(state, playerId) {
   state.throwsLeft -= 1;
   active.stats.throws += 1;
 
-  const resultId = rollYutOutcome(state.partyMode);
+  const useNak = typeof state.enableNak === 'boolean' ? state.enableNak : state.partyMode;
+  const resultId = rollYutOutcome(useNak);
   const meta = YUT_RESULTS[resultId];
 
   // Generate 4 stick states (true = flat/배, false = round/등) matching resultId
@@ -445,7 +460,8 @@ function checkCapture(state, mover, destPos) {
 }
 
 function resolvePartyEvent(state, mover, movedGroup, destPos) {
-  if (!state.partyMode) return null;
+  const useEvents = typeof state.enableEvents === 'boolean' ? state.enableEvents : state.partyMode;
+  if (!useEvents) return null;
   const partyMap = state.partyTiles || PARTY_TILES;
   const tileEvent = partyMap[destPos];
   if (!tileEvent) return null;
@@ -743,7 +759,8 @@ export function decideBotMove(state, botId) {
 
       // 5. Party event tile awareness
       const partyMap = state.partyTiles || PARTY_TILES;
-      if (state.partyMode && partyMap[m.dest]) {
+      const useEvents = typeof state.enableEvents === 'boolean' ? state.enableEvents : state.partyMode;
+      if (useEvents && partyMap[m.dest]) {
         const ev = partyMap[m.dest].id;
         if (ev === 'frog') score -= 28;
         else score += 26;

@@ -21,8 +21,12 @@ const app = {
   screen: 'home',
   isOnline: false,
   onlinePartyMode: false,
+  onlineEnableNak: true,
+  onlineEnableEvents: true,
   localCount: 4,
   localPartyMode: false,
+  localEnableNak: true,
+  localEnableEvents: true,
   localPieces: 4,
   localSlots: [
     { name: '선비 1', isBot: false },
@@ -539,6 +543,8 @@ function startLocalGame() {
 
   app.gameState = createInitialGameState(configs, {
     partyMode: app.localPartyMode,
+    enableNak: app.localEnableNak,
+    enableEvents: app.localEnableEvents,
     piecesPerPlayer: app.localPieces,
   });
   $('modal-winner').classList.add('hidden');
@@ -586,6 +592,22 @@ function renderRoom(room) {
   $('room-rule-toggle')
     .querySelectorAll('.seg-btn')
     .forEach((b) => b.classList.toggle('active', String(room.partyMode) === b.dataset.party));
+  const roomPartyOpts = $('room-party-options');
+  if (roomPartyOpts) {
+    roomPartyOpts.classList.toggle('hidden', !room.partyMode);
+    const rNak = room.enableNak !== false;
+    const rEv = room.enableEvents !== false;
+    const nakBtn = roomPartyOpts.querySelector('[data-opt="nak"]');
+    const evBtn = roomPartyOpts.querySelector('[data-opt="events"]');
+    if (nakBtn) {
+      nakBtn.classList.toggle('active', rNak);
+      nakBtn.textContent = `${rNak ? '✓' : '✕'} 낙`;
+    }
+    if (evBtn) {
+      evBtn.classList.toggle('active', rEv);
+      evBtn.textContent = `${rEv ? '✓' : '✕'} 특수 이벤트`;
+    }
+  }
   $('room-pieces-toggle')
     .querySelectorAll('.seg-btn')
     .forEach((b) => b.classList.toggle('active', Number(b.dataset.pieces) === room.piecesPerPlayer));
@@ -894,14 +916,19 @@ function onGameStateUpdated(state) {
 }
 
 // ---------------- Render Yutnori Arena ----------------
+function formatRuleBadge(state) {
+  const excel = isExcelTheme();
+  if (!state.partyMode) return excel ? '모드: 기본집계' : '정통 룰';
+  const useNak = typeof state.enableNak === 'boolean' ? state.enableNak : true;
+  const useEv = typeof state.enableEvents === 'boolean' ? state.enableEvents : true;
+  if (useNak && useEv) return excel ? '모드: 확장(낙·특수)' : '파티 룰 (낙·특수칸)';
+  if (useNak) return excel ? '모드: 확장(낙)' : '파티 룰 (낙 ON)';
+  if (useEv) return excel ? '모드: 확장(특수)' : '파티 룰 (특수칸 ON)';
+  return excel ? '모드: 기본집계' : '파티 룰 (기본)';
+}
+
 function renderArena(state) {
-  $('hud-mode-badge').textContent = isExcelTheme()
-    ? state.partyMode
-      ? '모드: 확장집계'
-      : '모드: 기본집계'
-    : state.partyMode
-      ? '파티 룰 (빽도·낙·특수칸)'
-      : '정통 룰';
+  $('hud-mode-badge').textContent = formatRuleBadge(state);
   const roomBadge = $('hud-room-badge');
   if (app.isOnline && app.room) {
     roomBadge.textContent = `마당: ${app.room.code}`;
@@ -977,11 +1004,17 @@ function renderBoard(state) {
 
   // 1. Render 29 board spots
   const partyMap = state.partyTiles || PARTY_TILES;
+  const useEvents = typeof state.enableEvents === 'boolean' ? state.enableEvents : state.partyMode;
   for (const node of BOARD_NODES) {
-    const event = state.partyMode ? partyMap[node.id] : null;
+    const event = useEvents ? partyMap[node.id] : null;
     const nodeMove = moveByNode.get(node.id) || null;
     const isDest = Boolean(nodeMove);
     const isGoalDest = Boolean(nodeMove && nodeMove.dest === FINISH_POS);
+    const isStackDest = Boolean(
+      nodeMove &&
+        !isGoalDest &&
+        active?.pieces.some((p) => p.pos === nodeMove.dest && p.id !== nodeMove.pieceId)
+    );
 
     const el = document.createElement('div');
     el.className = `board-node kind-${node.kind} ${event ? 'has-event' : ''} ${isDest ? 'dest-highlight' : ''} ${isGoalDest ? 'dest-goal' : ''}`;
@@ -1004,12 +1037,20 @@ function renderBoard(state) {
 
     if (nodeMove) {
       const tag = document.createElement('span');
-      tag.className = 'dest-tag';
+      tag.className = `dest-tag ${isStackDest ? 'is-stack' : ''}`;
       tag.textContent = isGoalDest
         ? '완주!'
-        : nodeMove.fromPos === OFFBOARD_POS
-          ? '새 말'
-          : `${nodeMove.fromPos}번 말`;
+        : isStackDest
+          ? nodeMove.fromPos === OFFBOARD_POS
+            ? '새 말 업기!'
+            : `${nodeMove.fromPos}번 업기!`
+          : nodeMove.fromPos === OFFBOARD_POS
+            ? '새 말'
+            : `${nodeMove.fromPos}번 말`;
+      tag.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        executeMovePiece(app.selectedRollIndex, nodeMove.pieceId);
+      });
       el.appendChild(tag);
     }
 
@@ -1073,22 +1114,35 @@ function renderBoard(state) {
       el.style.top = `${node.y + (stacks.length > 1 ? (sIdx === 0 ? -1.8 : 1.8) : 0)}%`;
       el.innerHTML = `${isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon}${stack.pieces.length > 1 ? `<span class="stack-badge">×${stack.pieces.length}</span>` : ''}`;
 
-      if (isMovable) {
-        const stackTargetMove = moveByNode.get(pos);
-        el.title = '클릭해 말 선택 (다시 클릭하면 이동!)';
+      const incomingStackMove = legalMoves.find(
+        (m) => m.dest === pos && m.fromPos !== pos && stack.player.id === active?.id
+      );
+
+      if (isMovable || incomingStackMove) {
+        el.title = incomingStackMove
+          ? '클릭해 이 칸에 업기! (이 말을 옮기려면 도착 칸을 클릭하세요)'
+          : '클릭해 말 선택 (도착 칸을 클릭하면 이동!)';
         el.addEventListener('click', (ev) => {
           ev.stopPropagation();
           sound.click();
-          // If clicking an ally piece that is the destination of the currently selected move (업기!), execute it!
+          // Priority 1: If clicking an ally piece that is the destination of the currently selected move (업기!)
           if (selectedMove && selectedMove.dest === pos && selectedMove.fromPos !== pos) {
             executeMovePiece(app.selectedRollIndex, selectedMove.pieceId);
             return;
           }
-          if (app.selectedPieceId === moveOpt.pieceId) {
-            executeMovePiece(app.selectedRollIndex, moveOpt.pieceId);
-          } else {
-            app.selectedPieceId = moveOpt.pieceId;
-            renderArena(app.gameState);
+          // Priority 2: If another legal move (e.g., 새 말!) can land on this exact spot to stack (업기!),
+          // clicking this occupied spot executes the stacking move instead of moving the existing piece away!
+          if (incomingStackMove) {
+            executeMovePiece(app.selectedRollIndex, incomingStackMove.pieceId);
+            return;
+          }
+          if (moveOpt) {
+            if (app.selectedPieceId === moveOpt.pieceId) {
+              executeMovePiece(app.selectedRollIndex, moveOpt.pieceId);
+            } else {
+              app.selectedPieceId = moveOpt.pieceId;
+              renderArena(app.gameState);
+            }
           }
         });
       }
@@ -1126,7 +1180,12 @@ function renderTurnControls(state) {
   // Inline pending rolls bar inside bottom status panel header (never covers the board!)
   const rollsBar = $('pending-rolls-bar');
   const guideEl = $('status-guide-text');
+  const moveOptsBar = $('move-options-bar');
   rollsBar.innerHTML = '';
+  if (moveOptsBar) {
+    moveOptsBar.innerHTML = '';
+    moveOptsBar.classList.add('hidden');
+  }
 
   if (state.phase === 'finished') {
     guideEl.textContent = isExcelTheme() ? '4분기 실적 집계가 완료되었습니다.' : '경기가 종료되었습니다!';
@@ -1153,7 +1212,7 @@ function renderTurnControls(state) {
     return;
   }
 
-  // Move phase: show compact roll chips in status header & click glowing spots directly on the board!
+  // Move phase: show compact roll chips in status header & 1-click move options (새 말 / 업기 / 이동 / 완주)!
   state.pendingRolls.forEach((roll, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1170,9 +1229,60 @@ function renderTurnControls(state) {
   });
 
   const curRoll = state.pendingRolls[app.selectedRollIndex];
+  const legalMoves = active ? getLegalMoves(state, active.id, app.selectedRollIndex) : [];
+
+  if (moveOptsBar && legalMoves.length > 0) {
+    moveOptsBar.classList.remove('hidden');
+    const excel = isExcelTheme();
+    legalMoves.forEach((m) => {
+      const isGoal = m.dest === FINISH_POS;
+      const isStack =
+        !isGoal &&
+        active.pieces.some((p) => p.pos === m.dest && p.id !== m.pieceId);
+      const isCapture =
+        !isGoal &&
+        state.players.some(
+          (opp) => opp.id !== active.id && opp.pieces.some((p) => p.pos === m.dest)
+        );
+
+      const fromLabel =
+        m.fromPos === OFFBOARD_POS
+          ? '새 말'
+          : excel
+            ? `${nodeToExcelRef(m.fromPos)} 말`
+            : `${m.fromPos}번 말`;
+      const destLabel = isGoal
+        ? excel
+          ? '완료'
+          : '완주!'
+        : excel
+          ? nodeToExcelRef(m.dest)
+          : `${m.dest}번`;
+
+      const badge = isGoal
+        ? excel
+          ? '완료'
+          : '완주'
+        : isCapture
+          ? excel
+            ? '교체'
+            : '잡기!'
+          : isStack
+            ? '업기!'
+            : '';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `move-opt-btn ${isGoal ? 'is-goal' : isCapture ? 'is-capture' : isStack ? 'is-stack' : ''}`;
+      btn.innerHTML = `<span>${fromLabel} → ${destLabel}</span>${badge ? `<span class="move-opt-badge">${badge}</span>` : ''}`;
+      btn.addEventListener('click', () => executeMovePiece(app.selectedRollIndex, m.pieceId));
+      moveOptsBar.appendChild(btn);
+    });
+  }
+
   guideEl.textContent = isExcelTheme()
-    ? `[${curRoll?.name}] 초록색 강조 셀을 클릭해 시트에 반영하세요.`
-    : `[${curRoll?.name}] 윷판에서 반짝이는 도착 칸을 직접 클릭하세요!`;
+    ? `[${curRoll?.name}] 강조 셀 또는 아래 버튼을 클릭해 시트에 반영하세요.`
+    : `[${curRoll?.name}] 윷판 도착 칸 또는 아래 이동 버튼을 클릭하세요!`;
 }
 
 function renderScoreboard(state) {
@@ -1321,6 +1431,38 @@ function bindEvents() {
   $('modal-rules').querySelector('.modal-backdrop').addEventListener('click', closeRules);
 
   // Home online toggles
+  const syncHomePartyOptions = () => {
+    const onWrap = $('online-party-options');
+    if (onWrap) {
+      onWrap.classList.toggle('hidden', !app.onlinePartyMode);
+      const nakB = onWrap.querySelector('[data-opt="nak"]');
+      const evB = onWrap.querySelector('[data-opt="events"]');
+      if (nakB) {
+        nakB.classList.toggle('active', app.onlineEnableNak);
+        nakB.textContent = `${app.onlineEnableNak ? '✓' : '✕'} 낙 (8%)`;
+      }
+      if (evB) {
+        evB.classList.toggle('active', app.onlineEnableEvents);
+        evB.textContent = `${app.onlineEnableEvents ? '✓' : '✕'} 특수 이벤트`;
+      }
+    }
+    const locWrap = $('local-party-options');
+    if (locWrap) {
+      locWrap.classList.toggle('hidden', !app.localPartyMode);
+      const nakB = locWrap.querySelector('[data-opt="nak"]');
+      const evB = locWrap.querySelector('[data-opt="events"]');
+      if (nakB) {
+        nakB.classList.toggle('active', app.localEnableNak);
+        nakB.textContent = `${app.localEnableNak ? '✓' : '✕'} 낙 (8%)`;
+      }
+      if (evB) {
+        evB.classList.toggle('active', app.localEnableEvents);
+        evB.textContent = `${app.localEnableEvents ? '✓' : '✕'} 특수 이벤트 칸`;
+      }
+    }
+  };
+  syncHomePartyOptions();
+
   $('online-rule-toggle').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;
@@ -1329,6 +1471,16 @@ function bindEvents() {
     $('online-rule-toggle')
       .querySelectorAll('.seg-btn')
       .forEach((b) => b.classList.toggle('active', b === btn));
+    syncHomePartyOptions();
+  });
+
+  $('online-party-options')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.opt-toggle-chip');
+    if (!btn) return;
+    sound.click();
+    if (btn.dataset.opt === 'nak') app.onlineEnableNak = !app.onlineEnableNak;
+    if (btn.dataset.opt === 'events') app.onlineEnableEvents = !app.onlineEnableEvents;
+    syncHomePartyOptions();
   });
 
   // Home local toggles
@@ -1351,6 +1503,16 @@ function bindEvents() {
     $('local-rule-toggle')
       .querySelectorAll('.seg-btn')
       .forEach((b) => b.classList.toggle('active', b === btn));
+    syncHomePartyOptions();
+  });
+
+  $('local-party-options')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.opt-toggle-chip');
+    if (!btn) return;
+    sound.click();
+    if (btn.dataset.opt === 'nak') app.localEnableNak = !app.localEnableNak;
+    if (btn.dataset.opt === 'events') app.localEnableEvents = !app.localEnableEvents;
+    syncHomePartyOptions();
   });
 
   $('local-pieces-toggle').addEventListener('click', (e) => {
@@ -1374,7 +1536,14 @@ function bindEvents() {
     }
     const name = $('online-name').value.trim() || '윷신';
     localStorage.setItem('yut_player_name', name);
-    net.send({ type: 'create_room', name, partyMode: app.onlinePartyMode, piecesPerPlayer: 4 });
+    net.send({
+      type: 'create_room',
+      name,
+      partyMode: app.onlinePartyMode,
+      enableNak: app.onlineEnableNak,
+      enableEvents: app.onlineEnableEvents,
+      piecesPerPlayer: 4,
+    });
   });
 
   $('btn-join-room').addEventListener('click', () => {
@@ -1420,7 +1589,23 @@ function bindEvents() {
     const btn = e.target.closest('.seg-btn');
     if (!btn) return;
     sound.click();
-    net.send({ type: 'set_options', partyMode: btn.dataset.party === 'true' });
+    const isParty = btn.dataset.party === 'true';
+    net.send({
+      type: 'set_options',
+      partyMode: isParty,
+      enableNak: isParty ? (app.room?.enableNak ?? true) : false,
+      enableEvents: isParty ? (app.room?.enableEvents ?? true) : false,
+    });
+  });
+  $('room-party-options')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.opt-toggle-chip');
+    if (!btn || !app.room) return;
+    sound.click();
+    if (btn.dataset.opt === 'nak') {
+      net.send({ type: 'set_options', enableNak: !(app.room.enableNak !== false) });
+    } else if (btn.dataset.opt === 'events') {
+      net.send({ type: 'set_options', enableEvents: !(app.room.enableEvents !== false) });
+    }
   });
   $('room-pieces-toggle').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn');

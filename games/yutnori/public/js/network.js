@@ -85,10 +85,13 @@ export class NetworkClient {
     this._clearHostState();
     const code = generateRoomCode(4);
     const name = String(msg.name || '선비').trim().slice(0, 12) || '선비';
+    const partyMode = msg.partyMode === true;
     const room = {
       code,
       hostId: this.clientId,
-      partyMode: msg.partyMode === true,
+      partyMode,
+      enableNak: partyMode ? msg.enableNak !== false : false,
+      enableEvents: partyMode ? msg.enableEvents !== false : false,
       piecesPerPlayer: Number(msg.piecesPerPlayer) === 3 ? 3 : 4,
       status: 'lobby',
       members: [
@@ -195,6 +198,8 @@ export class NetworkClient {
       code: room.code,
       hostId: room.hostId,
       partyMode: room.partyMode,
+      enableNak: room.enableNak,
+      enableEvents: room.enableEvents,
       piecesPerPlayer: room.piecesPerPlayer,
       status: room.status,
       members: room.members.map((m) => ({
@@ -368,7 +373,19 @@ export class NetworkClient {
 
       case 'set_options': {
         if (room.status !== 'lobby' || room.hostId !== senderId) return;
-        if (typeof msg.partyMode === 'boolean') room.partyMode = msg.partyMode;
+        if (typeof msg.partyMode === 'boolean') {
+          const prev = room.partyMode;
+          room.partyMode = msg.partyMode;
+          if (msg.partyMode && !prev) {
+            room.enableNak = msg.enableNak !== false;
+            room.enableEvents = msg.enableEvents !== false;
+          } else if (!msg.partyMode) {
+            room.enableNak = false;
+            room.enableEvents = false;
+          }
+        }
+        if (typeof msg.enableNak === 'boolean' && room.partyMode) room.enableNak = msg.enableNak;
+        if (typeof msg.enableEvents === 'boolean' && room.partyMode) room.enableEvents = msg.enableEvents;
         if (msg.piecesPerPlayer === 3 || msg.piecesPerPlayer === 4) {
           room.piecesPerPlayer = msg.piecesPerPlayer;
         }
@@ -428,7 +445,12 @@ export class NetworkClient {
             isBot: m.isBot,
             connected: true,
           })),
-          { partyMode: room.partyMode, piecesPerPlayer: room.piecesPerPlayer }
+          {
+            partyMode: room.partyMode,
+            enableNak: room.enableNak,
+            enableEvents: room.enableEvents,
+            piecesPerPlayer: room.piecesPerPlayer,
+          }
         );
         this._broadcastRoom();
         this._broadcastGameState();
@@ -483,7 +505,12 @@ export class NetworkClient {
             isBot: m.isBot,
             connected: true,
           })),
-          { partyMode: room.partyMode, piecesPerPlayer: room.piecesPerPlayer }
+          {
+            partyMode: room.partyMode,
+            enableNak: room.enableNak,
+            enableEvents: room.enableEvents,
+            piecesPerPlayer: room.piecesPerPlayer,
+          }
         );
         this._broadcastRoom();
         this._broadcastGameState();
