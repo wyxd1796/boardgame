@@ -26,12 +26,12 @@ export const BOARD_NODES = [
   { id: 2,  x: 88, y: 58, kind: 'normal' },
   { id: 3,  x: 88, y: 42, kind: 'normal' },
   { id: 4,  x: 88, y: 27, kind: 'normal' },
-  { id: 5,  x: 88, y: 12, kind: 'corner', label: '모서리' },
+  { id: 5,  x: 88, y: 12, kind: 'corner' },
   { id: 6,  x: 73, y: 12, kind: 'normal' },
   { id: 7,  x: 58, y: 12, kind: 'normal' },
   { id: 8,  x: 42, y: 12, kind: 'normal' },
   { id: 9,  x: 27, y: 12, kind: 'normal' },
-  { id: 10, x: 12, y: 12, kind: 'corner', label: '모서리' },
+  { id: 10, x: 12, y: 12, kind: 'corner' },
   { id: 11, x: 12, y: 27, kind: 'normal' },
   { id: 12, x: 12, y: 42, kind: 'normal' },
   { id: 13, x: 12, y: 58, kind: 'normal' },
@@ -44,7 +44,7 @@ export const BOARD_NODES = [
   // Diagonal 1: 5 -> 20 -> 21 -> 22(방) -> 23 -> 24 -> 15
   { id: 20, x: 75, y: 25, kind: 'normal' },
   { id: 21, x: 63, y: 37, kind: 'normal' },
-  { id: 22, x: 50, y: 50, kind: 'center', label: '방' },
+  { id: 22, x: 50, y: 50, kind: 'center' },
   { id: 23, x: 37, y: 63, kind: 'normal' },
   { id: 24, x: 25, y: 75, kind: 'normal' },
   // Diagonal 2: 10 -> 25 -> 26 -> 22(방) -> 27 -> 28 -> 0

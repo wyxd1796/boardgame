@@ -993,12 +993,6 @@ function renderBoard(state) {
       if (event) {
         const code = EXCEL_EVENT_CODES[event.id] || '특수';
         el.innerHTML = `<span class="node-excel-event">${code}</span>`;
-      } else if (node.id === 0) {
-        el.innerHTML = `<span class="node-label">기준(완)</span>`;
-      } else if (node.id === 22) {
-        el.innerHTML = `<span class="node-label">중앙</span>`;
-      } else if (node.label) {
-        el.innerHTML = `<span class="node-label">분기</span>`;
       } else {
         el.innerHTML = `<span class="node-excel-ref">${nodeToExcelRef(node.id)}</span>`;
       }
@@ -1019,22 +1013,14 @@ function renderBoard(state) {
       el.appendChild(tag);
     }
 
-    // Hover tooltip for special spots & junctions
-    if (event || node.label) {
+    // Hover tooltip only for party-mode special event spots
+    if (event) {
       el.addEventListener('mouseenter', (ev) => {
         const tip = $('board-tooltip');
-        if (event) {
-          tip.innerHTML = `<strong>${event.icon} ${event.name}</strong>${event.desc}`;
-        } else if (node.id === 0) {
-          tip.innerHTML = `<strong>참먹이 (출발/도착)</strong>한 바퀴 돌아 이곳을 통과하면 말 완주!`;
-        } else if (node.id === 22) {
-          tip.innerHTML = `<strong>방 (중앙 지름길)</strong>여기에 멈추면 다음 이동 시 결승으로 직행!`;
-        } else {
-          tip.innerHTML = `<strong>모서리 분기점</strong>여기에 멈추면 중앙 지름길로 꺾어집니다!`;
-        }
+        tip.innerHTML = `<strong>${isExcelTheme() ? '' : event.icon + ' '}${event.name}</strong>${event.desc}`;
         tip.classList.remove('hidden');
         const rect = $('yut-board-wrap').getBoundingClientRect();
-        tip.style.left = `${Math.min(rect.width - 190, Math.max(8, ev.clientX - rect.left + 12))}px`;
+        tip.style.left = `${Math.max(8, Math.min(rect.width - 190, ev.clientX - rect.left + 12))}px`;
         tip.style.top = `${Math.max(8, ev.clientY - rect.top - 52)}px`;
       });
       el.addEventListener('mouseleave', () => $('board-tooltip').classList.add('hidden'));

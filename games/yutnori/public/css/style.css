@@ -2746,6 +2746,10 @@ input[type="text"]:focus {
   font-size: 10px;
   color: #a19f9d;
 }
+:root[data-theme="excel"] .board-node.kind-start .node-excel-ref {
+  color: #185c37;
+  font-weight: 700;
+}
 :root[data-theme="excel"] .node-excel-event {
   font-size: 10px;
   font-weight: 700;
