@@ -244,6 +244,8 @@ export class Yut3DStage {
     this.animations = [];
     this.rafId = null;
     this.lastTime = 0;
+    this._lastW = 0;
+    this._lastH = 0;
 
     this.raycaster = new THREE.Raycaster();
     this.matPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
@@ -265,7 +267,7 @@ export class Yut3DStage {
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.renderer.setSize(600, 600, false);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -273,14 +275,9 @@ export class Yut3DStage {
 
     this.scene = new THREE.Scene();
 
-    this.camera = new THREE.PerspectiveCamera(
-      34,
-      window.innerWidth / Math.max(1, window.innerHeight),
-      0.5,
-      100
-    );
-    this.camera.position.set(0, 18.0, 5.4);
-    this.camera.lookAt(0, 0, 0.2);
+    this.camera = new THREE.PerspectiveCamera(34, 1, 0.5, 100);
+    this.camera.position.set(0, 17.0, 4.8);
+    this.camera.lookAt(0, 0, 0);
 
     // Warm sunlit Korean courtyard lighting
     this.hemiLight = new THREE.HemisphereLight(0xfff7e4, 0x8f6b3e, 1.5);
@@ -320,8 +317,8 @@ export class Yut3DStage {
     this.excelFlatBackdoTex = createExcelFlatTexture(true);
     this.excelBarkTex = createExcelBarkTexture();
 
-    this.stickRadius = 0.34;
-    this.stickLen = 3.05;
+    this.stickRadius = 0.32;
+    this.stickLen = 2.85;
 
     // Single watertight half-cylindrical wooden stick body via ExtrudeGeometry
     // Flat top at y = 0, rounded bark underside curving down to y = -stickRadius
@@ -346,35 +343,52 @@ export class Yut3DStage {
     this.flatGeo.translate(0, 0.036, 0);
 
     window.addEventListener('resize', () => this._onResize());
+    if (typeof ResizeObserver !== 'undefined' && this.canvas) {
+      this._ro = new ResizeObserver(() => this._onResize());
+      this._ro.observe(this.canvas);
+    }
+  }
+
+  _syncSize() {
+    if (!this.ready || !this.canvas) return false;
+    const rect = this.canvas.getBoundingClientRect();
+    const w = Math.round(rect.width);
+    const h = Math.round(rect.height);
+    if (w < 10 || h < 10) return false;
+    if (w !== this._lastW || h !== this._lastH) {
+      this._lastW = w;
+      this._lastH = h;
+      this.camera.aspect = w / h;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(w, h, false);
+    }
+    return true;
   }
 
   _onResize() {
-    if (!this.ready) return;
-    const w = window.innerWidth;
-    const h = Math.max(1, window.innerHeight);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(w, h, false);
+    if (!this._syncSize()) return;
     this.renderer.render(this.scene, this.camera);
   }
 
   screenToMat(screenX, screenY) {
-    const ndcX = (screenX / Math.max(1, window.innerWidth)) * 2 - 1;
-    const ndcY = -(screenY / Math.max(1, window.innerHeight)) * 2 + 1;
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return new THREE.Vector3(0, 0, 0);
+    const ndcX = ((screenX - rect.left) / rect.width) * 2 - 1;
+    const ndcY = -((screenY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
     const out = new THREE.Vector3();
     this.raycaster.ray.intersectPlane(this.matPlane, out);
     return out;
   }
 
-  elementToMat(el, fallbackX = 0.5, fallbackY = 0.5) {
+  elementToMat(el) {
     if (el) {
       const r = el.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         return this.screenToMat(r.left + r.width / 2, r.top + r.height / 2);
       }
     }
-    return this.screenToMat(window.innerWidth * fallbackX, window.innerHeight * fallbackY);
+    return new THREE.Vector3(0, 0, 0);
   }
 
   setTheme(theme) {
@@ -584,12 +598,13 @@ export class Yut3DStage {
       if (onLand) onLand();
       return Promise.resolve();
     }
+    this._syncSize();
     // Clear any lingering sticks from a previous rapid throw so throws stay crisp
     this._clearTag('yut_throw');
 
-    const boardEl = document.getElementById('yut-board-wrap');
-    const center = this.elementToMat(boardEl, 0.38, 0.45);
-    const origin = new THREE.Vector3(center.x, 0, center.z + 4.2);
+    // Canvas is anchored directly to #yut-board-wrap, so (0, 0, 0) is ALWAYS exact board center regardless of scroll!
+    const center = new THREE.Vector3(0, 0, 0);
+    const origin = new THREE.Vector3(0, 0, 3.4);
 
     const isNak = resultId === 'nak';
     const isBig = resultId === 'yut' || resultId === 'mo';
@@ -606,16 +621,16 @@ export class Yut3DStage {
         const flatUp = Boolean(sticks[i]);
         const stick = this._createYutStickGroup(isBackdoStick);
 
-        // Spread landing spots neatly across center of straw mat (or fling stick #3 OFF mat for NAK!)
+        // Spread landing spots neatly across center of board (or fling stick #3 past board rim for NAK!)
         const isRogueNak = isNak && i === 3;
         const landX = isRogueNak
-          ? center.x + 6.8
-          : center.x + (i - 1.5) * 1.18 + (Math.random() - 0.5) * 0.28;
+          ? 3.85
+          : (i - 1.5) * 1.08 + (Math.random() - 0.5) * 0.24;
         const landZ = isRogueNak
-          ? center.z - 2.4
-          : center.z + (Math.random() - 0.5) * 0.95;
+          ? -1.35
+          : (Math.random() - 0.5) * 0.85;
 
-        const startX = origin.x + (i - 1.5) * 0.35;
+        const startX = origin.x + (i - 1.5) * 0.32;
         const startZ = origin.z;
         const delay = i * 0.032;
 
@@ -660,17 +675,17 @@ export class Yut3DStage {
               let yOff = 0;
               if (p < 0.52) {
                 const bp = p / 0.52;
-                yOff = Math.sin(bp * Math.PI) * (isRogueNak ? 6.2 : 5.2);
+                yOff = Math.sin(bp * Math.PI) * (isRogueNak ? 4.8 : 4.2);
               } else if (p < 0.8) {
                 if (!clackPlayed) {
                   clackPlayed = true;
                   if (onClack) onClack();
                 }
                 const bp = (p - 0.52) / 0.28;
-                yOff = Math.sin(bp * Math.PI) * (isRogueNak ? 2.4 : 1.25);
+                yOff = Math.sin(bp * Math.PI) * (isRogueNak ? 2.0 : 1.15);
               } else {
                 const bp = (p - 0.8) / 0.2;
-                yOff = Math.sin(bp * Math.PI) * 0.32;
+                yOff = Math.sin(bp * Math.PI) * 0.28;
               }
               stick.position.y = restingY + yOff;
 
@@ -700,7 +715,7 @@ export class Yut3DStage {
                 if (isBig) {
                   this._spawnRingBurst(center, resultId === 'mo' ? 0xc9382b : 0xd99318, 24, true);
                 } else if (isNak) {
-                  this._spawnRingBurst(new THREE.Vector3(center.x + 5.8, 0, center.z - 2.0), 0x64748b, 14, false);
+                  this._spawnRingBurst(new THREE.Vector3(3.6, 0, -1.2), 0x64748b, 14, false);
                 }
               }
             } else {
@@ -732,13 +747,15 @@ export class Yut3DStage {
   // ==================== 2. CAPTURE / EVENT BURST ON BOARD NODE ====================
   animateNodeBurst(nodeEl, hexColor = 0xc9382b, big = true) {
     if (!this.ready || !nodeEl) return;
-    const pos = this.elementToMat(nodeEl, 0.4, 0.45);
+    this._syncSize();
+    const pos = this.elementToMat(nodeEl);
     this._spawnRingBurst(pos, hexColor, big ? 22 : 14, big);
   }
 
   // ==================== 3. VICTORY BLOSSOM & GOLD HANJI CONFETTI ====================
   animateVictoryPetals() {
     if (!this.ready) return;
+    this._syncSize();
     const palette =
       this.theme === 'excel'
         ? [0x217346, 0x107c41, 0x2b579a, 0xbf9000, 0xc6efce]

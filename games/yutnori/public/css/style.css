@@ -58,14 +58,14 @@ html, body {
 .screen.active { display: block; }
 .hidden { display: none !important; }
 
-/* 3D Overlay Canvas */
+/* 3D Overlay Canvas — Anchored directly onto #yut-board-wrap so scrolling NEVER shifts throw position */
 .yut-3d-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
+  position: absolute;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
   pointer-events: none;
-  z-index: 70;
+  z-index: 30;
 }
 
 /* Dramatic Brush Callout Overlay ("윷이야!!", "모야!!", "낙!!") */
