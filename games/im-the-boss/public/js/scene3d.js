@@ -143,7 +143,16 @@ export class BossScene3D {
     this.controls.maxDistance = 24.0;
 
     this.lobbyOrbitMode = true;
+    this.currentPresetName = 'tabletop';
     this.cameraTween = null;
+
+    // Fit initial camera immediately for portrait mobile screens
+    if (w / h < 0.95) {
+      const initPose = this._getResponsivePreset('tabletop');
+      this.camera.position.copy(initPose.pos);
+      this.controls.target.copy(initPose.target);
+      this.controls.maxDistance = 58.0;
+    }
 
     // Interactive Raycasting
     this.raycaster = new THREE.Raycaster();
@@ -219,8 +228,9 @@ export class BossScene3D {
       roughness: 0.38,
       metalness: 0.08,
     });
+    // Massive dark walnut table so even wide portrait mobile cameras never see void edges
     const tableMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(42, 0.9, 34),
+      new THREE.BoxGeometry(72, 0.9, 64),
       [tableEdgeMat, tableEdgeMat, tableMat, tableEdgeMat, tableEdgeMat, tableEdgeMat]
     );
     tableMesh.position.set(0, -0.45, 0);
@@ -486,9 +496,36 @@ export class BossScene3D {
     this.scene.add(this.bossPlaque);
   }
 
+  _getResponsivePreset(presetName) {
+    const base = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.tabletop;
+    const aspect = this.camera ? this.camera.aspect : 1.5;
+    const targetFov = aspect < 0.85 ? 50 : 42;
+    if (this.camera && this.camera.fov !== targetFov) {
+      this.camera.fov = targetFov;
+      this.camera.updateProjectionMatrix();
+    }
+    if (aspect >= 0.95) {
+      return { pos: base.pos.clone(), target: base.target.clone() };
+    }
+    // Exact trigonometric framing so all 5 columns (halfWidth ~8.5) fit inside portrait mobile viewport!
+    const vFovRad = THREE.MathUtils.degToRad(targetFov);
+    const halfBoardW = presetName === 'closeup' ? 6.6 : 8.55;
+    const neededDist = halfBoardW / (Math.tan(vFovRad / 2) * Math.max(0.38, aspect));
+    const baseOffset = base.pos.clone().sub(base.target);
+    const baseDist = baseOffset.length();
+    const scale = Math.max(1.05, neededDist / baseDist);
+    const offset = baseOffset.multiplyScalar(scale);
+    // Slight vertical shift so board sits cleanly in the open window between top strip and bottom dock
+    const target = base.target.clone();
+    target.z += presetName === 'topdown' ? 0.5 : 0.85;
+    return { pos: target.clone().add(offset), target };
+  }
+
   setCameraPreset(presetName) {
-    const p = CAMERA_PRESETS[presetName] || CAMERA_PRESETS.tabletop;
+    this.currentPresetName = presetName || 'tabletop';
+    const p = this._getResponsivePreset(this.currentPresetName);
     this.lobbyOrbitMode = false;
+    this.controls.maxDistance = this.camera.aspect < 0.95 ? 58.0 : 26.0;
     this.cameraTween = {
       startPos: this.camera.position.clone(),
       endPos: p.pos.clone(),
@@ -502,7 +539,7 @@ export class BossScene3D {
   setLobbyMode(isLobby) {
     this.lobbyOrbitMode = isLobby;
     if (!isLobby) {
-      this.setCameraPreset('tabletop');
+      this.setCameraPreset(this.currentPresetName || 'tabletop');
     }
   }
 
@@ -827,6 +864,12 @@ export class BossScene3D {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
+      this.controls.maxDistance = this.camera.aspect < 0.95 ? 58.0 : 26.0;
+      if (!this.lobbyOrbitMode) {
+        const pose = this._getResponsivePreset(this.currentPresetName || 'tabletop');
+        this.camera.position.copy(pose.pos);
+        this.controls.target.copy(pose.target);
+      }
     };
     window.addEventListener('resize', this._onResize);
 
@@ -892,10 +935,12 @@ export class BossScene3D {
     const dt = Math.min(0.05, this.clock.getDelta());
     const elapsed = this.clock.elapsedTime;
 
-    // Gentle executive showcase orbit behind Lobby overlay
+    // Gentle executive showcase orbit behind Lobby overlay (wider radius on portrait mobile)
     if (this.lobbyOrbitMode) {
       const angle = elapsed * 0.14;
-      this.camera.position.set(Math.sin(angle) * 14.5, 11.2, Math.cos(angle) * 14.5);
+      const radius = this.camera.aspect < 0.95 ? 29.0 : 14.5;
+      const height = this.camera.aspect < 0.95 ? 24.0 : 11.2;
+      this.camera.position.set(Math.sin(angle) * radius, height, Math.cos(angle) * radius);
       this.camera.lookAt(0, 0.2, 0);
     } else {
       if (this.cameraTween) {
