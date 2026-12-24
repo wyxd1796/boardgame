@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d11" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>RUMMIKUB 3D — 클래식 타일 보드게임</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Live 3D Tabletop Canvas -->
+  <div id="canvas-container"></div>
+
+  <!-- Floating Emoji Stage -->
+  <div id="emoji-stage"></div>
+
+  <!-- Toast Banner -->
+  <div id="toast-bar" class="hidden"></div>
+
+  <!-- Hover Tooltip -->
+  <div id="hover-tooltip" class="glass-panel hidden"></div>
+
+  <!-- Floating Drag-and-Drop Tile Ghost -->
+  <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+  <!-- Top Turn Countdown Bar -->
+  <div id="turn-timer-bar-wrap" class="turn-timer-bar-wrap hidden">
+    <div id="turn-timer-bar-fill" class="turn-timer-bar-fill"></div>
+  </div>
+
+  <!-- ===== LOBBY OVERLAY ===== -->
+  <div id="lobby-overlay">
+    <div class="glass-panel lobby-card">
+      <div class="lobby-top-nav">
+        <a href="../../../index.html" class="back-portal-link">← 보드게임 홈</a>
+        <span class="edition-tag">106 TILES · 3D TABLETOP</span>
+      </div>
+
+      <div class="brand-header">
+        <div class="brand-tiles-preview" aria-hidden="true">
+          <span class="mini-logo-tile c-red">7</span>
+          <span class="mini-logo-tile c-blue">8</span>
+          <span class="mini-logo-tile c-orange">9</span>
+          <span class="mini-logo-tile c-black">★</span>
+        </div>
+        <h1 class="brand-title">RUMMIKUB 3D</h1>
+        <p class="brand-sub">아이보리 타일 조합 · 30점 최초 등록 · 실시간 테이블 재배치</p>
+      </div>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="solo">
+          <span class="tab-icon">🧠</span>
+          <span class="tab-label">솔로 플레이</span>
+          <span class="tab-desc">AI 타일 전략가와 대결</span>
+        </button>
+        <button class="mode-tab" data-mode="local">
+          <span class="tab-icon">🎲</span>
+          <span class="tab-label">로컬 멀티</span>
+          <span class="tab-desc">한 화면에서 2~4인 대전</span>
+        </button>
+        <button class="mode-tab" data-mode="online">
+          <span class="tab-icon">🌐</span>
+          <span class="tab-label">온라인 멀티</span>
+          <span class="tab-desc">방 코드로 실시간 대전</span>
+        </button>
+      </div>
+
+      <!-- SOLO CONFIG -->
+      <div id="panel-solo">
+        <div class="form-grid">
+          <div class="field">
+            <label>플레이어 이름</label>
+            <input id="solo-name" type="text" value="나 (타일 마스터)" maxlength="14" />
+          </div>
+          <div class="field">
+            <label>턴 제한 시간</label>
+            <select id="solo-timer">
+              <option value="0" selected>제한 없음 (여유롭게)</option>
+              <option value="60">60초</option>
+              <option value="90">90초</option>
+              <option value="120">120초</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>총 인원 (2~4인)</label>
+            <div class="pill-group" id="solo-count-pills">
+              <button class="pill-btn" data-val="2">2인</button>
+              <button class="pill-btn active" data-val="3">3인</button>
+              <button class="pill-btn" data-val="4">4인</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>AI 난이도</label>
+            <div class="pill-group" id="solo-diff-pills">
+              <button class="pill-btn" data-val="easy">입문</button>
+              <button class="pill-btn active" data-val="medium">전략가</button>
+              <button class="pill-btn" data-val="hard">마스터</button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-start-solo" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
+          ✨ 3D 테이블에서 루미큐브 시작
+        </button>
+      </div>
+
+      <!-- LOCAL MULTIPLAYER CONFIG -->
+      <div id="panel-local" class="hidden">
+        <div class="form-grid">
+          <div class="field">
+            <label>참여 인원</label>
+            <div class="pill-group" id="local-count-pills">
+              <button class="pill-btn active" data-val="2">2인</button>
+              <button class="pill-btn" data-val="3">3인</button>
+              <button class="pill-btn" data-val="4">4인</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>턴 전환 손패 가림막</label>
+            <select id="local-privacy">
+              <option value="on" selected>켜짐 (다른 사람 손패 보호)</option>
+              <option value="off">꺼짐 (빠른 진행)</option>
+            </select>
+          </div>
+          <div class="field full" id="local-names-box"></div>
+        </div>
+        <button id="btn-start-local" class="btn btn-gold" style="width:100%; padding:13px; font-size:15px;">
+          🎲 로컬 멀티플레이어 시작
+        </button>
+      </div>
+
+      <!-- ONLINE MULTIPLAYER CONFIG -->
+      <div id="panel-online" class="hidden">
+        <div id="online-connect-view">
+          <div class="form-grid">
+            <div class="field">
+              <label>내 닉네임</label>
+              <input id="online-name" type="text" value="루미큐브 도전자" maxlength="14" />
+            </div>
+            <div class="field">
+              <label>최대 인원 / 제한시간</label>
+              <div style="display:flex; gap:6px;">
+                <select id="online-max-players" style="flex:1;">
+                  <option value="2">2인방</option>
+                  <option value="3">3인방</option>
+                  <option value="4" selected>4인방</option>
+                </select>
+                <select id="online-timer" style="flex:1;">
+                  <option value="0">무제한</option>
+                  <option value="60">60초</option>
+                  <option value="90" selected>90초</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <button id="btn-create-room" class="btn btn-gold" style="padding:12px;">🏰 새 방 만들기</button>
+            <div style="display:flex; gap:8px;">
+              <input id="join-code-input" type="text" placeholder="방 코드 4자리" maxlength="4" class="join-code-input" />
+              <button id="btn-join-room" class="btn">참가</button>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--muted); margin:12px 0 0; text-align:center;">
+            방 코드를 친구에게 공유해 실시간 온라인 루미큐브 대전을 즐길 수 있습니다.
+          </p>
+        </div>
+
+        <div id="online-room-view" class="room-box hidden">
+          <div class="room-code-banner">
+            <div>
+              <div style="font-size:11px; color:var(--muted);">초대 방 코드</div>
+              <div id="room-code-display" class="room-code-value">----</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="btn-copy-code" class="btn btn-sm">📋 코드 복사</button>
+              <button id="btn-leave-room" class="btn btn-sm btn-danger">나가기</button>
+            </div>
+          </div>
+          <div id="room-seat-list" class="seat-list"></div>
+          <div id="room-host-controls" style="display:flex; gap:8px; justify-content:space-between; align-items:center;">
+            <div style="display:flex; gap:6px;">
+              <button id="btn-add-ai" class="btn btn-sm">🤖 AI 추가</button>
+              <select id="room-ai-level" class="inline-select">
+                <option value="easy">입문 AI</option>
+                <option value="medium" selected>전략가 AI</option>
+                <option value="hard">마스터 AI</option>
+              </select>
+            </div>
+            <button id="btn-start-online" class="btn btn-gold">✨ 게임 시작</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== IN-GAME HUD LAYER ===== -->
+  <div id="hud-layer" class="hidden">
+    <!-- Top Status & Camera Toolbar -->
+    <div class="top-bar">
+      <div class="glass-panel status-pill">
+        <span id="hud-turn-num" class="muted-label">턴 1</span>
+        <span class="sep">|</span>
+        <div class="turn-badge">
+          <span class="turn-dot"></span>
+          <span id="hud-turn-text">차례 준비 중</span>
+        </div>
+        <span class="sep">|</span>
+        <span id="hud-pool-pill" class="pool-pill">더미 50장</span>
+        <span id="hud-timer-pill" class="timer-pill hidden">⏱ 60s</span>
+      </div>
+
+      <div class="glass-panel toolbar-group">
+        <button class="btn btn-sm cam-btn active" data-cam="tabletop" title="기본 3D 시점">🎥<span class="hide-xs"> 테이블</span></button>
+        <button class="btn btn-sm cam-btn" data-cam="topdown" title="위에서 내려다보기">🗺️<span class="hide-xs"> 탑뷰</span></button>
+        <button class="btn btn-sm cam-btn hide-xs" data-cam="closeup" title="확대 시점">🔍 근접</button>
+        <button id="btn-mobile-drawer" class="btn btn-sm show-mobile-only" title="플레이어 현황 및 채팅">👥<span class="hide-xxs"> 현황</span></button>
+        <button id="btn-sound" class="btn btn-sm" title="사운드 켜기/끄기">🔊</button>
+        <button id="btn-rules" class="btn btn-sm" title="루미큐브 규칙 안내">📜<span class="hide-xs"> 규칙</span></button>
+        <button id="btn-back-lobby" class="btn btn-sm btn-danger" title="로비로 돌아가기">🚪<span class="hide-xs"> 나가기</span></button>
+      </div>
+    </div>
+
+    <!-- Mobile Compact Player Strip -->
+    <div id="mobile-score-strip" class="mobile-score-strip"></div>
+
+    <!-- Left Players Rail (Desktop) -->
+    <div id="players-rail" class="players-rail"></div>
+
+    <!-- Right Chat & Emoji Panel (Desktop) -->
+    <div class="glass-panel chat-panel">
+      <div class="chat-header">💬 테이블 채팅</div>
+      <div id="chat-list" class="chat-list"></div>
+      <div class="emoji-bar" id="emoji-bar-desktop">
+        <button class="emoji-btn" data-emoji="👏" title="박수">👏</button>
+        <button class="emoji-btn" data-emoji="🧠" title="천재적!">🧠</button>
+        <button class="emoji-btn" data-emoji="🔥" title="불타오른다">🔥</button>
+        <button class="emoji-btn" data-emoji="😱" title="깜짝!">😱</button>
+        <button class="emoji-btn" data-emoji="🃏" title="조커!">🃏</button>
+        <button class="emoji-btn" data-emoji="😂" title="웃음">😂</button>
+        <button class="emoji-btn taunt" data-emoji="😏" title="여유">😏</button>
+        <button class="emoji-btn taunt" data-emoji="😈" title="조커 가로채기">😈</button>
+        <button class="emoji-btn taunt" data-emoji="🥱" title="빨리요~">🥱</button>
+        <button class="emoji-btn taunt" data-emoji="😭" title="타일이 없어">😭</button>
+      </div>
+      <form id="chat-form-desktop" class="chat-input-row">
+        <input id="chat-input-desktop" type="text" placeholder="메시지 입력..." maxlength="140" autocomplete="off" />
+        <button type="submit" class="btn btn-gold btn-sm">전송</button>
+      </form>
+    </div>
+
+    <!-- Contextual Selected Board Tile Bar -->
+    <div id="board-tile-toolbar" class="glass-panel board-tile-toolbar hidden">
+      <span id="board-tile-label" class="bt-label">선택된 테이블 타일</span>
+      <div class="bt-actions">
+        <button id="btn-bt-new-meld" class="btn btn-sm">➕ 새 조합으로 빼기</button>
+        <button id="btn-bt-split" class="btn btn-sm">✂️ 여기서 분리</button>
+        <button id="btn-bt-return" class="btn btn-sm">↩️ 손패로 회수</button>
+        <button id="btn-bt-cancel" class="btn btn-sm">✕</button>
+      </div>
+    </div>
+
+    <!-- Bottom Tactile Rack & Action Dock -->
+    <div class="glass-panel bottom-dock">
+      <div class="dock-top-bar">
+        <div class="dock-status-wrap">
+          <span id="meld-status-badge" class="meld-status-badge">내 차례를 기다리는 중...</span>
+          <div id="initial-gauge" class="initial-gauge hidden" title="최초 등록 30점 달성 진행도">
+            <span id="initial-gauge-text" class="ig-text">0 / 30점</span>
+            <div class="ig-track"><div id="initial-gauge-fill" class="ig-fill"></div></div>
+          </div>
+          <span id="selection-preview" class="selection-preview hidden"></span>
+          <button id="btn-apply-hint" class="btn btn-sm btn-emerald hidden" title="힌트 추천 배치를 테이블에 미리 적용해보기">⚡ 힌트대로 배치</button>
+        </div>
+
+        <div class="dock-controls">
+          <div class="sort-group">
+            <button id="btn-sort-run" class="btn btn-sm active" title="색상별 연속 숫자 정렬 (단축키 1)">789 색순</button>
+            <button id="btn-sort-group" class="btn btn-sm" title="같은 숫자별 정렬 (단축키 2)">777 숫자순</button>
+            <button id="btn-sort-smart" class="btn btn-sm" title="완성된 조합을 자동으로 묶어 정렬 (단축키 3)">✨ 조합묶음</button>
+            <button id="btn-hint" class="btn btn-sm" title="낼 수 있는 조합 힌트 보기">💡<span class="hide-xs"> 힌트</span></button>
+          </div>
+
+          <div class="turn-actions">
+            <button id="btn-place-new" class="btn btn-sm" disabled title="선택한 타일로 3D 테이블에 새 조합 배치 (Space)">📥 새 조합</button>
+            <button id="btn-undo" class="btn btn-sm" disabled title="직전 배치 되돌리기 (Ctrl+Z)">↩️<span class="hide-xs"> 되돌리기</span></button>
+            <button id="btn-reset-turn" class="btn btn-sm" disabled title="이번 턴 배치 전체 초기화">🔄<span class="hide-xs"> 초기화</span></button>
+            <button id="btn-draw-tile" class="btn btn-sm" disabled title="타일 1장 뽑고 턴 넘기기">🃏 뽑기</button>
+            <button id="btn-commit-turn" class="btn btn-gold btn-sm" disabled title="배치 확정하고 턴 종료 (Enter)">✅ 턴 완료</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Ivory Tile Rack -->
+      <div id="player-rack" class="player-rack" aria-label="내 타일 받침대"></div>
+    </div>
+  </div>
+
+  <!-- ===== MOBILE PLAYERS & CHAT DRAWER ===== -->
+  <div id="mobile-drawer-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box mobile-sheet">
+      <div class="sheet-header">
+        <div class="sheet-tabs">
+          <button id="tab-sheet-players" class="btn btn-sm btn-gold">👥 플레이어</button>
+          <button id="tab-sheet-chat" class="btn btn-sm">💬 채팅 · 이모지</button>
+        </div>
+        <button id="btn-close-drawer" class="btn btn-sm">✕</button>
+      </div>
+      <div id="mobile-drawer-players" class="sheet-body"></div>
+      <div id="mobile-drawer-chat" class="sheet-body mobile-chat-body hidden">
+        <div id="chat-list-mobile" class="chat-list" style="max-height:42dvh;"></div>
+        <div class="emoji-bar" id="emoji-bar-mobile">
+          <button class="emoji-btn" data-emoji="👏">👏</button>
+          <button class="emoji-btn" data-emoji="🧠">🧠</button>
+          <button class="emoji-btn" data-emoji="🔥">🔥</button>
+          <button class="emoji-btn" data-emoji="😱">😱</button>
+          <button class="emoji-btn" data-emoji="🃏">🃏</button>
+          <button class="emoji-btn" data-emoji="😂">😂</button>
+          <button class="emoji-btn taunt" data-emoji="😏">😏</button>
+          <button class="emoji-btn taunt" data-emoji="😈">😈</button>
+        </div>
+        <form id="chat-form-mobile" class="chat-input-row">
+          <input id="chat-input-mobile" type="text" placeholder="메시지 입력..." maxlength="140" autocomplete="off" />
+          <button type="submit" class="btn btn-gold btn-sm">전송</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VICTORY MODAL ===== -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:540px; text-align:center;">
+      <div style="font-size:44px; margin-bottom:4px;">🏆</div>
+      <h2 id="victory-headline" style="margin:0 0 6px; color:var(--gold-bright); font-family:Georgia,serif;">루미큐브!</h2>
+      <p id="victory-sub" style="margin:0 0 18px; font-size:13px; color:var(--muted);"></p>
+      <div id="victory-rankings"></div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:20px;">
+        <button id="btn-rematch" class="btn btn-gold">🔄 다시 한 판</button>
+        <button id="btn-victory-lobby" class="btn">🏠 로비로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RULES MODAL ===== -->
+  <div id="rules-modal" class="modal-backdrop hidden">
+    <div class="glass-panel modal-box" style="max-width:600px; max-height:82vh; overflow-y:auto;">
+      <h3 style="margin:0 0 12px; color:var(--gold-bright);">📜 루미큐브 3D 규칙 및 조작법</h3>
+      <ul style="font-size:13px; line-height:1.75; padding-left:18px; color:#dce6e3;">
+        <li><b>목표:</b> 총 106개 타일(4색 1~13 × 2세트 + 조커 2개) 중 처음 14개를 받아, 가장 먼저 자신의 받침대 타일을 모두 비우고 <b>"루미큐브!"</b>를 외치면 승리합니다.</li>
+        <li><b>유효한 조합 (최소 3개 이상):</b>
+          <br>1) <b>그룹 (777):</b> 같은 숫자, 서로 다른 색 3~4개 (예: 빨강7 · 파랑7 · 검정7)
+          <br>2) <b>런 (789):</b> 같은 색, 연속된 숫자 3~13개 (예: 파랑9 · 파랑10 · 파랑11, 13→1 연결 불가)
+          <br>3) <b>조커 (★):</b> 어떤 색·숫자 타일로도 대체 가능! (남으면 -30점 페널티)
+        </li>
+        <li><b>최초 등록 (30점 규칙):</b> 첫 등록 때는 <b>내 손패 타일만</b> 사용해 합계 <b>30점 이상</b>의 새 조합을 내려놓아야 합니다. (기존 테이블 조합 변형 불가)</li>
+        <li><b>테이블 재배치:</b> 최초 등록 이후에는 턴마다 손패 타일을 최소 1개 이상 내려놓으면서 테이블 위 모든 조합을 자유롭게 붙이고, 나누고, 조커를 빼서 재조합할 수 있습니다. (단, 턴 종료 시 모든 조합이 유효해야 합니다!)</li>
+        <li><b>3D 편의 조작법:</b>
+          <br>• <b>드래그 앤 드롭:</b> 하단 받침대에서 타일을 3D 테이블 빈 펠트나 기존 3D 조합 위로 바로 끌어다 놓을 수 있습니다. (받침대 안에서는 드래그로 수동 순서 변경도 가능!)
+          <br>• <b>자동 조합 묶음 & 더블클릭:</b> <b>[✨ 조합묶음]</b>을 누르면 완성 가능한 조합이 초록 테두리로 자동 묶이며, 타일을 <b>더블클릭</b>하거나 <b>[놓기]</b> 버튼으로 한 번에 선택/배치할 수 있습니다.
+          <br>• <b>스마트 3D 하이라이트 & 자동 분리:</b> 손패 타일을 선택하면 붙일 수 있는 3D 조합이 <b>에메랄드 빛</b>으로 반짝이며, 긴 런 중간에 들어가는 타일은 자동으로 반으로 분리해 삽입해 줍니다.
+          <br>• <b>원클릭 조커 교체:</b> 테이블 위 조커를 대체할 타일을 선택하면 해당 조합이 <b>보라색</b>으로 빛나며, 클릭·드롭 시 조커가 즉시 교체되어 회수됩니다.
+          <br>• <b>단축키:</b> <code>Space</code> 새 조합 · <code>Enter</code> 턴 완료 · <code>Ctrl+Z</code> 되돌리기 · <code>Esc</code> 선택 해제 · <code>1/2/3</code> 정렬 전환.
+        </li>
+      </ul>
+      <div style="text-align:right; margin-top:14px;">
+        <button id="btn-close-rules" class="btn btn-gold btn-sm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LOCAL PRIVACY CURTAIN ===== -->
+  <div id="privacy-curtain" class="hidden">
+    <div class="glass-panel" style="padding:36px 44px; max-width:420px; text-align:center;">
+      <div style="font-size:40px; margin-bottom:10px;">🎭</div>
+      <h2 id="privacy-next-name" style="margin:0 0 8px; color:var(--gold-bright);"></h2>
+      <p style="margin:0 0 22px; font-size:13.5px; color:var(--muted);">
+        다른 플레이어의 타일 손패를 보호하기 위해 화면을 가렸습니다.<br />차례인 플레이어만 준비 버튼을 눌러주세요.
+      </p>
+      <button id="btn-privacy-ready" class="btn btn-gold" style="width:100%; padding:12px;">✨ 내 차례 시작하기</button>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

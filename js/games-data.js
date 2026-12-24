@@ -38,6 +38,16 @@ window.BOARDGAMES = [
     ready: true,
   },
   {
+    id: 'rummikub-3d',
+    title: '루미큐브 3D',
+    en: 'RUMMIKUB 3D',
+    description: '숫자·색상 타일을 조합하고 테이블 위 세트를 재배치해 손패를 먼저 비우는 3D 두뇌 보드게임',
+    players: '2~4인 · 솔로/로컬/온라인',
+    icon: 'tiles',
+    entry: 'games/rummikub-3d/public/index.html',
+    ready: true,
+  },
+  {
     id: 'neon-rush',
     title: '네온 러시',
     en: 'NEON RUSH',
