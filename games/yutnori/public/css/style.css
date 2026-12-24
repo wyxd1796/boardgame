@@ -28,10 +28,11 @@
 
 html, body {
   min-height: 100%;
+  max-width: 100%;
   background: var(--hanji-bg);
   color: var(--ink);
   font-family: var(--font-body);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -75,6 +76,8 @@ html, body {
   transform: translateX(-50%);
   z-index: 75;
   pointer-events: none;
+  max-width: calc(100vw - 24px);
+  text-align: center;
   padding: 12px 30px;
   border-radius: 16px;
   background: rgba(36, 27, 19, 0.92);
@@ -508,7 +511,8 @@ input[type="text"]:focus {
   padding: 8px 14px;
   flex-wrap: wrap;
 }
-.topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; }
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.topbar-center { min-width: 0; max-width: 100%; }
 .brand-yut { font-family: var(--font-title); font-size: 1.15rem; color: var(--wood-deep); }
 .hud-pill {
   font-size: 0.75rem;
@@ -532,8 +536,10 @@ input[type="text"]:focus {
   padding: 5px 15px;
   font-weight: 800;
   font-size: 0.92rem;
+  max-width: 100%;
 }
 .turn-seal-dot {
+  flex-shrink: 0;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -1380,15 +1386,6 @@ input[type="text"]:focus {
   100% { opacity: 0; transform: translateY(-240px) scale(0.95); }
 }
 
-@media (max-width: 1180px) {
-  :root[data-theme="excel"] .straw-mat-frame {
-    grid-template-columns: 32px min(calc(100% - 32px), 545px);
-  }
-  :root[data-theme="excel"] .excel-extra-col-headers,
-  :root[data-theme="excel"] .excel-decoy-sheet {
-    display: none;
-  }
-}
 @media (max-width: 1080px) {
   .arena-body { grid-template-columns: 1fr; }
   .arena-sidebar {
@@ -1406,8 +1403,80 @@ input[type="text"]:focus {
 @media (max-width: 820px) {
   .mode-grid, .room-grid, .online-split, .yut-legend-grid { grid-template-columns: 1fr; }
   .divider-v { justify-content: center; }
+  .scoreboard-list.scoreboard-horizontal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .board-node { width: 30px; height: 30px; }
   .board-node.kind-start, .board-node.kind-corner, .board-node.kind-center { width: 38px; height: 38px; }
+  .yut-piece { width: 28px; height: 28px; font-size: 0.78rem; }
+}
+@media (max-width: 600px) {
+  .home-shell, .room-shell { padding: 16px 12px 28px; }
+  .hanji-card { padding: 15px 13px; border-radius: 14px; }
+  .hero-title { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .hero-sub { font-size: 0.84rem; }
+  .room-topbar { gap: 8px; }
+  .room-code-banner { width: 100%; justify-content: center; flex-wrap: wrap; padding: 8px 10px; gap: 6px; }
+  .room-code-value { font-size: 1.25rem; }
+  .room-slots { grid-template-columns: 1fr; }
+  .chat-panel { height: 320px; }
+
+  .arena-layout { padding: 8px 8px 16px; gap: 8px; }
+  .arena-topbar { padding: 7px 9px; gap: 6px; border-radius: 12px; }
+  .topbar-left { width: 100%; justify-content: space-between; gap: 6px; }
+  .topbar-center { width: 100%; }
+  .turn-banner {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: 10px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    gap: 6px;
+  }
+  .topbar-right { width: 100%; justify-content: space-between; gap: 5px; }
+  .topbar-right .btn-xs { padding: 4px 7px; font-size: 0.72rem; }
+
+  .straw-mat-frame { padding: 7px; border-radius: 16px; }
+  .yut-board-wrap { border-radius: 11px; }
+  .board-node { width: 26px; height: 26px; border-width: 2px; }
+  .board-node.kind-start, .board-node.kind-corner, .board-node.kind-center {
+    width: 33px;
+    height: 33px;
+    border-width: 2.5px;
+    box-shadow: 0 0 0 2px rgba(251, 243, 224, 0.75), 0 0 0 4px rgba(107, 66, 38, 0.4), 0 2px 5px rgba(59, 34, 15, 0.25);
+  }
+  .node-label { font-size: 0.54rem; }
+  .node-event-icon { font-size: 0.84rem; }
+  .dest-tag { bottom: -13px; font-size: 0.56rem; padding: 0 4px; }
+
+  .yut-piece { width: 25px; height: 25px; font-size: 0.72rem; border-width: 2px; }
+  .stack-badge { min-width: 15px; height: 15px; font-size: 0.58rem; top: -5px; right: -5px; }
+
+  .board-center-throw-btn {
+    min-width: 112px;
+    padding: 9px 14px;
+    gap: 1px;
+  }
+  .center-throw-badge { font-size: 0.62rem; }
+  .center-throw-main { font-size: 1.05rem; }
+  .center-throw-sub { font-size: 0.58rem; }
+
+  .pieces-status-panel { padding: 8px 9px; }
+  .status-guide-text { font-size: 0.7rem; }
+  .scoreboard-horizontal .score-row { padding: 6px 7px; }
+  .scoreboard-horizontal .score-cell-top { font-size: 0.72rem; }
+
+  .side-chat-card { height: 300px; }
+  .emoji-bar { gap: 4px; }
+  .emoji-btn { font-size: 1rem; padding: 5px 0; }
+
+  .modal { padding: 10px; }
+  .winner-title { font-size: 1.5rem; }
+  .winner-row { flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
+  .toast-container { top: 10px; left: 10px; right: 10px; align-items: stretch; }
+  .toast { font-size: 0.78rem; padding: 8px 11px; text-align: center; }
+  .yut-callout-overlay { padding: 9px 18px; font-size: 1.35rem; }
 }
 
 /* ==========================================================================
@@ -2990,11 +3059,24 @@ input[type="text"]:focus {
 
 @media (max-width: 1180px) {
   :root[data-theme="excel"] .straw-mat-frame {
-    grid-template-columns: 32px min(calc(100% - 32px), 545px);
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  :root[data-theme="excel"] .excel-col-headers,
+  :root[data-theme="excel"] .yut-board-wrap {
+    max-width: 545px;
   }
   :root[data-theme="excel"] .excel-extra-col-headers,
-  :root[data-theme="excel"] .excel-decoy-sheet {
+  :root[data-theme="excel"] .excel-decoy-table {
     display: none;
+  }
+  :root[data-theme="excel"] .excel-decoy-sheet {
+    display: block;
+    grid-column: 1 / -1;
+    background: #ffffff;
+    border-top: 1px solid #d4d4d4;
+  }
+  :root[data-theme="excel"] .excel-2d-yut-panel {
+    margin: 8px 10px;
   }
 }
 @media (max-width: 1080px) {
@@ -3036,5 +3118,168 @@ input[type="text"]:focus {
   }
   :root[data-theme="excel"] .scoreboard-horizontal .score-row {
     border-bottom: 1px solid #d4d4d4;
+  }
+  :root[data-theme="excel"] .scoreboard-horizontal .score-row:nth-child(2n) {
+    border-right: none;
+  }
+  :root[data-theme="excel"] .scoreboard-horizontal .score-row:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+}
+@media (max-width: 600px) {
+  :root[data-theme="excel"] .excel-titlebar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  :root[data-theme="excel"] .excel-tb-left,
+  :root[data-theme="excel"] .excel-win-btn {
+    display: none;
+  }
+  :root[data-theme="excel"] .excel-tb-center {
+    flex: 1;
+    min-width: 0;
+  }
+  :root[data-theme="excel"] .excel-doc-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  :root[data-theme="excel"] .excel-ribbon-tabs {
+    padding: 0 6px 0 0;
+  }
+  :root[data-theme="excel"] .excel-tab {
+    padding: 0 8px;
+    font-size: 11px;
+  }
+  :root[data-theme="excel"] .excel-tab.file {
+    padding: 0 10px;
+  }
+  :root[data-theme="excel"] .excel-tab:nth-child(n+4),
+  :root[data-theme="excel"] .excel-ribbon-label {
+    display: none;
+  }
+  :root[data-theme="excel"] .excel-ribbon-switcher .theme-opt-btn {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+
+  :root[data-theme="excel"] .arena-topbar {
+    padding: 5px 8px;
+    gap: 5px;
+  }
+  :root[data-theme="excel"] .arena-topbar .btn-paper {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  :root[data-theme="excel"] .excel-formula-bar {
+    height: 26px;
+    font-size: 11px;
+  }
+  :root[data-theme="excel"] .excel-name-box {
+    width: 38px;
+    font-size: 10.5px;
+  }
+  :root[data-theme="excel"] .excel-fx-controls {
+    padding: 0 5px;
+    gap: 0;
+  }
+  :root[data-theme="excel"] .excel-fx-controls > span:not(.excel-fx-badge) {
+    display: none;
+  }
+  :root[data-theme="excel"] .excel-formula-text {
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+  :root[data-theme="excel"] .excel-sticks-cells {
+    padding: 0 5px;
+    gap: 2px;
+    font-size: 10px;
+  }
+  :root[data-theme="excel"] .excel-stick-bit {
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+  }
+
+  :root[data-theme="excel"] .straw-mat-frame {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  :root[data-theme="excel"] .excel-corner-cell,
+  :root[data-theme="excel"] .excel-col-headers span,
+  :root[data-theme="excel"] .excel-row-headers span {
+    font-size: 10px;
+  }
+  :root[data-theme="excel"] .excel-sheet-tabs {
+    padding: 3px 6px 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  :root[data-theme="excel"] .excel-sheet-nav {
+    display: none;
+  }
+  :root[data-theme="excel"] .excel-sheet-tab {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+
+  :root[data-theme="excel"] .board-node {
+    width: 36px;
+    height: 22px;
+  }
+  :root[data-theme="excel"] .board-node.kind-start,
+  :root[data-theme="excel"] .board-node.kind-corner,
+  :root[data-theme="excel"] .board-node.kind-center {
+    width: 42px;
+    height: 26px;
+  }
+  :root[data-theme="excel"] .node-label,
+  :root[data-theme="excel"] .node-excel-event,
+  :root[data-theme="excel"] .node-excel-ref {
+    font-size: 9px;
+  }
+  :root[data-theme="excel"] .yut-piece {
+    width: 32px;
+    height: 19px;
+    font-size: 9.5px;
+  }
+  :root[data-theme="excel"] .board-center-throw-btn {
+    min-width: 108px;
+    padding: 6px 10px;
+  }
+  :root[data-theme="excel"] .center-throw-main {
+    font-size: 11.5px;
+  }
+  :root[data-theme="excel"] .excel-2d-yut-panel .yut-2d-stage {
+    min-height: 122px;
+    padding: 12px 10px 6px;
+  }
+  :root[data-theme="excel"] .excel-2d-yut-panel .yut-2d-stick {
+    width: 26px;
+    height: 78px;
+    font-size: 11px;
+  }
+
+  :root[data-theme="excel"] .excel-statusbar {
+    padding: 0 8px;
+    font-size: 10.5px;
+  }
+  :root[data-theme="excel"] .excel-sb-left > span:not(.excel-sb-ready),
+  :root[data-theme="excel"] .excel-sb-views,
+  :root[data-theme="excel"] .excel-sb-zoom,
+  :root[data-theme="excel"] .excel-sb-sep {
+    display: none;
+  }
+  :root[data-theme="excel"] .toast-container {
+    top: auto;
+    bottom: 28px;
+    left: 8px;
+    right: 8px;
+  }
+  :root[data-theme="excel"] .yut-callout-overlay {
+    top: 96px;
+    font-size: 11.5px;
+    padding: 4px 10px;
   }
 }
