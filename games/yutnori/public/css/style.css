@@ -14,6 +14,10 @@
   --indigo: #1f5c99;
   --ochre: #c78310;
   --jade: #1f7a55;
+  --team-text-0: #c9382b;
+  --team-text-1: #1f5c99;
+  --team-text-2: #b57109;
+  --team-text-3: #1f7a55;
   --border-warm: rgba(116, 82, 42, 0.28);
   --font-title: 'Black Han Sans', 'Gowun Batang', serif;
   --font-serif: 'Gowun Batang', serif;
@@ -174,7 +178,60 @@ html, body {
   margin-bottom: 8px;
 }
 .hero-sub { color: var(--ink-soft); font-size: 0.96rem; margin-bottom: 16px; }
-.hero-actions { display: flex; justify-content: center; gap: 10px; }
+.hero-actions { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; }
+.room-topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Theme Switcher (전통 한지 / 다크 / 엑셀) */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: #ede0c6;
+  border: 1.5px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+.theme-opt-btn {
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 5px 10px;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+.theme-opt-btn:hover:not(.active) {
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.45);
+}
+.theme-opt-btn.active {
+  background: #fffdf7;
+  color: var(--crimson);
+  box-shadow: 0 1px 4px rgba(93, 58, 30, 0.18);
+}
+.theme-switcher-sm .theme-opt-btn { padding: 4px 8px; font-size: 0.76rem; }
+.theme-switcher-xs .theme-opt-btn { padding: 3px 7px; font-size: 0.73rem; }
+
+/* Semantic Team Text Colors & Helper Classes */
+.me-tag { color: var(--crimson); font-weight: 800; }
+.winner-stats { font-size: 0.76rem; color: var(--ink-soft); }
+[data-team-text="0"] { color: var(--team-text-0) !important; }
+[data-team-text="1"] { color: var(--team-text-1) !important; }
+[data-team-text="2"] { color: var(--team-text-2) !important; }
+[data-team-text="3"] { color: var(--team-text-3) !important; }
+
+/* Excel-only chrome elements (hidden in Hanji & Dark modes) */
+.excel-formula-bar,
+.excel-corner-cell,
+.excel-col-headers,
+.excel-row-headers,
+.excel-sheet-tabs {
+  display: none;
+}
 
 .mode-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
 .card-head { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; }
@@ -421,7 +478,8 @@ input[type="text"]:focus {
 .chat-msg.system { color: var(--crimson); background: #fdecea; }
 .chat-sender { font-weight: 800; margin-right: 5px; }
 .chat-form { display: flex; gap: 8px; }
-.chat-form input { padding: 8px 11px; font-size: 0.85rem; }
+.chat-form input { padding: 8px 11px; font-size: 0.85rem; min-width: 0; }
+.chat-form button { white-space: nowrap; flex-shrink: 0; }
 
 /* ==================== GAME ARENA (HANJI + STRAW MAT) ==================== */
 .arena-layout {
@@ -1168,4 +1226,885 @@ input[type="text"]:focus {
   .divider-v { justify-content: center; }
   .board-node { width: 30px; height: 30px; }
   .board-node.kind-start, .board-node.kind-corner, .board-node.kind-center { width: 38px; height: 38px; }
+}
+
+/* ==========================================================================
+   THEME 2: DARK MODE (달빛 한옥 / 다크 모드)
+   ========================================================================== */
+:root[data-theme="dark"] {
+  --hanji-bg: #0d1118;
+  --hanji-card: rgba(22, 27, 38, 0.96);
+  --hanji-soft: #1b2232;
+  --straw-light: #2b3448;
+  --straw-mid: #1e2536;
+  --straw-dark: #4b5563;
+  --wood-frame: #c8a265;
+  --wood-deep: #f5dfb0;
+  --ink: #f1efe9;
+  --ink-soft: #9aa4b8;
+  --crimson: #ef5350;
+  --indigo: #60a5fa;
+  --ochre: #f5b041;
+  --jade: #34d399;
+  --team-text-0: #ff7675;
+  --team-text-1: #60a5fa;
+  --team-text-2: #fbbf24;
+  --team-text-3: #34d399;
+  --border-warm: rgba(214, 184, 130, 0.2);
+}
+
+:root[data-theme="dark"] .hanji-bg {
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(99, 102, 241, 0.14) 0%, transparent 52%),
+    radial-gradient(ellipse at 84% 86%, rgba(245, 176, 65, 0.1) 0%, transparent 56%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.015) 0px,
+      rgba(255, 255, 255, 0.015) 2px,
+      transparent 2px,
+      transparent 10px
+    );
+}
+
+:root[data-theme="dark"] .hanji-card {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+:root[data-theme="dark"] .hero-seal {
+  color: #fca5a5;
+  border-color: rgba(239, 83, 80, 0.45);
+  background: rgba(239, 83, 80, 0.14);
+}
+:root[data-theme="dark"] .hero-title {
+  color: #f8e7c2;
+  text-shadow: 0 3px 16px rgba(245, 176, 65, 0.25);
+}
+
+:root[data-theme="dark"] .btn-paper {
+  background: #1f2636;
+  border-color: rgba(214, 184, 130, 0.24);
+  color: #edf0f7;
+}
+:root[data-theme="dark"] .btn-paper:hover:not(:disabled) {
+  background: #293246;
+  border-color: rgba(245, 223, 176, 0.45);
+}
+
+:root[data-theme="dark"] .theme-switcher,
+:root[data-theme="dark"] .seg-btns {
+  background: #121722;
+  border-color: rgba(214, 184, 130, 0.22);
+}
+:root[data-theme="dark"] .theme-opt-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+:root[data-theme="dark"] .theme-opt-btn.active,
+:root[data-theme="dark"] .seg-btn.active {
+  background: #273145;
+  color: #fbbf24;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="dark"] input[type="text"] {
+  background: #121722;
+  border-color: rgba(214, 184, 130, 0.24);
+  color: #f3f4f6;
+}
+:root[data-theme="dark"] input[type="text"]::placeholder {
+  color: #6b768c;
+}
+:root[data-theme="dark"] input[type="text"]:focus {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px rgba(245, 176, 65, 0.18);
+}
+
+:root[data-theme="dark"] .sub-box,
+:root[data-theme="dark"] .local-slot,
+:root[data-theme="dark"] .room-slot-card,
+:root[data-theme="dark"] .theme-picker-bar,
+:root[data-theme="dark"] .score-row,
+:root[data-theme="dark"] .chat-msg,
+:root[data-theme="dark"] .log-item,
+:root[data-theme="dark"] .legend-chip,
+:root[data-theme="dark"] .winner-row {
+  background: #1b2232;
+  border-color: rgba(214, 184, 130, 0.18);
+}
+
+:root[data-theme="dark"] .bot-toggle-btn,
+:root[data-theme="dark"] .theme-pick-btn,
+:root[data-theme="dark"] .icon-close,
+:root[data-theme="dark"] .emoji-btn,
+:root[data-theme="dark"] .roll-chip,
+:root[data-theme="dark"] .piece-move-btn,
+:root[data-theme="dark"] .side-tab {
+  background: #20283a;
+  border-color: rgba(214, 184, 130, 0.22);
+  color: #e5e7eb;
+}
+:root[data-theme="dark"] .bot-toggle-btn.is-bot {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: rgba(96, 165, 250, 0.45);
+  color: #93c5fd;
+}
+:root[data-theme="dark"] .badge-tag {
+  background: #283247;
+  color: #cbd5e1;
+}
+:root[data-theme="dark"] .badge-tag.ready {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+:root[data-theme="dark"] .badge-tag.host {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+:root[data-theme="dark"] .badge-tag.bot {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}
+:root[data-theme="dark"] .chat-msg.system {
+  background: rgba(239, 83, 80, 0.16);
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .hud-pill,
+:root[data-theme="dark"] .turn-banner {
+  background: #1b2232;
+  border-color: rgba(214, 184, 130, 0.24);
+  color: #f3ead5;
+}
+:root[data-theme="dark"] .pill-clickable:hover {
+  background: #273145;
+}
+
+/* Dark Mode Board Frame & Night Mat */
+:root[data-theme="dark"] .straw-mat-frame {
+  background: linear-gradient(145deg, #27201b, #141110);
+  border: 2px solid rgba(200, 162, 101, 0.42);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 185, 0.14);
+}
+:root[data-theme="dark"] .yut-board-wrap {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(214, 184, 130, 0.045) 0px,
+      rgba(214, 184, 130, 0.045) 3px,
+      transparent 3px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(214, 184, 130, 0.035) 0px,
+      rgba(214, 184, 130, 0.035) 4px,
+      transparent 4px,
+      transparent 10px
+    ),
+    radial-gradient(ellipse at center, #20283a 0%, #131824 100%);
+  border: 2px solid rgba(200, 162, 101, 0.35);
+  box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] .board-line-outer {
+  stroke: rgba(226, 197, 138, 0.42);
+}
+:root[data-theme="dark"] .board-line-diag {
+  stroke: rgba(226, 197, 138, 0.32);
+}
+
+:root[data-theme="dark"] .board-node {
+  background: #232c40;
+  border-color: rgba(214, 184, 130, 0.62);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme="dark"] .board-node.kind-start,
+:root[data-theme="dark"] .board-node.kind-corner,
+:root[data-theme="dark"] .board-node.kind-center {
+  box-shadow: 0 0 0 4px rgba(24, 30, 44, 0.9), 0 0 0 6px rgba(214, 184, 130, 0.38), 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="dark"] .board-node.kind-start {
+  background: #331e24;
+  border-color: #ef5350;
+}
+:root[data-theme="dark"] .board-node.kind-center {
+  background: #332919;
+  border-color: #f5b041;
+}
+:root[data-theme="dark"] .board-node.has-event {
+  background: #2b2720;
+  border-color: #f5b041;
+}
+:root[data-theme="dark"] .node-label {
+  color: #f8e7c2;
+}
+
+:root[data-theme="dark"] .board-node.dest-highlight {
+  border-color: #ff6b6b !important;
+  background: #472026 !important;
+  box-shadow: 0 0 0 5px rgba(239, 83, 80, 0.4), 0 0 22px rgba(239, 83, 80, 0.78) !important;
+}
+:root[data-theme="dark"] .board-node.dest-highlight.dest-goal {
+  border-color: #fbbf24 !important;
+  background: #463315 !important;
+  box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.42), 0 0 24px rgba(251, 191, 36, 0.8) !important;
+}
+
+:root[data-theme="dark"] .yut-piece {
+  border-color: #f8fafc;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65), inset 0 2px 3px rgba(255, 255, 255, 0.28);
+}
+:root[data-theme="dark"] .stack-badge {
+  background: #0f172a;
+  color: #fde68a;
+  border-color: #f8fafc;
+}
+
+:root[data-theme="dark"] .score-row.is-active {
+  border-color: #ef5350;
+  background: rgba(239, 83, 80, 0.14);
+  box-shadow: 0 0 14px rgba(239, 83, 80, 0.22);
+}
+:root[data-theme="dark"] .roll-chip.active-roll {
+  background: #dc2626;
+  border-color: #fca5a5;
+}
+:root[data-theme="dark"] .legend-chip.highlight {
+  background: rgba(239, 83, 80, 0.15);
+  border-color: rgba(239, 83, 80, 0.5);
+}
+:root[data-theme="dark"] .party-box {
+  background: rgba(245, 176, 65, 0.1);
+  border-color: rgba(245, 176, 65, 0.35);
+}
+:root[data-theme="dark"] .winner-seal {
+  background: rgba(239, 83, 80, 0.2);
+  color: #fca5a5;
+}
+:root[data-theme="dark"] .winner-row.first {
+  background: rgba(245, 176, 65, 0.15);
+  border-color: rgba(245, 176, 65, 0.55);
+}
+:root[data-theme="dark"] .modal-backdrop {
+  background: rgba(4, 6, 12, 0.78);
+}
+:root[data-theme="dark"] .yut-callout-overlay {
+  background: rgba(15, 20, 30, 0.96);
+  border-color: #fbbf24;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.7);
+}
+:root[data-theme="dark"] .toast {
+  background: rgba(18, 24, 36, 0.96);
+  border-color: rgba(245, 176, 65, 0.55);
+}
+
+/* ==========================================================================
+   THEME 3: EXCEL SPREADSHEET STYLE (엑셀 스타일 — 오피스 에디션)
+   ========================================================================== */
+:root[data-theme="excel"] {
+  --hanji-bg: #f3f2f1;
+  --hanji-card: #ffffff;
+  --hanji-soft: #f3f2f1;
+  --straw-light: #ffffff;
+  --straw-mid: #f3f2f1;
+  --straw-dark: #8a8886;
+  --wood-frame: #217346;
+  --wood-deep: #185c37;
+  --ink: #252423;
+  --ink-soft: #605e5c;
+  --crimson: #217346;
+  --indigo: #2b579a;
+  --ochre: #217346;
+  --jade: #107c41;
+  --team-text-0: #c00000;
+  --team-text-1: #2b579a;
+  --team-text-2: #b46a00;
+  --team-text-3: #217346;
+  --border-warm: #d4d4d4;
+  --font-title: 'Malgun Gothic', 'Segoe UI', 'Noto Sans KR', sans-serif;
+  --font-serif: 'Malgun Gothic', 'Segoe UI', 'Noto Sans KR', sans-serif;
+  --font-body: 'Malgun Gothic', 'Segoe UI', 'Noto Sans KR', sans-serif;
+}
+
+:root[data-theme="excel"] .hanji-bg {
+  background:
+    linear-gradient(to right, rgba(212, 212, 212, 0.52) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 212, 212, 0.52) 1px, transparent 1px),
+    #ffffff;
+  background-size: 96px 26px;
+}
+
+:root[data-theme="excel"] .hanji-card,
+:root[data-theme="excel"] .side-card,
+:root[data-theme="excel"] .pieces-status-panel {
+  background: #ffffff;
+  border: 1px solid #c8c6c4;
+  border-radius: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+:root[data-theme="excel"] .card-crimson,
+:root[data-theme="excel"] .card-ochre {
+  border-top: 3px solid #217346;
+}
+
+/* Excel Home Hero — Ribbon Title Look */
+:root[data-theme="excel"] .hanok-hero {
+  background: #217346;
+  color: #ffffff;
+  padding: 18px 20px 16px;
+  border-radius: 2px;
+  border: 1px solid #185c37;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+:root[data-theme="excel"] .hero-seal {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #e6f4ea;
+  border-radius: 2px;
+  font-family: 'Consolas', monospace;
+}
+:root[data-theme="excel"] .hero-title {
+  color: #ffffff;
+  font-weight: 900;
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  text-shadow: none;
+  letter-spacing: -0.02em;
+}
+:root[data-theme="excel"] .hero-sub {
+  color: #d3f0e0;
+  font-size: 0.88rem;
+}
+
+/* Excel Buttons & Inputs */
+:root[data-theme="excel"] .btn {
+  border-radius: 2px;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+:root[data-theme="excel"] .btn:hover:not(:disabled) {
+  transform: none;
+}
+:root[data-theme="excel"] .btn-crimson,
+:root[data-theme="excel"] .btn-ochre {
+  background: #217346;
+  border-color: #185c37;
+  color: #ffffff;
+}
+:root[data-theme="excel"] .btn-crimson:hover:not(:disabled),
+:root[data-theme="excel"] .btn-ochre:hover:not(:disabled) {
+  background: #185c37;
+}
+:root[data-theme="excel"] .btn-indigo {
+  background: #2b579a;
+  border-color: #1e3f73;
+  color: #ffffff;
+}
+:root[data-theme="excel"] .btn-indigo:hover:not(:disabled) {
+  background: #1e3f73;
+}
+:root[data-theme="excel"] .btn-paper {
+  background: #f3f2f1;
+  border: 1px solid #c8c6c4;
+  color: #252423;
+}
+:root[data-theme="excel"] .btn-paper:hover:not(:disabled) {
+  background: #e1dfdd;
+  border-color: #8a8886;
+}
+
+:root[data-theme="excel"] .theme-switcher,
+:root[data-theme="excel"] .seg-btns {
+  background: #edebe9;
+  border: 1px solid #c8c6c4;
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .theme-opt-btn,
+:root[data-theme="excel"] .seg-btn {
+  border-radius: 2px;
+  color: #323130;
+}
+:root[data-theme="excel"] .theme-opt-btn.active,
+:root[data-theme="excel"] .seg-btn.active {
+  background: #217346;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+:root[data-theme="excel"] input[type="text"] {
+  background: #ffffff;
+  border: 1px solid #8a8886;
+  border-radius: 2px;
+  color: #252423;
+}
+:root[data-theme="excel"] input[type="text"]:focus {
+  border-color: #217346;
+  box-shadow: inset 0 0 0 1px #217346;
+}
+
+:root[data-theme="excel"] .card-emblem {
+  border-radius: 2px;
+  background: #e2efda;
+  border-color: #a9d08e;
+}
+:root[data-theme="excel"] .sub-box,
+:root[data-theme="excel"] .local-slot,
+:root[data-theme="excel"] .room-slot-card,
+:root[data-theme="excel"] .theme-picker-bar,
+:root[data-theme="excel"] .chat-msg,
+:root[data-theme="excel"] .log-item,
+:root[data-theme="excel"] .legend-chip,
+:root[data-theme="excel"] .winner-row {
+  background: #fafafa;
+  border: 1px solid #d4d4d4;
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .room-code-banner {
+  border-radius: 2px;
+  border: 1px solid #217346;
+  background: #ffffff;
+}
+:root[data-theme="excel"] .room-code-value {
+  font-family: 'Consolas', monospace;
+  color: #217346;
+}
+:root[data-theme="excel"] .bot-toggle-btn,
+:root[data-theme="excel"] .theme-pick-btn,
+:root[data-theme="excel"] .icon-close,
+:root[data-theme="excel"] .emoji-btn,
+:root[data-theme="excel"] .roll-chip,
+:root[data-theme="excel"] .piece-move-btn,
+:root[data-theme="excel"] .side-tab {
+  border-radius: 2px;
+  background: #f3f2f1;
+  border-color: #c8c6c4;
+}
+:root[data-theme="excel"] .badge-tag {
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .team-seal {
+  border-radius: 3px;
+  box-shadow: none;
+  font-weight: 900;
+}
+
+/* Excel Arena Topbar — Ribbon Header */
+:root[data-theme="excel"] .arena-topbar {
+  background: #217346;
+  border: 1px solid #185c37;
+  border-radius: 2px;
+  color: #ffffff;
+  padding: 6px 12px;
+}
+:root[data-theme="excel"] .brand-yut {
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+:root[data-theme="excel"] .brand-yut::before {
+  content: '통합 문서1.xlsx - ';
+  font-family: 'Consolas', 'Malgun Gothic', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+:root[data-theme="excel"] .hud-pill {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: #ffffff;
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .pill-clickable:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+:root[data-theme="excel"] .turn-banner {
+  background: #ffffff;
+  border: 1px solid #185c37;
+  border-radius: 2px;
+  color: #252423;
+  padding: 3px 12px;
+  font-size: 0.84rem;
+}
+:root[data-theme="excel"] .turn-seal-dot {
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .arena-topbar .btn-paper {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #ffffff;
+}
+:root[data-theme="excel"] .arena-topbar .btn-paper:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.26);
+}
+:root[data-theme="excel"] .arena-topbar .theme-switcher {
+  background: rgba(0, 0, 0, 0.22);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+:root[data-theme="excel"] .arena-topbar .theme-opt-btn {
+  color: #e6f4ea;
+}
+:root[data-theme="excel"] .arena-topbar .theme-opt-btn.active {
+  background: #ffffff;
+  color: #185c37;
+}
+
+/* Excel Formula Bar (fx) */
+:root[data-theme="excel"] .excel-formula-bar {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #c8c6c4;
+  border-radius: 2px;
+  height: 30px;
+  font-size: 0.82rem;
+  overflow: hidden;
+}
+:root[data-theme="excel"] .excel-name-box {
+  width: 66px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #c8c6c4;
+  font-family: 'Consolas', monospace;
+  font-weight: 700;
+  color: #252423;
+  background: #f8f9fa;
+  flex-shrink: 0;
+}
+:root[data-theme="excel"] .excel-fx-badge {
+  width: 34px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-right: 1px solid #e1dfdd;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  color: #605e5c;
+  background: #fafafa;
+  flex-shrink: 0;
+}
+:root[data-theme="excel"] .excel-formula-text {
+  padding: 0 10px;
+  font-family: 'Consolas', 'Malgun Gothic', monospace;
+  color: #185c37;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Excel Worksheet Frame & 6x6 Grid Board */
+:root[data-theme="excel"] .straw-mat-frame {
+  display: grid;
+  grid-template-columns: 28px min(calc(100% - 28px), 545px);
+  justify-content: center;
+  align-items: stretch;
+  background: #f3f2f1;
+  border: 1px solid #b4b4b4;
+  border-radius: 2px;
+  padding: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+:root[data-theme="excel"] .excel-corner-cell {
+  display: grid;
+  place-items: center;
+  background: #e6e6e6;
+  border-right: 1px solid #bfbfbf;
+  border-bottom: 1px solid #bfbfbf;
+  color: #a6a6a6;
+  font-size: 0.68rem;
+  user-select: none;
+}
+:root[data-theme="excel"] .excel-col-headers {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background: #f3f2f1;
+  border-bottom: 1px solid #bfbfbf;
+  user-select: none;
+}
+:root[data-theme="excel"] .excel-col-headers span {
+  display: grid;
+  place-items: center;
+  height: 24px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #484644;
+  border-right: 1px solid #d4d4d4;
+}
+:root[data-theme="excel"] .excel-col-headers span:last-child {
+  border-right: none;
+}
+:root[data-theme="excel"] .excel-row-headers {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  background: #f3f2f1;
+  border-right: 1px solid #bfbfbf;
+  user-select: none;
+}
+:root[data-theme="excel"] .excel-row-headers span {
+  display: grid;
+  place-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #484644;
+  border-bottom: 1px solid #d4d4d4;
+}
+:root[data-theme="excel"] .excel-row-headers span:last-child {
+  border-bottom: none;
+}
+:root[data-theme="excel"] .excel-sheet-tabs {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background: #e6e6e6;
+  border-top: 1px solid #bfbfbf;
+  font-size: 0.73rem;
+  user-select: none;
+}
+:root[data-theme="excel"] .excel-sheet-tab {
+  padding: 4px 12px;
+  background: #f3f2f1;
+  border: 1px solid #c8c6c4;
+  border-bottom: none;
+  color: #605e5c;
+  font-weight: 600;
+}
+:root[data-theme="excel"] .excel-sheet-tab.active {
+  background: #ffffff;
+  color: #217346;
+  font-weight: 800;
+  border-bottom: 2px solid #217346;
+}
+:root[data-theme="excel"] .excel-sheet-plus {
+  padding: 3px 8px;
+  color: #605e5c;
+  font-weight: 700;
+}
+
+:root[data-theme="excel"] .yut-board-wrap {
+  width: 100%;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+  background:
+    linear-gradient(to right, #e1dfdd 1px, transparent 1px),
+    linear-gradient(to bottom, #e1dfdd 1px, transparent 1px),
+    #ffffff;
+  background-size: calc(100% / 6) calc(100% / 6);
+}
+:root[data-theme="excel"] .board-line-outer {
+  stroke: #217346;
+  stroke-width: 0.65;
+  opacity: 0.55;
+}
+:root[data-theme="excel"] .board-line-diag {
+  stroke: #2b579a;
+  stroke-width: 0.55;
+  stroke-dasharray: 1.8 1.2;
+  opacity: 0.45;
+}
+
+/* Excel Cell-Styled Board Nodes */
+:root[data-theme="excel"] .board-node {
+  border-radius: 2px;
+  background: #ffffff;
+  border: 1.5px solid #a19f9d;
+  box-shadow: none;
+}
+:root[data-theme="excel"] .board-node.kind-start,
+:root[data-theme="excel"] .board-node.kind-corner,
+:root[data-theme="excel"] .board-node.kind-center {
+  border-radius: 2px;
+  border-width: 2px;
+  box-shadow: none;
+}
+:root[data-theme="excel"] .board-node.kind-start {
+  background: #e2efda;
+  border-color: #217346;
+}
+:root[data-theme="excel"] .board-node.kind-corner {
+  background: #fff2cc;
+  border-color: #bf9000;
+}
+:root[data-theme="excel"] .board-node.kind-center {
+  background: #fce4d6;
+  border-color: #c55a11;
+}
+:root[data-theme="excel"] .board-node.has-event {
+  background: #edf4ff;
+  border-color: #2b579a;
+}
+:root[data-theme="excel"] .node-label {
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: #252423;
+}
+
+/* Excel Active Cell Destination Highlight (+ green fill handle!) */
+:root[data-theme="excel"] .board-node.dest-highlight {
+  border: 2.5px solid #217346 !important;
+  background: #d3f0e0 !important;
+  box-shadow: 0 0 0 3px rgba(33, 115, 70, 0.22) !important;
+  animation: excelCellPulse 1s ease-in-out infinite;
+}
+:root[data-theme="excel"] .board-node.dest-highlight::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: #217346;
+  border: 1px solid #ffffff;
+}
+@keyframes excelCellPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(33, 115, 70, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(33, 115, 70, 0.35); }
+}
+:root[data-theme="excel"] .board-node.dest-highlight.dest-goal {
+  border-color: #107c41 !important;
+  background: #c6efce !important;
+}
+:root[data-theme="excel"] .dest-tag {
+  border-radius: 2px;
+  background: #217346;
+  color: #ffffff;
+  font-family: 'Consolas', 'Malgun Gothic', sans-serif;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+}
+
+/* Excel Pieces (Crisp Office Tag Chips) */
+:root[data-theme="excel"] .yut-piece {
+  border-radius: 4px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  font-weight: 900;
+}
+:root[data-theme="excel"] .yut-piece.selected-piece {
+  box-shadow: 0 0 0 3px #217346, 0 0 0 5px #c6efce;
+}
+:root[data-theme="excel"] .stack-badge {
+  border-radius: 2px;
+  background: #252423;
+  color: #ffffff;
+}
+
+/* Excel Center Throw Button (Macro Action Button Style) */
+:root[data-theme="excel"] .board-center-throw-btn {
+  border-radius: 3px;
+  border: 2px solid #185c37;
+  background: #217346;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(24, 92, 55, 0.32), 0 0 0 4px rgba(33, 115, 70, 0.16);
+  animation: excelThrowPulse 1.6s ease-in-out infinite;
+}
+:root[data-theme="excel"] .board-center-throw-btn:hover {
+  background: #185c37;
+  box-shadow: 0 8px 22px rgba(24, 92, 55, 0.4), 0 0 0 6px rgba(33, 115, 70, 0.22);
+}
+:root[data-theme="excel"] .center-throw-badge {
+  color: #c6efce;
+  font-family: 'Consolas', 'Malgun Gothic', sans-serif;
+}
+@keyframes excelThrowPulse {
+  0%, 100% { box-shadow: 0 6px 18px rgba(24, 92, 55, 0.3), 0 0 0 3px rgba(33, 115, 70, 0.15); }
+  50% { box-shadow: 0 8px 24px rgba(24, 92, 55, 0.42), 0 0 0 7px rgba(33, 115, 70, 0.26); }
+}
+
+/* Excel Scoreboard Table */
+:root[data-theme="excel"] .scoreboard-list.scoreboard-horizontal {
+  gap: 0;
+  border: 1px solid #c8c6c4;
+}
+:root[data-theme="excel"] .scoreboard-horizontal .score-row {
+  border-radius: 0;
+  border: none;
+  border-right: 1px solid #d4d4d4;
+  background: #ffffff;
+}
+:root[data-theme="excel"] .scoreboard-horizontal .score-row:last-child {
+  border-right: none;
+}
+:root[data-theme="excel"] .score-row.is-active {
+  background: #e8f5e9;
+  box-shadow: inset 0 0 0 2px #217346;
+}
+:root[data-theme="excel"] .mini-piece-dot {
+  border-radius: 2px;
+  box-shadow: none;
+}
+:root[data-theme="excel"] .roll-chip.active-roll {
+  background: #217346;
+  border-color: #185c37;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Excel Callouts, Tooltips, Modals, Toasts */
+:root[data-theme="excel"] .yut-callout-overlay {
+  border-radius: 2px;
+  background: #217346;
+  border: 2px solid #185c37;
+  color: #ffffff;
+  font-weight: 900;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+}
+:root[data-theme="excel"] .yut-callout-overlay.yutmo {
+  background: #107c41;
+  border-color: #c6efce;
+}
+:root[data-theme="excel"] .yut-callout-overlay.nak {
+  background: #605e5c;
+  border-color: #d4d4d4;
+}
+:root[data-theme="excel"] .board-tooltip {
+  border-radius: 2px;
+  background: #ffffe1;
+  color: #252423;
+  border: 1px solid #8a8886;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+}
+:root[data-theme="excel"] .board-tooltip strong {
+  color: #185c37;
+}
+:root[data-theme="excel"] .toast {
+  border-radius: 2px;
+  background: #217346;
+  border: 1px solid #185c37;
+  color: #ffffff;
+}
+:root[data-theme="excel"] .toast.error {
+  background: #a4262c;
+  border-color: #75181c;
+  color: #ffffff;
+}
+:root[data-theme="excel"] .party-box {
+  background: #f3f9f4;
+  border-color: #a9d08e;
+  border-radius: 2px;
+}
+:root[data-theme="excel"] .legend-chip.highlight {
+  background: #fce8e6;
+  border-color: #c00000;
+}
+:root[data-theme="excel"] .winner-seal {
+  border-radius: 2px;
+  background: #e2efda;
+  color: #217346;
+}
+:root[data-theme="excel"] .winner-row.first {
+  background: #e8f5e9;
+  border-color: #217346;
+}
+:root[data-theme="excel"] .chat-msg.system {
+  background: #e8f5e9;
+  color: #185c37;
+}
+@media (max-width: 820px) {
+  :root[data-theme="excel"] .scoreboard-list.scoreboard-horizontal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-theme="excel"] .scoreboard-horizontal .score-row {
+    border-bottom: 1px solid #d4d4d4;
+  }
 }

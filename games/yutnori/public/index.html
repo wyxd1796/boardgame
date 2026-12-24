@@ -7,6 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('yut_ui_theme');
+        if (t === 'dark' || t === 'excel' || t === 'hanji') {
+          document.documentElement.dataset.theme = t;
+        } else {
+          document.documentElement.dataset.theme = 'hanji';
+        }
+      } catch (e) {
+        document.documentElement.dataset.theme = 'hanji';
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
@@ -26,6 +40,11 @@
         <div class="hero-actions">
           <button id="btn-home-rules" class="btn btn-paper btn-sm">📜 윷놀이 규칙</button>
           <button id="btn-home-sound" class="btn btn-paper btn-sm">🔊 소리 켜짐</button>
+          <div class="theme-switcher" role="group" aria-label="화면 테마 선택">
+            <button type="button" class="theme-opt-btn active" data-ui-theme="hanji" title="전통 한지 테마">🏮 한지</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="dark" title="다크 모드 테마">🌙 다크</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="excel" title="엑셀 스프레드시트 테마">📊 엑셀</button>
+          </div>
         </div>
       </header>
 
@@ -120,7 +139,14 @@
           <button id="btn-copy-code" class="btn btn-crimson btn-xs">📋 코드 복사</button>
           <button id="btn-copy-link" class="btn btn-paper btn-xs">🔗 초대 링크</button>
         </div>
-        <button id="btn-room-rules" class="btn btn-paper btn-sm">📜 규칙</button>
+        <div class="room-topbar-right">
+          <div class="theme-switcher theme-switcher-sm" role="group" aria-label="화면 테마 선택">
+            <button type="button" class="theme-opt-btn active" data-ui-theme="hanji" title="전통 한지 테마">🏮 한지</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="dark" title="다크 모드 테마">🌙 다크</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="excel" title="엑셀 스프레드시트 테마">📊 엑셀</button>
+          </div>
+          <button id="btn-room-rules" class="btn btn-paper btn-sm">📜 규칙</button>
+        </div>
       </div>
 
       <div class="room-grid">
@@ -186,6 +212,11 @@
         </div>
 
         <div class="topbar-right">
+          <div class="theme-switcher theme-switcher-xs" role="group" aria-label="화면 테마 선택">
+            <button type="button" class="theme-opt-btn active" data-ui-theme="hanji" title="전통 한지 테마">🏮 한지</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="dark" title="다크 모드 테마">🌙 다크</button>
+            <button type="button" class="theme-opt-btn" data-ui-theme="excel" title="엑셀 스프레드시트 테마">📊 엑셀</button>
+          </div>
           <button id="btn-game-3d" class="btn btn-paper btn-xs" title="Three.js 3D 윷가락 애니메이션 켜기/끄기">✨ 3D 켜짐</button>
           <button id="btn-game-sound" class="btn btn-paper btn-xs" title="소리 켜기/끄기">🔊</button>
           <button id="btn-game-rules" class="btn btn-paper btn-xs">📜 규칙</button>
@@ -193,11 +224,25 @@
         </div>
       </header>
 
+      <!-- Excel Mode Formula Bar (Visible only in Excel Theme) -->
+      <div id="excel-formula-bar" class="excel-formula-bar" aria-hidden="true">
+        <span id="excel-cell-ref" class="excel-name-box">F6</span>
+        <span class="excel-fx-badge">fx</span>
+        <span id="excel-formula-text" class="excel-formula-text">=YUTNORI("1회전", "대기 중")</span>
+      </div>
+
       <div class="arena-body">
         <!-- Straw Mat Board + Action Deck -->
         <div class="arena-main-col">
           <!-- Woven Straw Mat (멍석) Yut Board -->
           <div class="straw-mat-frame">
+            <div class="excel-corner-cell" aria-hidden="true">◢</div>
+            <div class="excel-col-headers" aria-hidden="true">
+              <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span>
+            </div>
+            <div class="excel-row-headers" aria-hidden="true">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
+            </div>
             <div id="yut-board-wrap" class="yut-board-wrap">
               <svg id="yut-board-svg" class="yut-board-svg" viewBox="0 0 100 100" aria-hidden="true">
                 <!-- Outer square -->
@@ -214,6 +259,12 @@
                 <span id="center-throw-sub" class="center-throw-sub">클릭 또는 Space</span>
               </button>
               <div id="board-tooltip" class="board-tooltip hidden"></div>
+            </div>
+            <div class="excel-sheet-tabs" aria-hidden="true">
+              <span class="excel-sheet-tab active">윷판_Sheet1</span>
+              <span class="excel-sheet-tab">말현황_요약</span>
+              <span class="excel-sheet-tab">확률_계산</span>
+              <span class="excel-sheet-plus">＋</span>
             </div>
           </div>
 

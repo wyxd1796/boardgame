@@ -41,7 +41,78 @@ const app = {
   enable3D: true,
   animating3D: false,
   animSeq: 0,
+  uiTheme: 'hanji',
 };
+
+const UI_THEME_LABELS = {
+  hanji: '🏮 전통 한지 테마',
+  dark: '🌙 다크 모드 테마',
+  excel: '📊 엑셀 스타일 테마',
+};
+
+function applyUiTheme(theme, { silent = false } = {}) {
+  const valid = theme === 'dark' || theme === 'excel' ? theme : 'hanji';
+  app.uiTheme = valid;
+  document.documentElement.dataset.theme = valid;
+  try {
+    localStorage.setItem('yut_ui_theme', valid);
+  } catch {}
+
+  document.querySelectorAll('.theme-opt-btn[data-ui-theme]').forEach((btn) => {
+    const isActive = btn.dataset.uiTheme === valid;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+
+  stage3d.setTheme(valid);
+  if (app.gameState) updateExcelFormulaBar(app.gameState);
+  if (!silent) showToast(`${UI_THEME_LABELS[valid]}로 변경되었습니다!`);
+}
+
+function nodeToExcelRef(nodeId) {
+  const node = BOARD_NODES[nodeId];
+  if (!node) return 'F6';
+  const cols = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const cIdx = Math.min(5, Math.max(0, Math.floor((node.x / 100) * 6)));
+  const rIdx = Math.min(5, Math.max(0, Math.floor((node.y / 100) * 6)));
+  return `${cols[cIdx]}${rIdx + 1}`;
+}
+
+function updateExcelFormulaBar(state) {
+  const refEl = $('excel-cell-ref');
+  const txtEl = $('excel-formula-text');
+  if (!refEl || !txtEl || !state) return;
+
+  const active = getActivePlayer(state);
+  const finishedTotal = state.players.reduce(
+    (sum, p) => sum + p.pieces.filter((x) => x.pos === FINISH_POS).length,
+    0
+  );
+
+  if (state.phase === 'finished') {
+    const winner = state.players.find((p) => p.id === state.winnerId);
+    refEl.textContent = 'F6';
+    txtEl.textContent = `=WINNER("${winner ? winner.name : ''}", 회전:${state.round}, 완주:${state.piecesPerPlayer})`;
+    return;
+  }
+
+  let focusNode = 0;
+  if (active && app.selectedPieceId) {
+    const pc = active.pieces.find((x) => x.id === app.selectedPieceId);
+    if (pc && pc.pos >= 0 && pc.pos < FINISH_POS) focusNode = pc.pos;
+  } else if (state.lastAction?.dest >= 0 && state.lastAction.dest < FINISH_POS) {
+    focusNode = state.lastAction.dest;
+  }
+  refEl.textContent = nodeToExcelRef(focusNode);
+
+  if (state.phase === 'throw') {
+    txtEl.textContent = `=YUTNORI("${state.round}회전", "${active ? active.name : ''}", "윷_던지기", 기회:${state.throwsLeft}, 완주합계:${finishedTotal})`;
+  } else {
+    const curRoll = state.pendingRolls[app.selectedRollIndex];
+    const rollStr = curRoll ? `${curRoll.name}(${curRoll.steps > 0 ? '+' : ''}${curRoll.steps})` : '-';
+    txtEl.textContent = `=MOVE_CELL("${active ? active.name : ''}", "${rollStr}", 남은이동:${state.pendingRolls.length})`;
+  }
+}
 
 const net = new NetworkClient();
 const $ = (id) => document.getElementById(id);
@@ -266,7 +337,7 @@ function renderRoom(room) {
       card.innerHTML = `
         <span class="team-seal" style="background:${th.color}">${th.icon}</span>
         <div class="room-slot-info">
-          <div class="room-slot-name">${escapeHtml(m.name)} ${m.id === app.myClientId ? '<small style="color:#c9382b">(나)</small>' : ''}</div>
+          <div class="room-slot-name">${escapeHtml(m.name)} ${m.id === app.myClientId ? '<small class="me-tag">(나)</small>' : ''}</div>
           <div class="room-slot-meta">
             ${isMemberHost ? '<span class="badge-tag host">👑 방장</span>' : ''}
             ${m.isBot ? '<span class="badge-tag bot">🤖 AI</span>' : ''}
@@ -334,8 +405,8 @@ function appendChatMessage(containerEl, msg) {
   const div = document.createElement('div');
   const isSys = msg.themeIndex === -1;
   div.className = `chat-msg ${isSys ? 'system' : ''}`;
-  const color = isSys ? '#c9382b' : PLAYER_THEMES[msg.themeIndex % PLAYER_THEMES.length].color;
-  div.innerHTML = `<span class="chat-sender" style="color:${color}">${escapeHtml(msg.senderName)}:</span>${escapeHtml(msg.text)}`;
+  const teamAttr = isSys ? '' : ` data-team-text="${msg.themeIndex % PLAYER_THEMES.length}"`;
+  div.innerHTML = `<span class="chat-sender"${teamAttr}>${escapeHtml(msg.senderName)}:</span>${escapeHtml(msg.text)}`;
   containerEl.appendChild(div);
   containerEl.scrollTop = containerEl.scrollHeight;
 }
@@ -571,6 +642,7 @@ function renderArena(state) {
   renderBoard(state);
   renderTurnControls(state);
   renderScoreboard(state);
+  updateExcelFormulaBar(state);
 }
 
 function renderBoard(state) {
@@ -800,7 +872,7 @@ function renderScoreboard(state) {
               <span class="team-seal" style="background:${th.color};width:20px;height:20px;font-size:0.68rem">${th.icon}</span>
               <span>${escapeHtml(p.name)}</span>
             </span>
-            <strong style="color:${th.color}">${finished}/${state.piecesPerPlayer}</strong>
+            <strong data-team-text="${p.themeIndex % PLAYER_THEMES.length}">${finished}/${state.piecesPerPlayer}</strong>
           </div>
           <div class="score-dots">${dots}</div>
         </div>
@@ -865,12 +937,12 @@ function showWinnerModal(state) {
             <span class="team-seal" style="background:${th.color}">${th.icon}</span>
             <div>
               <div style="font-weight:800">${escapeHtml(p.name)}</div>
-              <div style="font-size:0.76rem;color:#63513e">
+              <div class="winner-stats">
                 잡기 ${p.stats.captures}회 · 윷/모 ${p.stats.yutMo}회 · 낙 ${p.stats.naks}회 · 이벤트 ${p.stats.events}회
               </div>
             </div>
           </div>
-          <strong style="color:${th.color}">${done} / ${state.piecesPerPlayer} 완주</strong>
+          <strong data-team-text="${p.themeIndex % PLAYER_THEMES.length}">${done} / ${state.piecesPerPlayer} 완주</strong>
         </div>
       `;
     })
@@ -892,6 +964,16 @@ function bindEvents() {
   };
   $('btn-home-sound').addEventListener('click', toggleSound);
   $('btn-game-sound').addEventListener('click', toggleSound);
+
+  // UI Theme Switchers (전통 한지 / 다크 / 엑셀) across all screens
+  document.querySelectorAll('.theme-opt-btn[data-ui-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTheme = btn.dataset.uiTheme;
+      if (nextTheme === app.uiTheme) return;
+      sound.click();
+      applyUiTheme(nextTheme);
+    });
+  });
 
   $('btn-game-3d').addEventListener('click', () => {
     sound.click();
@@ -1193,6 +1275,12 @@ function bindNetwork() {
 }
 
 function init() {
+  let savedTheme = 'hanji';
+  try {
+    savedTheme = localStorage.getItem('yut_ui_theme') || document.documentElement.dataset.theme || 'hanji';
+  } catch {}
+  applyUiTheme(savedTheme, { silent: true });
+
   renderLocalSlots();
   updateSoundButtons();
   bindEvents();

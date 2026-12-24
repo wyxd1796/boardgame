@@ -121,10 +121,126 @@ function createBarkWoodTexture() {
   return tex;
 }
 
+// Procedural Excel spreadsheet flat side (배) texture
+function createExcelFlatTexture(isBackdo = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 160;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  // Crisp spreadsheet white cell background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 160, 512);
+
+  // Subtle Excel cell gridlines
+  ctx.strokeStyle = '#d4d4d4';
+  ctx.lineWidth = 2;
+  for (let y = 0; y <= 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(160, y);
+    ctx.stroke();
+  }
+  for (let x = 0; x <= 160; x += 80) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+
+  // Green Excel outer border
+  ctx.strokeStyle = '#217346';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(4, 4, 152, 504);
+
+  if (isBackdo) {
+    ctx.strokeStyle = '#c00000';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'square';
+    for (const cy of [110, 402]) {
+      ctx.beginPath();
+      ctx.moveTo(52, cy - 22);
+      ctx.lineTo(108, cy + 22);
+      ctx.moveTo(108, cy - 22);
+      ctx.lineTo(52, cy + 22);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#fce8e6';
+    ctx.fillRect(28, 210, 104, 92);
+    ctx.strokeStyle = '#c00000';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(28, 210, 104, 92);
+    ctx.fillStyle = '#c00000';
+    ctx.font = '900 50px "Malgun Gothic", "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('빽', 80, 258);
+  } else {
+    ctx.strokeStyle = '#217346';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'square';
+    for (const cy of [120, 256, 392]) {
+      ctx.beginPath();
+      ctx.moveTo(54, cy - 20);
+      ctx.lineTo(106, cy + 20);
+      ctx.moveTo(106, cy - 20);
+      ctx.lineTo(54, cy + 20);
+      ctx.stroke();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+// Procedural Excel green rounded back (등) texture
+function createExcelBarkTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  const grad = ctx.createLinearGradient(0, 0, 256, 0);
+  grad.addColorStop(0, '#185c37');
+  grad.addColorStop(0.5, '#217346');
+  grad.addColorStop(1, '#144d2e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 512);
+
+  // Subtle white spreadsheet gridlines
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+  ctx.lineWidth = 2;
+  for (let y = 0; y <= 512; y += 64) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(256, y);
+    ctx.stroke();
+  }
+  for (let x = 0; x <= 256; x += 64) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 512);
+    ctx.stroke();
+  }
+
+  // Light green header bands near ends
+  ctx.fillStyle = 'rgba(198, 239, 206, 0.35)';
+  ctx.fillRect(0, 56, 256, 10);
+  ctx.fillRect(0, 446, 256, 10);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
 export class Yut3DStage {
   constructor(canvasEl) {
     this.canvas = canvasEl;
     this.ready = false;
+    this.theme = 'hanji';
     this.animations = [];
     this.rafId = null;
     this.lastTime = 0;
@@ -167,29 +283,30 @@ export class Yut3DStage {
     this.camera.lookAt(0, 0, 0.2);
 
     // Warm sunlit Korean courtyard lighting
-    const hemi = new THREE.HemisphereLight(0xfff7e4, 0x8f6b3e, 1.5);
-    this.scene.add(hemi);
+    this.hemiLight = new THREE.HemisphereLight(0xfff7e4, 0x8f6b3e, 1.5);
+    this.scene.add(this.hemiLight);
 
-    const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
-    sun.position.set(6, 18, 7);
-    sun.castShadow = true;
-    sun.shadow.mapSize.width = 1024;
-    sun.shadow.mapSize.height = 1024;
-    sun.shadow.camera.left = -12;
-    sun.shadow.camera.right = 12;
-    sun.shadow.camera.top = 12;
-    sun.shadow.camera.bottom = -12;
-    sun.shadow.bias = -0.0006;
-    this.scene.add(sun);
+    this.sunLight = new THREE.DirectionalLight(0xfff1d6, 2.2);
+    this.sunLight.position.set(6, 18, 7);
+    this.sunLight.castShadow = true;
+    this.sunLight.shadow.mapSize.width = 1024;
+    this.sunLight.shadow.mapSize.height = 1024;
+    this.sunLight.shadow.camera.left = -12;
+    this.sunLight.shadow.camera.right = 12;
+    this.sunLight.shadow.camera.top = 12;
+    this.sunLight.shadow.camera.bottom = -12;
+    this.sunLight.shadow.bias = -0.0006;
+    this.scene.add(this.sunLight);
 
-    const warmFill = new THREE.DirectionalLight(0xf6c97a, 0.9);
-    warmFill.position.set(-8, 10, -4);
-    this.scene.add(warmFill);
+    this.fillLight = new THREE.DirectionalLight(0xf6c97a, 0.9);
+    this.fillLight.position.set(-8, 10, -4);
+    this.scene.add(this.fillLight);
 
     // Shadow catcher plane on the straw mat (y = 0)
+    this.shadowMat = new THREE.ShadowMaterial({ opacity: 0.28 });
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(50, 50),
-      new THREE.ShadowMaterial({ opacity: 0.28 })
+      this.shadowMat
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.receiveShadow = true;
@@ -199,6 +316,9 @@ export class Yut3DStage {
     this.flatNormalTex = createFlatWoodTexture(false);
     this.flatBackdoTex = createFlatWoodTexture(true);
     this.barkTex = createBarkWoodTexture();
+    this.excelFlatNormalTex = createExcelFlatTexture(false);
+    this.excelFlatBackdoTex = createExcelFlatTexture(true);
+    this.excelBarkTex = createExcelBarkTexture();
 
     this.stickRadius = 0.34;
     this.stickLen = 3.05;
@@ -257,27 +377,68 @@ export class Yut3DStage {
     return this.screenToMat(window.innerWidth * fallbackX, window.innerHeight * fallbackY);
   }
 
+  setTheme(theme) {
+    this.theme = theme === 'dark' || theme === 'excel' ? theme : 'hanji';
+    if (!this.ready) return;
+
+    if (this.theme === 'dark') {
+      this.hemiLight.color.setHex(0xe2ebff);
+      this.hemiLight.groundColor.setHex(0x283247);
+      this.hemiLight.intensity = 1.7;
+      this.sunLight.color.setHex(0xfff4dd);
+      this.sunLight.intensity = 2.4;
+      this.fillLight.color.setHex(0xf5b041);
+      this.fillLight.intensity = 1.15;
+      this.shadowMat.opacity = 0.44;
+    } else if (this.theme === 'excel') {
+      this.hemiLight.color.setHex(0xffffff);
+      this.hemiLight.groundColor.setHex(0xd0d7de);
+      this.hemiLight.intensity = 1.65;
+      this.sunLight.color.setHex(0xffffff);
+      this.sunLight.intensity = 2.05;
+      this.fillLight.color.setHex(0xe6f4ea);
+      this.fillLight.intensity = 0.85;
+      this.shadowMat.opacity = 0.2;
+    } else {
+      this.hemiLight.color.setHex(0xfff7e4);
+      this.hemiLight.groundColor.setHex(0x8f6b3e);
+      this.hemiLight.intensity = 1.5;
+      this.sunLight.color.setHex(0xfff1d6);
+      this.sunLight.intensity = 2.2;
+      this.fillLight.color.setHex(0xf6c97a);
+      this.fillLight.intensity = 0.9;
+      this.shadowMat.opacity = 0.28;
+    }
+  }
+
   _createYutStickGroup(isBackdo = false) {
     const group = new THREE.Group();
+    const isExcel = this.theme === 'excel';
 
     const flatMat = new THREE.MeshStandardMaterial({
-      map: isBackdo ? this.flatBackdoTex : this.flatNormalTex,
-      roughness: 0.42,
-      metalness: 0.04,
+      map: isExcel
+        ? isBackdo
+          ? this.excelFlatBackdoTex
+          : this.excelFlatNormalTex
+        : isBackdo
+          ? this.flatBackdoTex
+          : this.flatNormalTex,
+      roughness: isExcel ? 0.32 : 0.42,
+      metalness: isExcel ? 0.02 : 0.04,
       transparent: true,
       opacity: 1,
     });
     const barkMat = new THREE.MeshStandardMaterial({
-      color: 0x6b3f1e,
-      map: this.barkTex,
-      roughness: 0.72,
+      color: isExcel ? 0xffffff : 0x6b3f1e,
+      map: isExcel ? this.excelBarkTex : this.barkTex,
+      roughness: isExcel ? 0.45 : 0.72,
       metalness: 0.04,
       transparent: true,
       opacity: 1,
     });
     const capMat = new THREE.MeshStandardMaterial({
-      color: 0xd4ad72,
-      roughness: 0.56,
+      color: isExcel ? 0xd3f0e0 : 0xd4ad72,
+      roughness: isExcel ? 0.4 : 0.56,
       transparent: true,
       opacity: 1,
     });
@@ -578,7 +739,12 @@ export class Yut3DStage {
   // ==================== 3. VICTORY BLOSSOM & GOLD HANJI CONFETTI ====================
   animateVictoryPetals() {
     if (!this.ready) return;
-    const palette = [0xc9382b, 0xd99318, 0xf4a8b8, 0x1f5c99, 0xfff0c2];
+    const palette =
+      this.theme === 'excel'
+        ? [0x217346, 0x107c41, 0x2b579a, 0xbf9000, 0xc6efce]
+        : this.theme === 'dark'
+          ? [0xef5350, 0xfbbf24, 0x60a5fa, 0x34d399, 0xfde68a]
+          : [0xc9382b, 0xd99318, 0xf4a8b8, 0x1f5c99, 0xfff0c2];
     const petalGeo = new THREE.PlaneGeometry(0.45, 0.3);
 
     for (let i = 0; i < 48; i++) {
