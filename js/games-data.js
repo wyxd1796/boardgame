@@ -46,6 +46,7 @@ window.BOARDGAMES = [
     icon: 'discs',
     entry: 'games/neon-rush/public/index.html',
     ready: true,
+    hidden: true,
   },
   {
     id: 'arkham-lcg',
@@ -56,5 +57,6 @@ window.BOARDGAMES = [
     icon: 'key',
     entry: 'games/arkham-lcg/public/index.html',
     ready: false,
+    hidden: true,
   },
 ];

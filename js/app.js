@@ -28,7 +28,9 @@
   function render() {
     gridEl.innerHTML = '';
 
-    games.forEach((game) => {
+    games
+      .filter((game) => !game.hidden)
+      .forEach((game) => {
       const li = document.createElement('li');
       const link = document.createElement('a');
 
