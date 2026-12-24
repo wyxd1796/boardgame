@@ -1,0 +1,2528 @@
+/* ==========================================================================
+   I'M THE BOSS! (아임 더 보스) — Authentic Physical Tabletop Boardgame Theme
+   Warm Mahogany Wood Table · Printed Parchment Board · Green Wool Felt Center
+   Embossed Cardboard Tiles · Vintage Paper Banknotes · Linen Playing Cards
+   ========================================================================== */
+
+:root {
+  --wood-dark: #1d110a;
+  --wood-mid: #331e12;
+  --wood-warm: #4a2c1a;
+  --felt-light: #1e5742;
+  --felt-mid: #154232;
+  --felt-deep: #0e2e23;
+  --parchment-light: #fbf5e6;
+  --parchment-mid: #f2e7ce;
+  --parchment-dark: #e4d4b0;
+  --ink-dark: #22170e;
+  --ink-mid: #53402d;
+  --ink-muted: #786248;
+  --brass-bright: #fae098;
+  --brass-mid: #d7a63f;
+  --brass-deep: #966b1c;
+  --crimson: #b92b27;
+  --crimson-bright: #dc3530;
+  --emerald-bill: #1b6b45;
+  --emerald-bright: #2a8a5b;
+  --shadow-table: 0 18px 44px rgba(0, 0, 0, 0.62);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  /* Photorealistic dark walnut/mahogany wooden gaming table photograph */
+  background-color: var(--wood-dark);
+  background-image:
+    radial-gradient(ellipse at 48% 42%, rgba(255, 224, 168, 0.14) 0%, rgba(16, 8, 3, 0.42) 66%, rgba(8, 4, 2, 0.78) 100%),
+    url('../assets/table-wood.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #f6efe1;
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.table-lamp-light {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 46% 40%, rgba(255, 232, 180, 0.16), transparent 58%);
+  mix-blend-mode: soft-light;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Tactile antique brass scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(34, 23, 14, 0.12);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(150, 107, 28, 0.45);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 107, 28, 0.72);
+}
+
+/* ===== BUTTONS (Tactile Embossed Tabletop Style) ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 9px;
+  padding: 9px 15px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.72;
+  filter: grayscale(0.55) brightness(0.88);
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #fae29f 0%, #dca941 55%, #b88321 100%);
+  color: #241605;
+  border: 1px solid #fae8b4;
+  box-shadow: 0 3px 0 #765010, 0 6px 16px rgba(0, 0, 0, 0.38);
+}
+
+.btn-emerald {
+  background: linear-gradient(180deg, #42b87c 0%, #20804f 100%);
+  color: #f4fff8;
+  border: 1px solid #72d9a4;
+  box-shadow: 0 3px 0 #0f472b, 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.btn-danger {
+  background: linear-gradient(180deg, #ef5350 0%, #b91c1c 100%);
+  color: #fff;
+  border: 1px solid #fca5a5;
+  box-shadow: 0 3px 0 #6e0f0f, 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+
+.btn-paper {
+  background: linear-gradient(180deg, #fbf5e6 0%, #e7d8b7 100%);
+  color: var(--ink-dark);
+  border: 1px solid #b59a6b;
+  box-shadow: 0 3px 0 #8c7248, 0 5px 12px rgba(0, 0, 0, 0.28);
+}
+
+.btn-outline {
+  background: rgba(251, 245, 230, 0.12);
+  border: 1.5px solid rgba(250, 224, 152, 0.65);
+  color: var(--brass-bright);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.btn-danger-ghost {
+  background: rgba(185, 43, 39, 0.14);
+  border: 1.5px solid rgba(220, 53, 48, 0.55);
+  color: #b91c1c;
+}
+
+.btn-lg {
+  width: 100%;
+  padding: 13px 18px;
+  font-size: 15px;
+}
+
+.btn-sm {
+  padding: 6px 11px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+
+.btn-xs {
+  padding: 4px 9px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+
+/* ===== TOAST & PHYSICAL CARD SLAM STAMP ===== */
+.toast-bar {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 950;
+  background: linear-gradient(180deg, #fbf5e6, #eedfc0);
+  border: 2px solid var(--brass-deep);
+  color: var(--ink-dark);
+  padding: 9px 20px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 4px 0 #704f18, 0 12px 30px rgba(0, 0, 0, 0.58);
+  max-width: 92vw;
+  text-align: center;
+}
+
+.drama-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(20, 10, 4, 0.42), transparent 65%);
+}
+
+.drama-stamp {
+  font-family: 'Playfair Display', 'Cinzel', 'Noto Sans KR', serif;
+  font-size: clamp(28px, 4.6vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 18px 42px;
+  border-radius: 14px;
+  border: 5px double #8a5e14;
+  background: linear-gradient(160deg, #fdf6e3 0%, #ecd9ae 100%);
+  color: #4f2c09;
+  box-shadow: 0 8px 0 #7a5417, 0 24px 60px rgba(0, 0, 0, 0.72);
+  animation: physicalSlam 1.35s cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards;
+}
+
+.drama-stamp.tone-danger {
+  border-color: #7f1d1d;
+  background: linear-gradient(160deg, #ef4444 0%, #991b1b 100%);
+  color: #fff8ed;
+  box-shadow: 0 8px 0 #5c0d0d, 0 24px 60px rgba(0, 0, 0, 0.78);
+}
+
+.drama-stamp.tone-success {
+  border-color: #14532d;
+  background: linear-gradient(160deg, #dcfce7 0%, #a7f3d0 100%);
+  color: #064e3b;
+  box-shadow: 0 8px 0 #14532d, 0 24px 60px rgba(0, 0, 0, 0.72);
+}
+
+@keyframes physicalSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.7) rotate(-8deg) translateY(-30px);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(0.96) rotate(-2deg) translateY(0);
+  }
+  26% {
+    transform: scale(1.03) rotate(-2deg);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.94) rotate(-2deg) translateY(-10px);
+  }
+}
+
+/* ===== BOARDGAME BOX-COVER LOBBY ===== */
+/* ==========================================================================
+   FULL-SCREEN 3D WEBGL CANVAS + FLOATING HUD LAYER
+   ========================================================================== */
+.canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #140c07;
+}
+
+.canvas-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hover-tooltip-3d {
+  position: fixed;
+  z-index: 520;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(251, 245, 230, 0.96), rgba(236, 222, 188, 0.96));
+  color: var(--ink-dark);
+  border: 2px solid #967028;
+  border-radius: 10px;
+  padding: 7px 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 290px;
+}
+
+.hover-tooltip-3d img {
+  width: 68px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 5px;
+  border: 1px solid #8c6d38;
+  flex-shrink: 0;
+}
+
+.game-screen-3d {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: 44px auto 1fr auto;
+  gap: 7px;
+  padding: 8px 10px 8px;
+}
+
+.hud-interactive {
+  pointer-events: auto;
+}
+
+.cam-preset-group {
+  display: inline-flex;
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 224, 152, 0.22);
+}
+
+.cam-btn {
+  padding: 3px 8px;
+  font-size: 11px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.cam-btn.active {
+  background: linear-gradient(180deg, #fae29f, #c8942c);
+  color: #241404;
+}
+
+.stage-overlay-3d {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  pointer-events: none;
+}
+
+.floating-panel-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.floating-arena {
+  max-width: 720px;
+  width: auto;
+  pointer-events: auto;
+}
+
+/* Compact Turn Action Dock floating cleanly at bottom-center above cards */
+.turn-action-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(251, 245, 230, 0.95), rgba(235, 220, 185, 0.95));
+  color: var(--ink-dark);
+  border: 2px solid #a87c2a;
+  box-shadow: 0 5px 0 #4d320d, 0 16px 36px rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.turn-pill-thumb {
+  width: 78px;
+  height: 46px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #8c6d38;
+  flex-shrink: 0;
+}
+
+.turn-pill-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.turn-pill-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  min-width: 145px;
+}
+
+.turn-pill-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink-dark);
+}
+
+.turn-pill-sub {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #14532d;
+}
+
+/* Floating Negotiation Contract Tray over 3D Table (peekable!) */
+.floating-contract-tray {
+  width: min(710px, 94vw);
+  max-height: 48vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 13px;
+  padding: 10px 12px;
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(255, 240, 195, 0.1), rgba(4, 18, 13, 0.56) 88%),
+    url('../assets/felt-green.jpg');
+  background-size: cover;
+  border: 2.5px solid #d7a63f;
+  box-shadow: 0 8px 0 #1f1208, 0 24px 55px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.floating-contract-tray.minimized {
+  width: auto;
+  padding: 6px 12px;
+}
+
+.ledger-floating {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  bottom: 4px;
+  width: 280px;
+  max-width: 86vw;
+  z-index: 40;
+}
+
+.lobby-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 50%, rgba(12, 7, 4, 0.35), rgba(10, 5, 3, 0.68));
+  backdrop-filter: blur(2px);
+}
+
+.lobby-box-cover {
+  width: 100%;
+  max-width: 570px;
+  border-radius: 18px;
+  padding: 24px 28px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 242, 204, 0.45), transparent 55%),
+    linear-gradient(175deg, #fbf4e2 0%, #efe1c1 100%);
+  color: var(--ink-dark);
+  border: 4px solid #7d5924;
+  outline: 2px solid rgba(250, 224, 152, 0.55);
+  outline-offset: -9px;
+  box-shadow:
+    0 12px 0 #3f2812,
+    0 32px 70px rgba(0, 0, 0, 0.78);
+}
+
+.lobby-top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.back-portal-link {
+  color: #7c4d12;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.back-portal-link:hover {
+  text-decoration: underline;
+}
+
+.edition-tag {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--ink-mid);
+  border: 1px solid #bda274;
+  background: rgba(255, 255, 255, 0.45);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.brand-header {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.box-emblem-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.box-mini-card {
+  width: 38px;
+  height: 50px;
+  border-radius: 6px;
+  background: #fffdf7;
+  border: 2px solid #8a6427;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #b8a582, 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+
+.box-mini-card.c-boss {
+  transform: rotate(-10deg);
+  background: linear-gradient(160deg, #6e1a24, #450d14);
+  color: #fae098;
+  font-size: 18px;
+}
+
+.box-mini-card.c-stop {
+  transform: rotate(10deg);
+  background: #fff8ed;
+  color: #b91c1c;
+  border-color: #b91c1c;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.brand-seal {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff1c2, #d4a135 60%, #8f6214);
+  border: 2px solid #fff5d6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 0 #6e4a0f, 0 10px 22px rgba(0, 0, 0, 0.32);
+}
+
+.seal-dollar {
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: #291804;
+}
+
+.brand-title {
+  font-family: 'Playfair Display', 'Cinzel', serif;
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #2d1807;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+.brand-ko {
+  font-size: 14px;
+  font-weight: 800;
+  color: #8b5a14;
+  margin-top: 2px;
+}
+
+.brand-sub {
+  font-size: 12.5px;
+  color: var(--ink-mid);
+  margin-top: 5px;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mode-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid #cbb58d;
+  color: var(--ink-mid);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.14s ease;
+}
+
+.mode-tab.active {
+  background: linear-gradient(180deg, #1b4d3b, #123629);
+  border-color: #d7a63f;
+  color: #fdf6e3;
+  box-shadow: 0 4px 0 #0a2118, 0 8px 16px rgba(0, 0, 0, 0.25);
+}
+
+.mode-tab.active .tab-desc {
+  color: #b7d7ca;
+}
+
+.tab-icon { font-size: 19px; }
+.tab-label { font-size: 13.5px; font-weight: 800; }
+.tab-desc { font-size: 11px; color: var(--ink-muted); }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin-bottom: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-mid);
+}
+
+.field input,
+.join-group input {
+  background: #fffdf7;
+  border: 1.5px solid #bfa67a;
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+.field input:focus,
+.join-group input:focus {
+  border-color: #1b5942;
+  box-shadow: 0 0 0 3px rgba(27, 89, 66, 0.15);
+}
+
+.pill-group {
+  display: flex;
+  gap: 6px;
+}
+
+.pill-btn {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1.5px solid #c6ae82;
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink-mid);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pill-btn.active {
+  background: #174736;
+  border-color: #174736;
+  color: #fae29f;
+  box-shadow: 0 2px 0 #0c291e;
+}
+
+.online-actions-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.join-group {
+  display: flex;
+  gap: 8px;
+}
+
+.join-group input {
+  flex: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.room-header-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #154030;
+  color: #fdf5e2;
+  border: 2px solid #d7a63f;
+  border-radius: 11px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+
+.room-code-label {
+  display: block;
+  font-size: 10.5px;
+  color: #b7d7ca;
+}
+
+.room-code-value {
+  font-family: 'Cinzel', monospace;
+  font-size: 24px;
+  letter-spacing: 0.2em;
+  color: var(--brass-bright);
+}
+
+.room-header-btns { display: flex; gap: 6px; }
+.room-seats-label { font-size: 12px; font-weight: 700; color: var(--ink-mid); margin-bottom: 6px; }
+
+.room-seat-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+
+.room-seat-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fffdf7;
+  border: 1px solid #cbb58d;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 13px;
+}
+
+.host-room-controls { display: flex; gap: 8px; }
+.host-room-controls .btn-gold { flex: 1; }
+.guest-wait-msg { text-align: center; font-size: 13px; font-weight: 700; color: #174736; padding: 8px; }
+
+.lobby-footer-tips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 15px;
+  font-size: 12px;
+  color: var(--ink-mid);
+}
+
+.text-link-btn {
+  background: none;
+  border: none;
+  color: #164b38;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   MAIN TABLETOP GAME SCREEN
+   ========================================================================== */
+.game-screen {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 44px auto 1fr auto;
+  height: 100vh;
+  height: 100dvh;
+  gap: 7px;
+  padding: 7px 10px 8px;
+  overflow: hidden;
+}
+
+/* TOP WOOD & BRASS RAIL */
+.top-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 12px;
+  background: linear-gradient(180deg, rgba(44, 25, 14, 0.94), rgba(26, 15, 8, 0.96));
+  border: 1.5px solid rgba(215, 166, 63, 0.45);
+  border-radius: 11px;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 224, 158, 0.16);
+}
+
+.hud-left,
+.hud-center,
+.hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brass-plaque {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(215, 166, 63, 0.2), rgba(130, 89, 20, 0.18));
+  border: 1px solid rgba(250, 224, 152, 0.42);
+}
+
+.brass-coin {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff1c2, #c7932a);
+  color: #241404;
+  font-family: 'Cinzel', serif;
+  font-weight: 900;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brass-title {
+  font-family: 'Playfair Display', 'Cinzel', serif;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--brass-bright);
+}
+
+.deal-stack-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 11px 3px 5px;
+  border-radius: 999px;
+  background: rgba(251, 245, 230, 0.1);
+  border: 1px solid rgba(250, 224, 152, 0.4);
+  font-size: 12px;
+}
+
+.mini-tile-badge {
+  background: linear-gradient(180deg, #fae29f, #c9942c);
+  color: #221405;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+}
+
+.deal-rate-text {
+  color: #fdf4df;
+  font-weight: 700;
+}
+
+.end-risk-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  border: 1px solid #fca5a5;
+  color: #fff;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.45);
+}
+
+.deck-counter-chip,
+.unowned-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 235, 195, 0.16);
+  font-size: 12px;
+  color: #f3e8d2;
+}
+
+.mini-deck-icon {
+  width: 13px;
+  height: 17px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #274472, #16294a);
+  border: 1px solid #fae098;
+  box-shadow: 2px 2px 0 #b89448;
+  display: inline-block;
+}
+
+.unowned-clans {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.rail-btn {
+  background: linear-gradient(180deg, rgba(251, 245, 230, 0.14), rgba(251, 245, 230, 0.06));
+  border: 1px solid rgba(250, 224, 152, 0.32);
+  color: #fdf3dc;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rail-btn:hover {
+  background: rgba(250, 224, 152, 0.22);
+  border-color: var(--brass-bright);
+}
+
+/* ===== SEATED PLAYER MATS AROUND THE TABLE ===== */
+.players-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 8px;
+}
+
+.player-seat-card {
+  position: relative;
+  /* Wooden/felt personal table mat */
+  background: linear-gradient(180deg, rgba(31, 61, 49, 0.94), rgba(20, 42, 33, 0.96));
+  border: 1.5px solid rgba(215, 166, 63, 0.34);
+  border-radius: 11px;
+  padding: 6px 10px 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 4px 0 rgba(12, 7, 4, 0.72), 0 8px 18px rgba(0, 0, 0, 0.38);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.player-seat-card.is-me {
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+.player-seat-card.is-turn {
+  border-color: var(--brass-bright);
+  box-shadow: 0 4px 0 #593b0e, 0 0 18px rgba(250, 224, 152, 0.25);
+}
+
+.player-seat-card.is-boss {
+  background: linear-gradient(180deg, #523415 0%, #331f0c 100%);
+  border: 2px solid var(--brass-bright);
+  box-shadow: 0 4px 0 #241405, 0 0 22px rgba(250, 224, 152, 0.35);
+}
+
+.seat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.seat-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.seat-avatar-disc {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fbf4e2, #dfd0af);
+  border: 1.5px solid #b58d3c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+.seat-name {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fdf6e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seat-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Physical Brass Desk Plaque for BOSS */
+.boss-desk-plaque {
+  font-family: 'Cinzel', sans-serif;
+  font-size: 9.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #fff1c2 0%, #d49e32 60%, #a57317 100%);
+  color: #241504;
+  border: 1px solid #fff7dc;
+  box-shadow: 0 2px 0 #5c3d08;
+  white-space: nowrap;
+}
+
+.turn-chip {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #fdf4dc;
+  color: #164232;
+  box-shadow: 0 2px 0 #9f8a62;
+  white-space: nowrap;
+}
+
+.seat-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* Vintage Paper Money Banknote Stack */
+.banknote-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #d7ecd9 0%, #b3d8b8 100%);
+  color: #114028;
+  border: 1.5px solid #2b7a50;
+  border-radius: 5px;
+  padding: 1px 7px;
+  font-family: 'Cinzel', 'Noto Sans KR', serif;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #1b5c3a, 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.seat-meta-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Standing Cardboard Investor Nameplate */
+.placard-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #fbf5e6;
+  color: #24170c;
+  border: 1.5px solid #8c734b;
+  border-top-width: 3.5px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.42);
+  white-space: nowrap;
+}
+
+.placard-chip.on-vacation {
+  opacity: 0.55;
+  text-decoration: line-through;
+  background: #e2e8f0;
+  filter: grayscale(0.4);
+}
+
+/* Mini Card Back Stack Count */
+.mini-hand-fan {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #f4ead3;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.mini-card-back {
+  width: 9px;
+  height: 12px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #2b4d82, #162a4d);
+  border: 1px solid #f4d482;
+  display: inline-block;
+}
+
+.seat-quote {
+  font-size: 11px;
+  line-height: 1.32;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: transparent;
+  padding-top: 2px;
+  border-top: 1px solid transparent;
+  min-height: 17px;
+}
+
+.seat-quote.has-quote {
+  color: #f6ebd4;
+  border-top-color: rgba(255, 240, 200, 0.14);
+}
+
+.seat-quote.tone-boss { color: #fde68a; }
+.seat-quote.tone-danger { color: #fecaca; }
+.seat-quote.tone-warn { color: #fef08a; }
+.seat-quote.tone-success { color: #bbf7d0; }
+
+/* ==========================================================================
+   MAIN TABLETOP STAGE: PHYSICAL GAME BOARD + VINTAGE LEDGER BOOK
+   ========================================================================== */
+.tabletop-stage {
+  display: grid;
+  grid-template-columns: 1fr 252px;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.board-wrapper {
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Physical Thick Cardboard Game Board Frame */
+.physical-board-frame {
+  width: 100%;
+  height: 100%;
+  max-width: 1140px;
+  padding: 8px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #5d3b20 0%, #3b2210 50%, #241308 100%);
+  border: 2px solid #967036;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 232, 180, 0.25),
+    0 6px 0 #1a0d05,
+    0 18px 40px rgba(0, 0, 0, 0.68);
+  display: flex;
+}
+
+.deal-board {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  background: #2b1a0e;
+  padding: 4px;
+  border-radius: 10px;
+  position: relative;
+}
+
+/* 16 PRINTED VINTAGE ILLUSTRATED BOARD SPACES */
+.board-space {
+  position: relative;
+  background: linear-gradient(165deg, var(--parchment-light) 0%, var(--parchment-dark) 100%);
+  border: 1.5px solid #8c7246;
+  border-radius: 7px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  color: var(--ink-dark);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 252, 242, 0.75);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.board-space.is-current {
+  border: 2.5px solid #e0a629;
+  box-shadow:
+    0 0 0 2px rgba(250, 224, 152, 0.92),
+    0 0 22px rgba(240, 188, 66, 0.72);
+  z-index: 4;
+}
+
+.board-space.is-closed {
+  background: #d8ccb2;
+  border-color: #9e8c6d;
+}
+
+/* Full-bleed Photorealistic Printed Picture Window on Upper Portion */
+.space-art-window {
+  position: absolute;
+  inset: 0 0 36% 0;
+  z-index: 0;
+  overflow: hidden;
+  border-bottom: 1.5px solid rgba(112, 84, 40, 0.72);
+  background: #1c140e;
+}
+
+.space-art-window img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  filter: contrast(1.06) saturate(1.08);
+  transition: transform 0.35s ease;
+}
+
+.board-space.is-current .space-art-window img {
+  transform: scale(1.04);
+  filter: contrast(1.1) saturate(1.16) brightness(1.05);
+}
+
+/* Subtle Glossy Tabletop Board Print Sheen */
+.space-art-window::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(155deg, rgba(255, 250, 236, 0.22) 0%, transparent 42%, rgba(0, 0, 0, 0.28) 100%);
+  pointer-events: none;
+}
+
+.space-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 5px 0;
+}
+
+.space-idx-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.space-idx {
+  font-family: 'Cinzel', serif;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  background: rgba(251, 245, 230, 0.9);
+  border: 1px solid rgba(140, 114, 70, 0.65);
+  padding: 0 5px;
+  border-radius: 999px;
+  line-height: 1.45;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.space-shares {
+  font-size: 9.5px;
+  font-weight: 900;
+  color: #4a2e06;
+  background: linear-gradient(180deg, #fce7a8, #dfb14a);
+  border: 1px solid #8c6318;
+  padding: 1px 6px;
+  border-radius: 999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* Crisp Parchment Card Stock Bottom Strip for Title & Clan Slots */
+.space-footer {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding: 4px 6px 5px;
+  background: linear-gradient(180deg, rgba(252, 247, 234, 0.95) 0%, rgba(240, 227, 198, 0.99) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.board-space.is-current .space-footer {
+  background: linear-gradient(180deg, rgba(255, 250, 224, 0.96) 0%, rgba(248, 228, 168, 0.99) 100%);
+}
+
+.space-name {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.space-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(255, 253, 247, 0.88);
+  border: 1px solid #b59d73;
+  border-radius: 999px;
+  padding: 1px 5px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.clan-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* 3D Physical Milled Brass Coin / Dollar Pawn Standing on the Space */
+.dollar-pawn {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 24%, #fff9de 0%, #f1c354 44%, #b8811c 82%, #78500b 100%);
+  color: #261604;
+  font-family: 'Cinzel', serif;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff5cc;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 3px rgba(92, 56, 6, 0.6),
+    0 3px 0 #5c3a06,
+    0 6px 12px rgba(0, 0, 0, 0.62);
+  animation: pawnBob 1.7s infinite ease-in-out;
+}
+
+@keyframes pawnBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+/* Physical Cardboard Deal Tile Placed Over Closed Spaces */
+.closed-deal-tile {
+  position: absolute;
+  inset: 4px;
+  z-index: 5;
+  border-radius: 6px;
+  background: linear-gradient(155deg, #275845 0%, #15392c 100%);
+  border: 2px solid #d7a63f;
+  color: #fdf3d8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3px;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 3px 0 #0a2018, 0 5px 10px rgba(0, 0, 0, 0.45);
+}
+
+.closed-deal-tile .tile-num {
+  font-family: 'Cinzel', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--brass-bright);
+  letter-spacing: 0.04em;
+}
+
+.closed-deal-tile .tile-meta {
+  font-size: 9.5px;
+  color: #d6ede3;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   CENTER 3x3 GREEN WOOL BAIZE BOARD INLAY
+   ========================================================================== */
+.center-arena {
+  grid-column: 2 / 5;
+  grid-row: 2 / 5;
+  /* Photorealistic macro woven emerald casino wool baize felt */
+  background-color: var(--felt-mid);
+  background-image:
+    radial-gradient(circle at 50% 35%, rgba(255, 240, 195, 0.1), rgba(4, 18, 13, 0.48) 85%),
+    url('../assets/felt-green.jpg');
+  background-size: cover;
+  background-position: center;
+  border: 2.5px solid #c79a40;
+  border-radius: 11px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 3px rgba(250, 224, 152, 0.16),
+    inset 0 8px 30px rgba(0, 0, 0, 0.62);
+  position: relative;
+}
+
+.arena-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed rgba(250, 224, 152, 0.35);
+}
+
+.arena-header.has-photo-banner {
+  padding: 7px 10px;
+  margin: -10px -12px 7px;
+  border-bottom: 1.5px solid rgba(250, 224, 152, 0.48);
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.arena-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff4d2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arena-pot-badge {
+  background: linear-gradient(180deg, #fae29f, #c8942c);
+  color: #241404;
+  border: 1px solid #fff5d6;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 900;
+  box-shadow: 0 2px 0 #6e4a0d;
+}
+
+.arena-centered {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+/* Physical Tabletop Props on the Center Felt (Deal Stack + Die + Card Deck) */
+.center-props-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.physical-deal-stack {
+  width: 96px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: linear-gradient(160deg, #fbf4e2, #e5d2a7);
+  border: 2px solid #967028;
+  color: var(--ink-dark);
+  text-align: center;
+  box-shadow:
+    0 3px 0 #c7b082,
+    0 6px 0 #9f8656,
+    0 9px 0 #6f5830,
+    0 14px 20px rgba(0, 0, 0, 0.45);
+}
+
+.physical-deal-stack .stack-kicker {
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #7a581c;
+}
+
+.physical-deal-stack .stack-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: #261606;
+  line-height: 1.15;
+}
+
+.physical-deal-stack .stack-rate {
+  font-size: 11px;
+  font-weight: 800;
+  color: #16593c;
+}
+
+.physical-card-deck {
+  width: 72px;
+  height: 92px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      rgba(250, 224, 152, 0.14) 0px,
+      rgba(250, 224, 152, 0.14) 3px,
+      transparent 3px,
+      transparent 9px
+    ),
+    linear-gradient(155deg, #1f3b68 0%, #10213e 100%);
+  border: 2.5px solid #f7f0df;
+  outline: 1.5px solid #d4a43c;
+  outline-offset: -5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--brass-bright);
+  box-shadow:
+    0 3px 0 #d6ccb6,
+    0 6px 0 #b8ab92,
+    0 9px 0 #8a7e67,
+    0 14px 20px rgba(0, 0, 0, 0.48);
+}
+
+.physical-card-deck strong {
+  font-family: 'Cinzel', serif;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.physical-card-deck span {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: #e6d29c;
+}
+
+/* Real 3D Glossy Ivory Boardgame Die with Recessed Shaded Pips */
+.tactile-die {
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 28% 22%, #ffffff 0%, #f6efe0 58%, #d9cba8 100%);
+  border: 1px solid #fff;
+  box-shadow:
+    inset 2px 2px 5px rgba(255, 255, 255, 0.9),
+    inset -3px -4px 7px rgba(138, 116, 78, 0.45),
+    0 5px 0 #9c8a65,
+    0 14px 26px rgba(0, 0, 0, 0.62);
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+}
+
+.tactile-die.rolling {
+  animation: dieTumble 0.42s ease-in-out;
+}
+
+@keyframes dieTumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-18deg) scale(1.12) translateY(-6px); }
+  55% { transform: rotate(16deg) scale(1.06) translateY(-3px); }
+  80% { transform: rotate(-6deg) scale(0.96); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.die-pip {
+  width: 9.5px;
+  height: 9.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 60% 65%, #3d2c1e 0%, #140d08 80%);
+  box-shadow:
+    inset 0 2px 3px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.die-pip.red-pip {
+  background: radial-gradient(circle at 60% 65%, #ef4444 0%, #8f1414 85%);
+  width: 11.5px;
+  height: 11.5px;
+}
+
+.deal-preview-card {
+  background: linear-gradient(180deg, #fbf5e6 0%, #efe2c2 100%);
+  border: 2px solid #967234;
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 280px;
+  max-width: 470px;
+  width: 100%;
+  color: var(--ink-dark);
+  box-shadow: 0 4px 0 #5c4319, 0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.deal-preview-card.has-thumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.deal-preview-thumb {
+  flex: 0 0 126px;
+  height: 70px;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 2px solid #8c6d38;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  background: #1a120c;
+}
+
+.deal-preview-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.deal-preview-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.deal-preview-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--ink-dark);
+  margin-bottom: 2px;
+}
+
+.deal-preview-math {
+  font-size: 12.5px;
+  color: #16593c;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.arena-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ===== VINTAGE PAPER CONTRACT SHEET (NEGOTIATION CONSOLE) ===== */
+.neg-table-clans {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #f6e7c1;
+}
+
+.neg-grid {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.contract-panel {
+  background: linear-gradient(180deg, #fbf6e8 0%, #f1e5c8 100%);
+  border: 1.5px solid #9e814c;
+  border-radius: 9px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--ink-dark);
+  overflow-y: auto;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35), inset 0 0 14px rgba(138, 110, 62, 0.14);
+}
+
+.contract-panel-title {
+  font-size: 11px;
+  font-weight: 900;
+  color: #6b4710;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(138, 110, 62, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.slot-assign-row {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid #d1be97;
+  border-radius: 7px;
+  padding: 4px 6px;
+}
+
+.slot-req-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--ink-mid);
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.provider-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.provider-chip {
+  padding: 2.5px 7px;
+  border-radius: 6px;
+  border: 1.5px solid #bfa67a;
+  background: #fffdf7;
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.provider-chip.selected {
+  background: linear-gradient(180deg, #1d5742, #123c2d);
+  border-color: #d7a63f;
+  color: #fff6db;
+  box-shadow: 0 2px 0 #092118;
+}
+
+.provider-chip:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.slot-missing {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.split-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.68);
+  border: 1px solid #d1be97;
+  border-radius: 7px;
+  padding: 4px 7px;
+}
+
+.split-player-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.split-player-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Ink Seal Status Stamps */
+.resp-badge {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+}
+
+.resp-badge.ACCEPTED {
+  background: rgba(22, 163, 74, 0.12);
+  color: #15803d;
+}
+
+.resp-badge.PENDING {
+  background: rgba(180, 83, 9, 0.1);
+  color: #92400e;
+}
+
+.resp-badge.REJECTED {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1.5px solid #967028;
+  background: linear-gradient(180deg, #fae29f, #d7a63f);
+  color: #241404;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.step-val {
+  min-width: 44px;
+  text-align: center;
+  font-family: 'Cinzel', 'Noto Sans KR', serif;
+  font-weight: 900;
+  font-size: 12.5px;
+  color: #14532d;
+  background: #dcfce7;
+  border: 1px solid #4ade80;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+.split-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding-top: 3px;
+  margin-top: auto;
+  border-top: 1px dashed #c4ad80;
+}
+
+.split-remaining.ok { color: #15803d; }
+.split-remaining.bad { color: #b91c1c; }
+
+.neg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(250, 224, 152, 0.35);
+}
+
+.investor-decision-box {
+  background: linear-gradient(180deg, #fff9e6, #f4e2b3);
+  border: 2px solid #c7932a;
+  border-radius: 10px;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  color: var(--ink-dark);
+  box-shadow: 0 3px 0 #6e4a0d;
+}
+
+/* Physical Slammed Action Card Spotlight */
+.reaction-card-spotlight {
+  background: linear-gradient(165deg, #fff9ea 0%, #f1dfc0 100%);
+  border: 3px solid #b91c1c;
+  outline: 2px solid rgba(185, 28, 28, 0.28);
+  outline-offset: -7px;
+  border-radius: 14px;
+  padding: 16px 20px;
+  max-width: 440px;
+  width: 100%;
+  color: var(--ink-dark);
+  box-shadow: 0 6px 0 #7a1c1c, 0 18px 36px rgba(0, 0, 0, 0.52);
+}
+
+.reaction-card-spotlight.countdown-theme {
+  border-color: #b88321;
+  outline-color: rgba(184, 131, 33, 0.32);
+  box-shadow: 0 6px 0 #6b490c, 0 18px 36px rgba(0, 0, 0, 0.52);
+}
+
+.reaction-title {
+  font-family: 'Playfair Display', 'Noto Sans KR', serif;
+  font-size: 19px;
+  font-weight: 900;
+  color: #7f1d1d;
+  margin-bottom: 6px;
+}
+
+.reaction-card-spotlight.countdown-theme .reaction-title {
+  color: #6b4408;
+}
+
+.reaction-desc {
+  font-size: 13px;
+  color: var(--ink-dark);
+  margin-bottom: 12px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   VINTAGE LEATHER-BOUND LEDGER BOOK (RIGHT LOG)
+   ========================================================================== */
+.ledger-book {
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f9f2e1 0%, #efe3c8 100%);
+  border: 2.5px solid #6b4423;
+  box-shadow:
+    inset 4px 0 10px rgba(74, 44, 20, 0.22),
+    0 5px 0 #261409,
+    0 14px 28px rgba(0, 0, 0, 0.52);
+  color: var(--ink-dark);
+}
+
+.ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 11px;
+  background: linear-gradient(180deg, #5c361a, #3e220e);
+  color: var(--brass-bright);
+  font-size: 12.5px;
+  font-weight: 800;
+  border-bottom: 2px solid #c99a3e;
+}
+
+.log-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.log-item {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.58);
+  border-left: 3px solid #9c8256;
+  color: var(--ink-dark);
+  font-weight: 600;
+}
+
+.log-item.tone-gold {
+  border-left-color: #c7932a;
+  background: rgba(250, 224, 152, 0.42);
+}
+
+.log-item.tone-success {
+  border-left-color: #15803d;
+  background: rgba(187, 247, 208, 0.45);
+  color: #0b3b1e;
+}
+
+.log-item.tone-danger {
+  border-left-color: #b91c1c;
+  background: rgba(254, 202, 202, 0.55);
+  color: #6b1111;
+}
+
+.log-item.tone-warn {
+  border-left-color: #d97706;
+  background: rgba(254, 240, 138, 0.45);
+}
+
+.log-item.tone-chat {
+  border-left-color: #0284c7;
+  background: rgba(186, 230, 253, 0.45);
+}
+
+.chat-form {
+  display: flex;
+  gap: 5px;
+  padding: 7px;
+  background: #e7d8b7;
+  border-top: 1px solid #bfa67a;
+}
+
+.chat-form input {
+  flex: 1;
+  background: #fffdf7;
+  border: 1px solid #b59a6b;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  color: var(--ink-dark);
+  outline: none;
+}
+
+/* ==========================================================================
+   BOTTOM PLAYER TABLE EDGE: STANDEE PLACARDS + FANNED PHYSICAL PLAYING CARDS
+   ========================================================================== */
+.player-table-edge {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 14px 6px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(46, 26, 14, 0.92), rgba(26, 14, 7, 0.96));
+  border: 1.5px solid rgba(215, 166, 63, 0.42);
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 224, 158, 0.14);
+}
+
+.my-mat-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-right: 1px solid rgba(250, 224, 152, 0.22);
+  padding-right: 12px;
+}
+
+.my-mat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mat-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brass-bright);
+  letter-spacing: 0.04em;
+}
+
+.my-cash-chip {
+  background: linear-gradient(180deg, #d7ecd9, #a9d3b0);
+  color: #103d25;
+  border: 1.5px solid #2b7a50;
+  border-radius: 5px;
+  padding: 1px 8px;
+  font-family: 'Cinzel', serif;
+  font-size: 12.5px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 #1b5c3a;
+}
+
+.my-placards-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Larger Embossed Standee Investor Placard in Front of You */
+.standee-placard {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 4px 10px 5px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f0e3c6 100%);
+  color: var(--ink-dark);
+  border: 1.5px solid #8c7246;
+  border-top-width: 5px;
+  box-shadow: 0 3px 0 #66502d, 0 6px 12px rgba(0, 0, 0, 0.42);
+}
+
+.standee-placard strong {
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.standee-placard small {
+  font-size: 9.5px;
+  color: var(--ink-muted);
+  font-weight: 700;
+}
+
+.standee-placard.on-vacation {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+.my-hand-zone {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hand-zone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hand-hint {
+  font-size: 11px;
+  color: #dec99e;
+  font-weight: 600;
+}
+
+/* FANNED PHYSICAL LINEN PLAYING CARDS */
+.my-hand-cards {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 6px 5px;
+  min-height: 112px;
+}
+
+.hand-card {
+  flex: 0 0 88px;
+  height: 104px;
+  border-radius: 9px;
+  padding: 6px 5px 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  background: linear-gradient(168deg, #fffdf7 0%, #f5ebd4 100%);
+  color: var(--ink-dark);
+  border: 3px solid #fffdf9;
+  outline: 1.5px solid #b59d73;
+  outline-offset: -4px;
+  font-family: inherit;
+  cursor: default;
+  position: relative;
+  transform: rotate(var(--fan-angle, 0deg));
+  box-shadow: 0 3px 0 #b8aa8e, 0 8px 16px rgba(0, 0, 0, 0.46);
+  transition: transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.16s ease;
+}
+
+.hand-card.playable {
+  cursor: pointer;
+  box-shadow:
+    0 3px 0 #b88b2e,
+    0 0 0 2px #fae098,
+    0 8px 20px rgba(245, 195, 70, 0.38);
+}
+
+.hand-card.playable:hover {
+  transform: translateY(-12px) scale(1.07) rotate(0deg);
+  z-index: 20;
+  box-shadow:
+    0 6px 0 #a37820,
+    0 0 0 2.5px #fff2c2,
+    0 16px 28px rgba(0, 0, 0, 0.6);
+}
+
+.hand-card.selected-discard {
+  transform: translateY(-10px) rotate(0deg);
+  box-shadow: 0 0 0 3px #ef4444, 0 12px 24px rgba(239, 68, 68, 0.55);
+}
+
+/* Corner Index Pip (like real playing cards!) */
+.card-corner {
+  position: absolute;
+  top: 6px;
+  left: 7px;
+  font-family: 'Cinzel', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* Distinct Printed Card Art per Type */
+.hand-card.type-BOSS {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(250, 224, 152, 0.22), transparent 60%),
+    linear-gradient(165deg, #741c27 0%, #440c13 100%);
+  color: #fff4d2;
+  outline-color: #e3b247;
+}
+
+.hand-card.type-BOSS .card-sub {
+  color: #f3d58c;
+}
+
+.hand-card.type-STOP {
+  background: linear-gradient(165deg, #fffdf9 0%, #fdecec 100%);
+  outline-color: #c82323;
+}
+
+.stop-octagon {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  color: #fff;
+  font-family: 'Cinzel', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+  box-shadow: 0 3px 6px rgba(153, 27, 27, 0.45);
+}
+
+.hand-card.type-TRAVEL {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(2, 132, 199, 0.1) 0px,
+      rgba(2, 132, 199, 0.1) 5px,
+      rgba(220, 38, 38, 0.08) 5px,
+      rgba(220, 38, 38, 0.08) 10px
+    ),
+    #fffdf7;
+  outline-color: #0369a1;
+}
+
+.hand-card.type-RECRUIT {
+  background: linear-gradient(165deg, #f0fdf4 0%, #dcfce7 100%);
+  outline-color: #15803d;
+}
+
+.clan-emblem {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
+}
+
+.card-icon {
+  margin-top: 4px;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-name {
+  font-size: 10.5px;
+  font-weight: 900;
+  line-height: 1.18;
+}
+
+.card-sub {
+  font-size: 9px;
+  color: var(--ink-muted);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* ==========================================================================
+   PRINTED PARCHMENT MODALS (TARGET / RULEBOOK / AWARD CERTIFICATE)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 650;
+  background: rgba(16, 9, 4, 0.74);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.parchment-modal {
+  width: 100%;
+  max-width: 470px;
+  max-height: 88vh;
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: linear-gradient(175deg, #fbf5e6 0%, #efe2c4 100%);
+  color: var(--ink-dark);
+  border: 3.5px solid #7d5924;
+  box-shadow: 0 8px 0 #3f2812, 0 28px 60px rgba(0, 0, 0, 0.72);
+}
+
+.modal-lg {
+  max-width: 630px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid #cbb58d;
+}
+
+.modal-header h3 {
+  font-family: 'Playfair Display', 'Noto Sans KR', serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: #3a210a;
+}
+
+.close-x {
+  background: rgba(34, 23, 14, 0.1);
+  border: 1px solid #b59a6b;
+  color: var(--ink-dark);
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.modal-desc {
+  font-size: 13px;
+  color: var(--ink-mid);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.target-option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1.5px solid #b59a6b;
+  background: #fffdf7;
+  color: var(--ink-dark);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #c9b58c;
+}
+
+.target-option-btn:hover {
+  background: #fef3c7;
+  border-color: #967028;
+}
+
+.rules-body {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-right: 4px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-dark);
+}
+
+.rule-block h4 {
+  color: #164b38;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.rule-block ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-rules-list {
+  list-style: none;
+  padding-left: 0 !important;
+}
+
+.card-rules-list li {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid #d5c199;
+}
+
+.tag-boss, .tag-stop, .tag-travel, .tag-recruit, .tag-clan {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 5px;
+  margin-right: 6px;
+}
+
+.tag-boss { background: #6b1a23; color: #fae098; }
+.tag-stop { background: #b91c1c; color: #fff; }
+.tag-travel { background: #0369a1; color: #fff; }
+.tag-recruit { background: #15803d; color: #fff; }
+.tag-clan { background: #6d28d9; color: #fff; }
+
+/* GAME OVER CERTIFICATE */
+.gameover-card { text-align: center; }
+.gameover-crown { font-size: 46px; margin-bottom: 4px; }
+.gameover-title {
+  font-family: 'Playfair Display', 'Noto Sans KR', serif;
+  font-size: 24px;
+  font-weight: 900;
+  color: #3a210a;
+}
+.gameover-sub { font-size: 13.5px; color: var(--ink-mid); margin: 5px 0 14px; font-weight: 700; }
+
+.gameover-rankings {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+  max-height: 44vh;
+  overflow-y: auto;
+}
+
+.rank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid #cbb58d;
+}
+
+.rank-row.winner {
+  background: linear-gradient(180deg, #fff5d6, #f5dfa1);
+  border-color: #b88321;
+  box-shadow: 0 3px 0 #8a6012;
+}
+
+.rank-left { display: flex; align-items: center; gap: 10px; text-align: left; }
+.rank-num { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 900; color: #8c5d14; width: 24px; }
+.rank-stats { font-size: 11px; color: var(--ink-mid); }
+.rank-money { font-family: 'Cinzel', serif; font-size: 19px; font-weight: 900; color: #14532d; }
+
+.gameover-actions { display: flex; gap: 10px; justify-content: center; }
+
+.mobile-only { display: none; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1080px) {
+  .tabletop-stage { grid-template-columns: 1fr; }
+
+  .ledger-book {
+    position: fixed;
+    top: 52px;
+    right: 10px;
+    bottom: 144px;
+    width: 290px;
+    max-width: 88vw;
+    z-index: 320;
+    display: none;
+  }
+
+  .ledger-book.mobile-open { display: flex; }
+  .mobile-only { display: inline-flex; }
+}
+
+@media (max-width: 780px) {
+  .game-screen { padding: 5px; gap: 5px; }
+  .brass-title, .unowned-tray { display: none; }
+
+  .player-table-edge {
+    grid-template-columns: 1fr;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+
+  .my-mat-zone {
+    border-right: none;
+    border-bottom: 1px solid rgba(250, 224, 152, 0.2);
+    padding-right: 0;
+    padding-bottom: 5px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .neg-grid, .form-grid { grid-template-columns: 1fr; }
+}

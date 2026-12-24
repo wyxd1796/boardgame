@@ -48,6 +48,16 @@ window.BOARDGAMES = [
     ready: true,
   },
   {
+    id: 'im-the-boss',
+    title: '아임 더 보스 3D',
+    en: "I'M THE BOSS! 3D",
+    description: '실사 3D 원목 테이블과 16개 기업 보드 위에서 6대 투자자 일족과 협상하고 보스·여행·정지 카드로 판을 뒤집는 3D 협상 보드게임',
+    players: '2~6인 · 솔로/온라인',
+    icon: 'briefcase',
+    entry: 'games/im-the-boss/public/index.html',
+    ready: true,
+  },
+  {
     id: 'neon-rush',
     title: '네온 러시',
     en: 'NEON RUSH',

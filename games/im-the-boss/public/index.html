@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#140c07" />
+  <title>아임 더 보스 3D (I'M THE BOSS! 3D) — 실사 3D 보드게임</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- LIVE FULL-SCREEN PHOTOREALISTIC 3D WEBGL TABLETOP -->
+  <div id="canvas-container" class="canvas-container"></div>
+
+  <!-- 3D Space Hover Tooltip -->
+  <div id="hover-tooltip-3d" class="hover-tooltip-3d hidden"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast-bar" class="toast-bar hidden" role="status" aria-live="polite"></div>
+
+  <!-- Physical Card Slam / Wax Seal Overlay -->
+  <div id="drama-overlay" class="drama-overlay hidden" aria-hidden="true">
+    <div id="drama-stamp" class="drama-stamp"></div>
+  </div>
+
+  <!-- ===== BOX-COVER STYLE LOBBY OVERLAY (over live orbiting 3D board!) ===== -->
+  <div id="lobby-overlay" class="lobby-overlay">
+    <div class="lobby-box-cover">
+      <div class="lobby-top-nav">
+        <a href="../../../index.html" class="back-portal-link">← 보드게임 홈</a>
+        <span class="edition-tag">PHOTOREALISTIC 3D · 98 CARDS · 15 DEALS</span>
+      </div>
+
+      <div class="brand-header">
+        <div class="box-emblem-row" aria-hidden="true">
+          <span class="box-mini-card c-boss">👑</span>
+          <div class="brand-seal">
+            <span class="seal-dollar">$</span>
+          </div>
+          <span class="box-mini-card c-stop">STOP</span>
+        </div>
+        <h1 class="brand-title">I'M THE BOSS! 3D</h1>
+        <p class="brand-ko">아임 더 보스 3D · 실사 테이블탑 보드게임</p>
+        <p class="brand-sub">실사 3D 원목 테이블과 16개 기업 보드 위에서 벌이는 짜릿한 배당 협상</p>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="solo" role="tab" aria-selected="true">
+          <span class="tab-icon">🎲</span>
+          <span class="tab-label">솔로 3D 테이블</span>
+          <span class="tab-desc">개성 있는 AI 협상가와 대전</span>
+        </button>
+        <button class="mode-tab" data-mode="online" role="tab" aria-selected="false">
+          <span class="tab-icon">🌐</span>
+          <span class="tab-label">온라인 3D 테이블</span>
+          <span class="tab-desc">방 코드로 2~6인 실시간 협상</span>
+        </button>
+      </div>
+
+      <!-- SOLO CONFIG -->
+      <div id="panel-solo" class="lobby-panel">
+        <div class="form-grid">
+          <div class="field">
+            <label for="solo-name">내 플레이어 이름</label>
+            <input id="solo-name" type="text" value="월가 CEO" maxlength="14" />
+          </div>
+          <div class="field">
+            <label>AI 협상 난이도</label>
+            <div class="pill-group" id="solo-diff-pills">
+              <button class="pill-btn" data-val="easy" type="button">입문</button>
+              <button class="pill-btn active" data-val="medium" type="button">전략가</button>
+              <button class="pill-btn" data-val="hard" type="button">월가 마스터</button>
+            </div>
+          </div>
+          <div class="field field-full">
+            <label>테이블 인원 (2~6인)</label>
+            <div class="pill-group" id="solo-count-pills">
+              <button class="pill-btn" data-val="2" type="button">2인</button>
+              <button class="pill-btn" data-val="3" type="button">3인</button>
+              <button class="pill-btn active" data-val="4" type="button">4인 (추천)</button>
+              <button class="pill-btn" data-val="5" type="button">5인</button>
+              <button class="pill-btn" data-val="6" type="button">6인</button>
+            </div>
+          </div>
+        </div>
+        <button id="btn-start-solo" class="btn btn-gold btn-lg" type="button">
+          🎲 3D 테이블 착석 — 게임 시작
+        </button>
+      </div>
+
+      <!-- ONLINE CONFIG -->
+      <div id="panel-online" class="lobby-panel hidden">
+        <div id="online-entry-view">
+          <div class="form-grid">
+            <div class="field field-full">
+              <label for="online-name">내 닉네임</label>
+              <input id="online-name" type="text" value="월가 보스" maxlength="14" />
+            </div>
+            <div class="field field-full">
+              <label>최대 인원 (2~6인 · 방 생성 시)</label>
+              <div class="pill-group" id="online-max-pills">
+                <button class="pill-btn" data-val="2" type="button">2인</button>
+                <button class="pill-btn" data-val="3" type="button">3인</button>
+                <button class="pill-btn" data-val="4" type="button">4인</button>
+                <button class="pill-btn" data-val="5" type="button">5인</button>
+                <button class="pill-btn active" data-val="6" type="button">6인</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="online-actions-row">
+            <button id="btn-create-room" class="btn btn-gold" type="button">🏛️ 새 3D 협상방 열기</button>
+            <div class="join-group">
+              <input id="join-code-input" type="text" placeholder="방 코드 4자리" maxlength="6" />
+              <button id="btn-join-room" class="btn btn-paper" type="button">입장</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="online-room-view" class="hidden">
+          <div class="room-header-box">
+            <div>
+              <span class="room-code-label">테이블 초대 코드</span>
+              <strong id="room-code-display" class="room-code-value">----</strong>
+            </div>
+            <div class="room-header-btns">
+              <button id="btn-copy-code" class="btn btn-sm btn-paper" type="button">📋 복사</button>
+              <button id="btn-leave-room" class="btn btn-sm btn-danger-ghost" type="button">나가기</button>
+            </div>
+          </div>
+
+          <div class="room-seats-label">착석 현황 (<span id="room-seat-count">1</span>/<span id="room-seat-max">6</span>)</div>
+          <ul id="room-seat-list" class="room-seat-list"></ul>
+
+          <div id="host-room-controls" class="host-room-controls hidden">
+            <button id="btn-add-ai" class="btn btn-paper btn-sm" type="button">+ AI 착석</button>
+            <button id="btn-start-online" class="btn btn-gold" type="button">🎲 게임 시작 (최소 2인)</button>
+          </div>
+          <p id="guest-wait-msg" class="guest-wait-msg hidden">방장이 게임을 시작할 때까지 기다리는 중입니다…</p>
+        </div>
+      </div>
+
+      <div class="lobby-footer-tips">
+        <button id="btn-open-rules-lobby" class="text-link-btn" type="button">📖 보드게임 규칙서 펼치기</button>
+        <span class="dot-sep">·</span>
+        <span>마우스 드래그로 3D 회전 · 스크롤 확대/축소</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== FLOATING 3D TABLETOP HUD ===== -->
+  <div id="game-screen" class="game-screen-3d hidden">
+    <!-- Top Brass & Wood Rail -->
+    <header class="top-rail hud-interactive">
+      <div class="hud-left">
+        <button id="btn-back-lobby" class="rail-btn" title="로비로 돌아가기" type="button">← 로비</button>
+        <div class="brass-plaque">
+          <span class="brass-coin">$</span>
+          <span class="brass-title">I'M THE BOSS! 3D</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="deal-stack-indicator" title="현재 거래 타일">
+          <span class="mini-tile-badge" id="hud-deal-num">#1 / 15</span>
+          <span class="deal-rate-text" id="hud-share-val">1지분 = $1M</span>
+        </div>
+        <div id="hud-end-risk" class="end-risk-pill hidden"></div>
+        <div class="deck-counter-chip" title="3D 영향력 덱 남은 장수">
+          <span class="mini-deck-icon"></span>
+          <span>덱 <strong id="hud-deck-count">98</strong></span>
+        </div>
+        <div id="hud-unowned-wrap" class="unowned-tray hidden" title="미소유 투자자 명패 (고용 3장으로 영입)">
+          <span class="unowned-label">미소유:</span>
+          <span id="hud-unowned-clans" class="unowned-clans"></span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="cam-preset-group" title="3D 카메라 시점 전환">
+          <button class="rail-btn cam-btn active" data-cam="tabletop" type="button">🎥 3D뷰</button>
+          <button class="rail-btn cam-btn" data-cam="topdown" type="button">📐 탑뷰</button>
+          <button class="rail-btn cam-btn" data-cam="closeup" type="button">🔍 클로즈업</button>
+        </div>
+        <button id="btn-toggle-log" class="rail-btn" type="button">📒 장부</button>
+        <button id="btn-sound" class="rail-btn" title="효과음 켜기/끄기" type="button">🔊</button>
+        <button id="btn-rules" class="rail-btn" title="규칙서 보기" type="button">📖 규칙</button>
+      </div>
+    </header>
+
+    <!-- Compact Floating Player Status Strip -->
+    <section id="players-strip" class="players-strip hud-interactive" aria-label="테이블 착석 플레이어"></section>
+
+    <!-- Middle Open 3D Stage (Floating Action Bar / Floating Negotiation Contract / Toggleable Ledger) -->
+    <div class="stage-overlay-3d">
+      <!-- Floating Center Action Bar or Compact Negotiation Panel -->
+      <div id="floating-panel-wrap" class="floating-panel-wrap">
+        <div id="center-arena" class="floating-arena hud-interactive"></div>
+      </div>
+
+      <!-- Floating Toggleable Vintage Leather Ledger Book -->
+      <aside id="log-sidebar" class="ledger-book ledger-floating hud-interactive hidden">
+        <div class="ledger-header">
+          <span>📒 이사회 거래 장부</span>
+          <button id="btn-close-log" class="close-x" type="button">✕</button>
+        </div>
+        <div id="log-list" class="log-list"></div>
+        <form id="chat-form" class="chat-form hidden">
+          <input id="chat-input" type="text" placeholder="테이블 협상 대화…" maxlength="120" autocomplete="off" />
+          <button class="btn btn-gold btn-xs" type="submit">전송</button>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Bottom Player Table Edge: Standee Placards + Cash + Fanned Physical Hand Cards -->
+    <footer class="player-table-edge hud-interactive">
+      <div class="my-mat-zone">
+        <div class="my-mat-top">
+          <span class="mat-label">내 투자자 명패</span>
+          <span id="my-cash-chip" class="my-cash-chip">$0M</span>
+        </div>
+        <div id="my-placards" class="my-placards-list"></div>
+        <button id="btn-recruit-combo" class="btn btn-emerald btn-xs hidden" type="button">
+          💼 고용 3장 영입!
+        </button>
+      </div>
+
+      <div class="my-hand-zone">
+        <div class="hand-zone-header">
+          <span class="mat-label">내 손패 (<span id="my-hand-count">0</span> / 12장)</span>
+          <span id="hand-hint" class="hand-hint"></span>
+        </div>
+        <div id="my-hand-cards" class="my-hand-cards"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== TARGET PICKER MODAL ===== -->
+  <div id="target-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-modal">
+      <div class="modal-header">
+        <h3 id="target-modal-title">대상 선택</h3>
+        <button id="btn-close-target" class="close-x" type="button">✕</button>
+      </div>
+      <p id="target-modal-desc" class="modal-desc"></p>
+      <div id="target-modal-list" class="target-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== PRINTED RULEBOOK MODAL ===== -->
+  <div id="rules-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-modal modal-lg">
+      <div class="modal-header">
+        <h3>📖 아임 더 보스 3D (I'M THE BOSS! 3D) 공식 규칙서</h3>
+        <button id="btn-close-rules" class="close-x" type="button">✕</button>
+      </div>
+      <div class="rules-body">
+        <div class="rule-block">
+          <h4>🎥 3D 테이블 조작법</h4>
+          <p>
+            <strong>드래그</strong>로 3D 원목 테이블을 자유롭게 회전하고, <strong>마우스 휠</strong>로 확대·축소할 수 있습니다.
+            내 차례에는 3D 보드 중앙의 <strong>주사위</strong>를 직접 클릭해 굴리거나, <strong>영향력 덱</strong>을 클릭해 카드 3장을 뽑을 수 있습니다!
+          </p>
+        </div>
+
+        <div class="rule-block">
+          <h4>🎯 게임 목표 &amp; 차례 진행</h4>
+          <ul>
+            <li>총 15개의 대기업 인수 거래에서 <strong>6대 투자자 일족</strong>과 협상해 배당금을 나누고, 종료 시 <strong>가장 많은 현금($M)</strong>을 모으면 승리합니다.</li>
+            <li>내 차례에는 <strong>현재 칸에서 거래 개시</strong> 또는 <strong>주사위 굴리기</strong>를 선택합니다. 이동 후에는 <strong>거래 개시</strong> 또는 <strong>카드 3장 뽑기</strong>(최대 12장) 중 하나를 선택합니다.</li>
+          </ul>
+        </div>
+
+        <div class="rule-block">
+          <h4>🃏 5가지 영향력 카드 (총 98장)</h4>
+          <ul class="card-rules-list">
+            <li><span class="tag-boss">아임 더 보스! (12장)</span> 협상 중 언제든 보스 명패를 빼앗아 내가 새 보스가 됩니다!</li>
+            <li><span class="tag-stop">정지 STOP! (12장)</span> 상대가 방금 낸 <strong>보스·여행·고용</strong> 카드를 즉시 무효화합니다. (정지는 정지로 막을 수 없음)</li>
+            <li><span class="tag-travel">여행 (14장)</span> 특정 투자자 명패나 일족 카드를 이번 거래 동안 휴가 보내 참여를 막습니다.</li>
+            <li><span class="tag-recruit">고용 (12장)</span> <strong>3장을 모아 사용</strong>하면 주인 없는 투자자 명패(모두 소유 시 상대 명패)를 영구 영입합니다.</li>
+            <li><span class="tag-clan">일족 카드 (48장)</span> 해당 일족 명패가 없어도 이번 거래에 그 일족 대리인으로 참여할 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <div class="rule-block">
+          <h4>🎲 10번째 거래 &amp; 게임 종료</h4>
+          <p>
+            <strong>10번째 거래</strong>부터는 거래를 마친 보스가 매번 종료 주사위를 굴립니다.
+            거래 #10은 <strong>[1]</strong>, #11은 <strong>[1~2]</strong>, #12는 <strong>[1~3]</strong>, #13은 <strong>[1~4]</strong>, #14는 <strong>[1~5]</strong>가 나오면 즉시 종료되며, 15번째 거래는 즉시 종료됩니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== GAME OVER AWARD CERTIFICATE MODAL ===== -->
+  <div id="gameover-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card parchment-modal modal-lg gameover-card">
+      <div class="gameover-crown">🏆</div>
+      <h2 id="gameover-title" class="gameover-title">최종 이사회 결산</h2>
+      <p id="gameover-subtitle" class="gameover-sub"></p>
+      <div id="gameover-rankings" class="gameover-rankings"></div>
+      <div class="gameover-actions">
+        <button id="btn-play-again" class="btn btn-gold" type="button">🎲 다시 한 판</button>
+        <button id="btn-gameover-lobby" class="btn btn-paper" type="button">로비로 돌아가기</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
