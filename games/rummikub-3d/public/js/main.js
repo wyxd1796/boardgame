@@ -50,14 +50,13 @@ const app = {
   draftRack: [],
   draftNewTileIds: new Set(),
   undoStack: [],
-  sortMode: 'run', // 'run' | 'group' | 'smart' | 'manual'
+  sortMode: 'smart', // 'smart' | 'run' | 'group' | 'manual'
 
   // Selection & Smart Assist State
   selectedRackIds: [],
   selectedBoardTile: null, // { meldIndex, tileIndex, tileId }
-  hintTileIds: new Set(),
-  pendingHintCmd: null,
   lastDrawnTileId: null,
+  chatOpen: false,
 
   // Pointer Drag-and-Drop State
   drag: null, // { tileIds, tiles, startX, startY, active, hoverHit, reorderTargetId }
@@ -345,6 +344,13 @@ function enterGameUI() {
   $('lobby-overlay').classList.add('hidden');
   $('victory-modal').classList.add('hidden');
   $('hud-layer').classList.remove('hidden');
+
+  // Keep screen clean: show chat toggle only in Online mode
+  const isOnline = app.mode === 'online';
+  $('btn-toggle-chat').classList.toggle('hidden', !isOnline);
+  app.chatOpen = false;
+  $('chat-panel').classList.add('hidden');
+
   app.scene.setCameraPreset('tabletop');
 }
 
@@ -460,14 +466,12 @@ function resetDraftFromView() {
   if (!app.view) return;
   app.draftBoard = cloneBoard(app.view.board);
   const me = app.view.players.find((p) => p.id === app.viewerId);
-  const mode = app.sortMode === 'manual' ? 'run' : app.sortMode;
+  const mode = app.sortMode === 'manual' ? 'smart' : app.sortMode;
   app.draftRack = me && me.rack ? sortRackTiles(me.rack, mode) : [];
   app.draftNewTileIds = new Set();
   app.undoStack = [];
   app.selectedRackIds = [];
   app.selectedBoardTile = null;
-  app.hintTileIds = new Set();
-  app.pendingHintCmd = null;
 }
 
 function pushUndoSnapshot() {
@@ -568,12 +572,11 @@ function computeSmartTargetMap(incomingTiles, ignoreMeldIndex = -1) {
 
 function handleRackTileClick(tileId) {
   if (!isMyTurn()) {
-    showToast('내 차례일 때 타일을 선택해 배치할 수 있습니다.');
+    showToast('내 차례가 되면 타일을 놓을 수 있어요.');
     return;
   }
 
   app.selectedBoardTile = null;
-  app.hintTileIds.clear();
 
   const idx = app.selectedRackIds.indexOf(tileId);
   if (idx >= 0) {
@@ -587,19 +590,30 @@ function handleRackTileClick(tileId) {
 }
 
 /**
- * Double-clicking any rack tile auto-selects the whole valid cluster meld containing it!
+ * Double-clicking a rack tile performs instant 1-tap smart play:
+ * 1) If it fits directly into an existing 3D meld (or swaps a Joker), snaps it right in!
+ * 2) Otherwise if it belongs to a complete cluster meld in your hand, drops that whole meld onto the 3D table!
  */
 function handleRackTileDblClick(tileId) {
   if (!isMyTurn()) return;
+  const tile = app.draftRack.find((t) => t.id === tileId);
+  if (!tile) return;
+
+  // 1. Try instant snap onto an existing 3D meld
+  const targets = computeSmartTargetMap([tile]);
+  if (targets.size > 0) {
+    const [targetMeldIdx] = targets.keys();
+    insertRackTileIdsIntoMeld([tileId], targetMeldIdx, 'end');
+    return;
+  }
+
+  // 2. Try instant drop of its full valid cluster meld from rack
   const { melds } = findRackClusters(app.draftRack);
   const found = melds.find((m) => m.tiles.some((t) => t.id === tileId));
-  if (!found) return;
-
-  app.selectedBoardTile = null;
-  app.selectedRackIds = found.tiles.map((t) => t.id);
-  sfx.turnChime();
-  showToast(`✨ 완성 조합 자동 선택! (${found.value}점 · Space 또는 빈 펠트 클릭으로 배치)`);
-  renderAll();
+  if (found) {
+    placeTileIdsAsNewMeld(found.tiles.map((t) => t.id));
+    showToast(`✨ ${found.kind === 'run' ? '런' : '그룹'} (${found.value}점) 바로 배치 완료!`);
+  }
 }
 
 function placeTileIdsAsNewMeld(tileIds) {
@@ -624,8 +638,6 @@ function placeTileIdsAsNewMeld(tileIds) {
 
   app.selectedRackIds = [];
   app.selectedBoardTile = null;
-  app.pendingHintCmd = null;
-  app.hintTileIds.clear();
   sfx.tileClack();
   renderAll();
 }
@@ -691,7 +703,6 @@ function insertRackTileIdsIntoMeld(tileIds, meldIndex, side = 'end') {
       tileIndex: 0,
       tileId: smart.freedJoker.id,
     };
-    app.pendingHintCmd = null;
     sfx.turnCommit();
     showToast('🃏 조커 교체 완료! 회수된 조커를 합칠 3D 조합을 클릭하세요.');
     renderAll();
@@ -706,9 +717,8 @@ function insertRackTileIdsIntoMeld(tileIds, meldIndex, side = 'end') {
     });
     app.selectedRackIds = [];
     app.selectedBoardTile = null;
-    app.pendingHintCmd = null;
     sfx.turnCommit();
-    showToast('✂️ 긴 런을 자동으로 분리해 타일을 깔끔하게 삽입했습니다!');
+    showToast('✂️ 긴 런을 자동으로 분리해 삽입했습니다!');
     renderAll();
     return true;
   }
@@ -723,7 +733,6 @@ function insertRackTileIdsIntoMeld(tileIds, meldIndex, side = 'end') {
   targetMeld.tiles = canonicalizeMeldTiles(merged);
   app.selectedRackIds = [];
   app.selectedBoardTile = null;
-  app.pendingHintCmd = null;
   sfx.tileClack();
   renderAll();
   return true;
@@ -834,11 +843,18 @@ function handleBoardTileClick(meldIndex, tileIndex, tileId) {
     }
   }
 
-  const me = getMe();
+  // Clicking a tile you placed THIS turn immediately returns it straight back to your rack (1-click undo!)
   const isNew = app.draftNewTileIds.has(tileId);
-  if (me && !me.hasInitialMeld && !isNew) {
+  if (isNew) {
+    app.selectedBoardTile = { meldIndex, tileIndex, tileId };
+    returnSelectedBoardTileToRack();
+    return;
+  }
+
+  const me = getMe();
+  if (me && !me.hasInitialMeld) {
     sfx.invalidBuzz();
-    showToast('최초 등록(30점) 완료 후부터 테이블의 기존 타일을 옮기거나 조합할 수 있습니다.');
+    showToast('최초 등록(30점) 완료 후부터 테이블의 기존 타일을 옮길 수 있습니다.');
     return;
   }
 
@@ -1194,54 +1210,32 @@ function handleHoverChange(ud, clientX, clientY) {
   tip.classList.remove('hidden');
 }
 
-function triggerSmartHint() {
+/**
+ * 1-Click Smart Auto-Assist: immediately previews the optimal legal play on the 3D draft board.
+ * User simply clicks [✅ 턴 완료] to confirm, or [↩️ 취소] to revert!
+ */
+function triggerOneClickSmartAuto() {
   if (!isMyTurn() || !app.view) return;
   const cmd = chooseAICommand(app.view, app.viewerId, 'hard');
   if (cmd.type === 'DRAW_TILE') {
-    app.pendingHintCmd = null;
     sfx.invalidBuzz();
-    showToast('💡 현재 손패로 낼 수 있는 조합이 없습니다. 타일을 1장 뽑아보세요!');
-    renderAll();
+    showToast('💡 지금은 낼 수 있는 조합이 없어요. [🃏 타일 뽑기]를 눌러주세요!');
     return;
   }
 
-  const boardTileIds = new Set();
-  for (const m of app.view.board) {
-    for (const t of m.tiles) boardTileIds.add(t.id);
-  }
-  const suggestedRackIds = [];
-  for (const m of cmd.board) {
-    for (const t of m.tiles) {
-      if (!boardTileIds.has(t.id)) suggestedRackIds.push(t.id);
-    }
-  }
-
-  if (suggestedRackIds.length > 0) {
-    resetDraftFromView();
-    app.hintTileIds = new Set(suggestedRackIds);
-    app.pendingHintCmd = cmd;
-    sfx.turnChime();
-    showToast(`💡 반짝이는 타일 ${suggestedRackIds.length}장을 낼 수 있습니다! [⚡ 힌트대로 배치]로 바로 적용 가능`);
-    renderAll();
-  }
-}
-
-function applyPendingHintToDraft() {
-  if (!isMyTurn() || !app.pendingHintCmd || !app.view) return;
   pushUndoSnapshot();
-
   const oldBoardIds = new Set();
   for (const m of app.view.board) {
     for (const t of m.tiles) oldBoardIds.add(t.id);
   }
 
   const placedIds = new Set();
-  const nextBoard = app.pendingHintCmd.board.map((m, idx) => {
+  const nextBoard = cmd.board.map((m, idx) => {
     const tiles = m.tiles.map((t) => {
       if (!oldBoardIds.has(t.id)) placedIds.add(t.id);
       return { ...t };
     });
-    return { id: m.id || `m_hint_${idx}`, tiles };
+    return { id: m.id || `m_auto_${idx}`, tiles };
   });
 
   const me = getMe();
@@ -1253,11 +1247,9 @@ function applyPendingHintToDraft() {
   }
   app.selectedRackIds = [];
   app.selectedBoardTile = null;
-  app.hintTileIds.clear();
-  app.pendingHintCmd = null;
 
   sfx.turnCommit();
-  showToast('⚡ 힌트 배치가 적용되었습니다! 확인 후 [✅ 턴 완료]를 눌러주세요.');
+  showToast(`💡 추천 조합 (${placedIds.size}장)을 놓아보았어요! 마음에 들면 [✅ 턴 완료]를 누르세요.`);
   renderAll();
 }
 
@@ -1271,34 +1263,28 @@ function setupKeyboardShortcuts() {
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
-      if (!$('btn-undo').disabled) $('btn-undo').click();
+      if (!$('btn-undo').classList.contains('hidden')) $('btn-undo').click();
       return;
     }
 
     if (e.key === 'Escape') {
       app.selectedRackIds = [];
       app.selectedBoardTile = null;
-      app.hintTileIds.clear();
-      app.pendingHintCmd = null;
       renderAll();
       return;
     }
 
     if (e.key === ' ' && isMyTurn() && app.selectedRackIds.length > 0) {
       e.preventDefault();
-      placeSelectedRackAsNewMeld();
+      $('btn-place-selected').click();
       return;
     }
 
-    if (e.key === 'Enter' && !$('btn-commit-turn').disabled) {
+    if (e.key === 'Enter' && !$('btn-primary-turn').disabled) {
       e.preventDefault();
-      $('btn-commit-turn').click();
+      $('btn-primary-turn').click();
       return;
     }
-
-    if (e.key === '1') $('btn-sort-run').click();
-    else if (e.key === '2') $('btn-sort-group').click();
-    else if (e.key === '3') $('btn-sort-smart').click();
   });
 }
 
@@ -1387,42 +1373,14 @@ function renderAll() {
 
   // 30-Point Initial Meld Progress Gauge
   const gaugeEl = $('initial-gauge');
+  const draftPts = computeDraftInitialMeldPoints(app.draftBoard, app.draftNewTileIds);
   if (myTurn && me && !me.hasInitialMeld) {
-    const pts = computeDraftInitialMeldPoints(app.draftBoard, app.draftNewTileIds);
     gaugeEl.classList.remove('hidden');
-    gaugeEl.classList.toggle('complete', pts >= INITIAL_MELD_MIN);
-    $('initial-gauge-text').textContent = `${pts} / ${INITIAL_MELD_MIN}점`;
-    $('initial-gauge-fill').style.width = `${Math.min(100, (pts / INITIAL_MELD_MIN) * 100)}%`;
+    gaugeEl.classList.toggle('complete', draftPts >= INITIAL_MELD_MIN);
+    $('initial-gauge-text').textContent = `${draftPts} / ${INITIAL_MELD_MIN}점`;
+    $('initial-gauge-fill').style.width = `${Math.min(100, (draftPts / INITIAL_MELD_MIN) * 100)}%`;
   } else {
     gaugeEl.classList.add('hidden');
-  }
-
-  // Hint Apply button visibility
-  $('btn-apply-hint').classList.toggle('hidden', !(myTurn && app.pendingHintCmd));
-
-  // Status badge
-  const badge = $('meld-status-badge');
-  badge.className = 'meld-status-badge';
-  if (!myTurn) {
-    badge.textContent =
-      view.phase === 'FINISHED'
-        ? '🏆 대국이 종료되었습니다.'
-        : `${activePlayer?.name || '상대'}의 차례를 기다리는 중...`;
-  } else if (commitCheck.ok) {
-    badge.classList.add('ok');
-    badge.textContent =
-      me && !me.hasInitialMeld
-        ? `✓ 최초 등록 가능! (${commitCheck.initialMeldScore}점 · ${commitCheck.placedTileIds.length}장)`
-        : `✓ 턴 완료 가능! (타일 ${commitCheck.placedTileIds.length}장 배치)`;
-  } else if (app.draftNewTileIds.size === 0) {
-    badge.classList.add('warn');
-    badge.textContent =
-      me && !me.hasInitialMeld
-        ? `최초 등록 필요 (내 타일로 ${INITIAL_MELD_MIN}점 이상) · 드래그/클릭 배치 또는 뽑기`
-        : '타일을 드래그·클릭해 놓거나, 낼 수 없으면 타일을 뽑으세요';
-  } else {
-    badge.classList.add('err');
-    badge.textContent = `⚠️ ${commitCheck.error || '조합을 완성해주세요'}`;
   }
 
   // Compute smart 3D highlight targets for currently selected rack tiles or lifted board tile
@@ -1440,30 +1398,40 @@ function renderAll() {
     }
   }
 
-  // Rack selection live preview
-  const selPrev = $('selection-preview');
-  if (app.selectedRackIds.length > 0) {
-    const selTiles = app.selectedRackIds
-      .map((id) => app.draftRack.find((t) => t.id === id))
-      .filter(Boolean);
-    const v = validateMeld(selTiles);
-    selPrev.classList.remove('hidden');
-    if (v.valid) {
-      const kindKo = v.kind === 'run' ? '런' : '그룹';
-      selPrev.textContent = `✓ ${selTiles.length}장 · ${kindKo} (${v.value}점)`;
-    } else if (smartTargetMap.size > 0) {
-      const hasJokerSwap = [...smartTargetMap.values()].includes('jokerSwap');
-      selPrev.textContent = hasJokerSwap
-        ? `🃏 보라색 3D 조합 클릭 시 조커 즉시 교체!`
-        : `✨ 초록색 빛나는 3D 조합 ${smartTargetMap.size}곳에 붙일 수 있어요!`;
+  // Simple 1-line guidance banner
+  const badge = $('meld-status-badge');
+  badge.className = 'meld-status-badge';
+  if (!myTurn) {
+    badge.textContent =
+      view.phase === 'FINISHED'
+        ? '🏆 대국 종료!'
+        : `${activePlayer?.name || '상대'}의 차례입니다...`;
+  } else if (commitCheck.ok) {
+    badge.classList.add('ok');
+    badge.textContent =
+      me && !me.hasInitialMeld
+        ? `✓ 최초 등록 완료! (${commitCheck.initialMeldScore}점) · [턴 완료]를 누르세요`
+        : `✓ 타일 ${commitCheck.placedTileIds.length}장 배치됨 · 더 놓거나 [턴 완료]`;
+  } else if (app.draftNewTileIds.size === 0) {
+    const { melds } = findRackClusters(app.draftRack);
+    badge.classList.add('warn');
+    if (me && !me.hasInitialMeld) {
+      badge.textContent =
+        melds.length > 0
+          ? '초록 묶음의 [놓기]를 눌러 30점 이상 채우세요!'
+          : '30점 이상 조합을 만들거나 [🃏 타일 뽑기]를 누르세요';
     } else {
-      selPrev.textContent = `선택 ${selTiles.length}장 · 빈 펠트 또는 3D 조합 클릭`;
+      badge.textContent =
+        melds.length > 0
+          ? '초록 묶음 [놓기] · 타일 드래그 · 또는 [🃏 타일 뽑기]'
+          : '타일을 드래그/더블클릭해 붙이거나 [🃏 타일 뽑기]';
     }
   } else {
-    selPrev.classList.add('hidden');
+    badge.classList.add('err');
+    badge.textContent = `⚠️ ${commitCheck.error || '조합을 완성해주세요'}`;
   }
 
-  // 4. Contextual Board Tile Toolbar
+  // 4. Contextual Board Tile Toolbar (only for pre-existing board tiles lifted for rearranging)
   const btBar = $('board-tile-toolbar');
   if (myTurn && app.selectedBoardTile) {
     const meld = app.draftBoard[app.selectedBoardTile.meldIndex];
@@ -1473,10 +1441,9 @@ function renderAll() {
       const nameStr = tile.isJoker
         ? '★ 조커'
         : `${COLOR_META[tile.color]?.name || ''} ${tile.number}`;
-      $('board-tile-label').textContent = `선택됨: [${nameStr}] — 옮길 3D 조합 클릭`;
+      $('board-tile-label').textContent = `[${nameStr}] → 옮길 3D 조합 클릭`;
       $('btn-bt-new-meld').disabled = meld.tiles.length <= 1;
       $('btn-bt-split').disabled = meld.tiles.length < 2;
-      $('btn-bt-return').disabled = !app.draftNewTileIds.has(tile.id);
     } else {
       btBar.classList.add('hidden');
     }
@@ -1484,18 +1451,67 @@ function renderAll() {
     btBar.classList.add('hidden');
   }
 
-  // 5. Action Buttons state
-  $('btn-place-new').disabled = !myTurn || app.selectedRackIds.length === 0;
-  $('btn-undo').disabled = !myTurn || app.undoStack.length === 0;
-  $('btn-reset-turn').disabled = !myTurn || app.undoStack.length === 0;
-  $('btn-draw-tile').disabled = !myTurn;
-  $('btn-draw-tile').textContent = view.poolCount > 0 ? '🃏 뽑기' : '⏭️ 패스';
-  $('btn-commit-turn').disabled = !myTurn || !commitCheck.ok;
-  $('btn-hint').disabled = !myTurn;
+  // 5. Ultra-Simple Dock Controls:
+  const sortLabels = {
+    smart: '🔀 조합순',
+    run: '🔀 색순',
+    group: '🔀 숫자순',
+    manual: '🔀 수동정렬',
+  };
+  $('btn-cycle-sort').textContent = sortLabels[app.sortMode] || '🔀 조합순';
+  $('btn-smart-auto').disabled = !myTurn;
 
-  $('btn-sort-run').classList.toggle('active', app.sortMode === 'run');
-  $('btn-sort-group').classList.toggle('active', app.sortMode === 'group');
-  $('btn-sort-smart').classList.toggle('active', app.sortMode === 'smart');
+  // Contextual Place Selected Button (only visible when rack tiles are selected!)
+  const placeBtn = $('btn-place-selected');
+  if (myTurn && app.selectedRackIds.length > 0) {
+    placeBtn.classList.remove('hidden');
+    const selTiles = app.selectedRackIds
+      .map((id) => app.draftRack.find((t) => t.id === id))
+      .filter(Boolean);
+    const v = validateMeld(selTiles);
+    if (smartTargetMap.size > 0) {
+      const hasJoker = [...smartTargetMap.values()].includes('jokerSwap');
+      placeBtn.textContent = hasJoker ? '🃏 조커 교체' : '✨ 바로 붙이기';
+    } else if (v.valid) {
+      placeBtn.textContent = `📥 놓기 (${v.value}점)`;
+    } else {
+      placeBtn.textContent = `📥 테이블에 놓기 (${selTiles.length})`;
+    }
+  } else {
+    placeBtn.classList.add('hidden');
+  }
+
+  // Undo / Reset buttons (only visible when you actually placed/edited something this turn!)
+  const hasDraftEdits = myTurn && app.undoStack.length > 0;
+  $('btn-undo').classList.toggle('hidden', !hasDraftEdits);
+  $('btn-reset-turn').classList.toggle('hidden', !(myTurn && app.undoStack.length >= 2));
+
+  // Single Morphing Primary Turn Button (Draw <-> Commit)
+  const primaryBtn = $('btn-primary-turn');
+  if (!myTurn) {
+    primaryBtn.disabled = true;
+    primaryBtn.className = 'btn';
+    primaryBtn.textContent = view.phase === 'FINISHED' ? '🏆 종료' : '대기 중...';
+    primaryBtn.dataset.action = 'none';
+  } else if (app.draftNewTileIds.size === 0 && app.undoStack.length === 0) {
+    primaryBtn.disabled = false;
+    primaryBtn.className = 'btn btn-gold';
+    primaryBtn.textContent = view.poolCount > 0 ? '🃏 타일 뽑기' : '⏭️ 패스';
+    primaryBtn.dataset.action = 'draw';
+  } else if (commitCheck.ok) {
+    primaryBtn.disabled = false;
+    primaryBtn.className = 'btn btn-gold';
+    primaryBtn.textContent = '✅ 턴 완료';
+    primaryBtn.dataset.action = 'commit';
+  } else {
+    primaryBtn.disabled = true;
+    primaryBtn.className = 'btn';
+    primaryBtn.textContent =
+      me && !me.hasInitialMeld
+        ? `30점 필요 (${draftPts}/30)`
+        : '조합 맞추는 중...';
+    primaryBtn.dataset.action = 'none';
+  }
 
   // 6. Render Tactile Player Rack
   renderPlayerRack();
@@ -1556,7 +1572,6 @@ function createRackTileElement(tile) {
   const btn = document.createElement('button');
   const selOrder = app.selectedRackIds.indexOf(tile.id);
   const isSel = selOrder >= 0;
-  const isHint = app.hintTileIds.has(tile.id);
   const isJustDrawn = app.lastDrawnTileId === tile.id;
   const colorClass = tile.isJoker
     ? tile.jokerVariant === 'red'
@@ -1564,7 +1579,7 @@ function createRackTileElement(tile) {
       : 'c-black'
     : `c-${tile.color}`;
 
-  btn.className = `rack-tile ${colorClass}${isSel ? ' selected' : ''}${isHint ? ' hint-glow' : ''}${isJustDrawn ? ' just-drawn' : ''}`;
+  btn.className = `rack-tile ${colorClass}${isSel ? ' selected' : ''}${isJustDrawn ? ' just-drawn' : ''}`;
   btn.type = 'button';
   btn.dataset.tileId = tile.id;
 
@@ -1667,45 +1682,45 @@ function setupHUDControls() {
   $('btn-rules').addEventListener('click', () => $('rules-modal').classList.remove('hidden'));
   $('btn-close-rules').addEventListener('click', () => $('rules-modal').classList.add('hidden'));
 
+  $('btn-toggle-chat').addEventListener('click', () => {
+    app.chatOpen = !app.chatOpen;
+    $('chat-panel').classList.toggle('hidden', !app.chatOpen);
+    $('btn-toggle-chat').classList.toggle('active', app.chatOpen);
+  });
+
   $('btn-back-lobby').addEventListener('click', () => {
     if (confirm('현재 게임을 종료하고 로비로 돌아가시겠습니까?')) {
       returnToLobby();
     }
   });
 
-  // Sort buttons (789 Run, 777 Group, Smart Auto-Cluster)
-  $('btn-sort-run').addEventListener('click', () => {
-    app.sortMode = 'run';
-    app.draftRack = sortRackTiles(app.draftRack, 'run');
+  // Single Sort Cycle Button (smart -> run -> group -> smart)
+  $('btn-cycle-sort').addEventListener('click', () => {
+    const order = ['smart', 'run', 'group'];
+    const curIdx = order.indexOf(app.sortMode);
+    app.sortMode = order[(curIdx + 1) % order.length];
+    app.draftRack = sortRackTiles(app.draftRack, app.sortMode);
     sfx.rackShuffle();
     renderAll();
   });
-  $('btn-sort-group').addEventListener('click', () => {
-    app.sortMode = 'group';
-    app.draftRack = sortRackTiles(app.draftRack, 'group');
-    sfx.rackShuffle();
-    renderAll();
-  });
-  $('btn-sort-smart').addEventListener('click', () => {
-    app.sortMode = 'smart';
-    app.draftRack = sortRackTiles(app.draftRack, 'smart');
-    sfx.rackShuffle();
-    const { melds } = findRackClusters(app.draftRack);
-    if (melds.length > 0) {
-      const sum = melds.reduce((s, m) => s + m.value, 0);
-      showToast(`✨ 완성 가능한 조합 ${melds.length}개 (총 ${sum}점)를 자동으로 묶었습니다!`);
+
+  // 1-Click Smart Auto-Assist
+  $('btn-smart-auto').addEventListener('click', triggerOneClickSmartAuto);
+
+  // Contextual Place / Snap Selected Button
+  $('btn-place-selected').addEventListener('click', () => {
+    if (!isMyTurn() || app.selectedRackIds.length === 0) return;
+    const selTiles = app.selectedRackIds
+      .map((id) => app.draftRack.find((t) => t.id === id))
+      .filter(Boolean);
+    const targets = computeSmartTargetMap(selTiles);
+    if (targets.size > 0) {
+      const [firstMeldIdx] = targets.keys();
+      insertRackTileIdsIntoMeld([...app.selectedRackIds], firstMeldIdx, 'end');
     } else {
-      showToast('현재 손패만으로 완성되는 3장 조합은 아직 없습니다.');
+      placeSelectedRackAsNewMeld();
     }
-    renderAll();
   });
-
-  // Smart Hint & One-Click Apply
-  $('btn-hint').addEventListener('click', triggerSmartHint);
-  $('btn-apply-hint').addEventListener('click', applyPendingHintToDraft);
-
-  // Turn draft controls
-  $('btn-place-new').addEventListener('click', placeSelectedRackAsNewMeld);
 
   $('btn-undo').addEventListener('click', () => {
     if (app.undoStack.length === 0) return;
@@ -1716,7 +1731,6 @@ function setupHUDControls() {
     app.draftNewTileIds = snap.newIds;
     app.selectedRackIds = [];
     app.selectedBoardTile = null;
-    app.pendingHintCmd = null;
     sfx.hoverTick();
     renderAll();
   });
@@ -1727,22 +1741,25 @@ function setupHUDControls() {
     renderAll();
   });
 
-  $('btn-draw-tile').addEventListener('click', handleDrawPoolClick);
-
-  $('btn-commit-turn').addEventListener('click', () => {
-    submitCommand({
-      type: 'COMMIT_TURN',
-      board: app.draftBoard.map((m) => ({
-        id: m.id,
-        tiles: m.tiles.map((t) => t.id),
-      })),
-    });
+  // Single Morphing Primary Turn Button (Draw <-> Commit)
+  $('btn-primary-turn').addEventListener('click', () => {
+    const action = $('btn-primary-turn').dataset.action;
+    if (action === 'draw') {
+      handleDrawPoolClick();
+    } else if (action === 'commit') {
+      submitCommand({
+        type: 'COMMIT_TURN',
+        board: app.draftBoard.map((m) => ({
+          id: m.id,
+          tiles: m.tiles.map((t) => t.id),
+        })),
+      });
+    }
   });
 
   // Contextual board tile toolbar buttons
   $('btn-bt-new-meld').addEventListener('click', moveSelectedBoardTileToNewMeld);
   $('btn-bt-split').addEventListener('click', splitMeldAtSelectedBoardTile);
-  $('btn-bt-return').addEventListener('click', returnSelectedBoardTileToRack);
   $('btn-bt-cancel').addEventListener('click', () => {
     app.selectedBoardTile = null;
     renderAll();

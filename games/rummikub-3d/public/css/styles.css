@@ -629,11 +629,11 @@ html, body {
   left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
-  width: min(1060px, calc(100vw - 24px));
-  padding: 10px 14px 12px;
+  width: min(1020px, calc(100vw - 24px));
+  padding: 9px 14px 11px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 
 .dock-top-bar {
@@ -774,18 +774,19 @@ html, body {
 }
 .cluster-drop-btn {
   appearance: none;
-  border: none;
-  background: rgba(16, 185, 129, 0.32);
-  color: #ecfdf5;
-  font-size: 9.5px;
-  font-weight: 800;
-  padding: 1px 6px;
+  border: 1px solid rgba(110, 231, 183, 0.7);
+  background: linear-gradient(180deg, #10b981, #059669);
+  color: #032015;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 8px;
   border-radius: 999px;
   cursor: pointer;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
 }
 .cluster-drop-btn:hover {
-  background: #10b981;
-  color: #032015;
+  background: #34d399;
+  transform: scale(1.05);
 }
 
 .rack-tile.dragging {
@@ -992,20 +993,20 @@ html, body {
 /* ===== TOAST, EMOJI, TOOLTIP, MODALS ===== */
 #toast-bar {
   position: fixed;
-  top: 70px;
+  top: 14px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 50;
-  padding: 10px 18px;
+  padding: 8px 16px;
   border-radius: 999px;
   background: rgba(12, 20, 22, 0.94);
   border: 1px solid var(--gold);
   color: var(--gold-bright);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
   pointer-events: none;
-  max-width: min(92vw, 520px);
+  max-width: min(90vw, 480px);
   text-align: center;
 }
 

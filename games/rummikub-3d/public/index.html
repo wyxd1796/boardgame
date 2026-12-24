@@ -221,10 +221,10 @@
       <div class="glass-panel toolbar-group">
         <button class="btn btn-sm cam-btn active" data-cam="tabletop" title="기본 3D 시점">🎥<span class="hide-xs"> 테이블</span></button>
         <button class="btn btn-sm cam-btn" data-cam="topdown" title="위에서 내려다보기">🗺️<span class="hide-xs"> 탑뷰</span></button>
-        <button class="btn btn-sm cam-btn hide-xs" data-cam="closeup" title="확대 시점">🔍 근접</button>
-        <button id="btn-mobile-drawer" class="btn btn-sm show-mobile-only" title="플레이어 현황 및 채팅">👥<span class="hide-xxs"> 현황</span></button>
+        <button id="btn-toggle-chat" class="btn btn-sm hidden" title="채팅 열기/닫기">💬<span class="hide-xs"> 채팅</span></button>
+        <button id="btn-mobile-drawer" class="btn btn-sm show-mobile-only" title="플레이어 현황">👥<span class="hide-xxs"> 현황</span></button>
         <button id="btn-sound" class="btn btn-sm" title="사운드 켜기/끄기">🔊</button>
-        <button id="btn-rules" class="btn btn-sm" title="루미큐브 규칙 안내">📜<span class="hide-xs"> 규칙</span></button>
+        <button id="btn-rules" class="btn btn-sm" title="규칙 안내">📜<span class="hide-xs"> 규칙</span></button>
         <button id="btn-back-lobby" class="btn btn-sm btn-danger" title="로비로 돌아가기">🚪<span class="hide-xs"> 나가기</span></button>
       </div>
     </div>
@@ -235,8 +235,8 @@
     <!-- Left Players Rail (Desktop) -->
     <div id="players-rail" class="players-rail"></div>
 
-    <!-- Right Chat & Emoji Panel (Desktop) -->
-    <div class="glass-panel chat-panel">
+    <!-- Right Chat & Emoji Panel (Online only / toggleable) -->
+    <div id="chat-panel" class="glass-panel chat-panel hidden">
       <div class="chat-header">💬 테이블 채팅</div>
       <div id="chat-list" class="chat-list"></div>
       <div class="emoji-bar" id="emoji-bar-desktop">
@@ -257,44 +257,38 @@
       </form>
     </div>
 
-    <!-- Contextual Selected Board Tile Bar -->
+    <!-- Contextual Selected Board Tile Bar (Ultra-compact) -->
     <div id="board-tile-toolbar" class="glass-panel board-tile-toolbar hidden">
-      <span id="board-tile-label" class="bt-label">선택된 테이블 타일</span>
+      <span id="board-tile-label" class="bt-label">선택된 타일</span>
       <div class="bt-actions">
-        <button id="btn-bt-new-meld" class="btn btn-sm">➕ 새 조합으로 빼기</button>
-        <button id="btn-bt-split" class="btn btn-sm">✂️ 여기서 분리</button>
-        <button id="btn-bt-return" class="btn btn-sm">↩️ 손패로 회수</button>
+        <button id="btn-bt-new-meld" class="btn btn-sm">➕ 빼기</button>
+        <button id="btn-bt-split" class="btn btn-sm">✂️ 나누기</button>
         <button id="btn-bt-cancel" class="btn btn-sm">✕</button>
       </div>
     </div>
 
-    <!-- Bottom Tactile Rack & Action Dock -->
+    <!-- Bottom Ultra-Simple Tactile Rack & Action Dock -->
     <div class="glass-panel bottom-dock">
       <div class="dock-top-bar">
         <div class="dock-status-wrap">
           <span id="meld-status-badge" class="meld-status-badge">내 차례를 기다리는 중...</span>
-          <div id="initial-gauge" class="initial-gauge hidden" title="최초 등록 30점 달성 진행도">
+          <div id="initial-gauge" class="initial-gauge hidden" title="최초 등록 30점 진행도">
             <span id="initial-gauge-text" class="ig-text">0 / 30점</span>
             <div class="ig-track"><div id="initial-gauge-fill" class="ig-fill"></div></div>
           </div>
-          <span id="selection-preview" class="selection-preview hidden"></span>
-          <button id="btn-apply-hint" class="btn btn-sm btn-emerald hidden" title="힌트 추천 배치를 테이블에 미리 적용해보기">⚡ 힌트대로 배치</button>
         </div>
 
         <div class="dock-controls">
           <div class="sort-group">
-            <button id="btn-sort-run" class="btn btn-sm active" title="색상별 연속 숫자 정렬 (단축키 1)">789 색순</button>
-            <button id="btn-sort-group" class="btn btn-sm" title="같은 숫자별 정렬 (단축키 2)">777 숫자순</button>
-            <button id="btn-sort-smart" class="btn btn-sm" title="완성된 조합을 자동으로 묶어 정렬 (단축키 3)">✨ 조합묶음</button>
-            <button id="btn-hint" class="btn btn-sm" title="낼 수 있는 조합 힌트 보기">💡<span class="hide-xs"> 힌트</span></button>
+            <button id="btn-cycle-sort" class="btn btn-sm active" title="정렬 방식 전환 (조합순 → 색순 → 숫자순)">🔀 조합순</button>
+            <button id="btn-smart-auto" class="btn btn-sm" title="낼 수 있는 최적 조합을 테이블에 바로 배치해보기">💡 자동추천</button>
           </div>
 
           <div class="turn-actions">
-            <button id="btn-place-new" class="btn btn-sm" disabled title="선택한 타일로 3D 테이블에 새 조합 배치 (Space)">📥 새 조합</button>
-            <button id="btn-undo" class="btn btn-sm" disabled title="직전 배치 되돌리기 (Ctrl+Z)">↩️<span class="hide-xs"> 되돌리기</span></button>
-            <button id="btn-reset-turn" class="btn btn-sm" disabled title="이번 턴 배치 전체 초기화">🔄<span class="hide-xs"> 초기화</span></button>
-            <button id="btn-draw-tile" class="btn btn-sm" disabled title="타일 1장 뽑고 턴 넘기기">🃏 뽑기</button>
-            <button id="btn-commit-turn" class="btn btn-gold btn-sm" disabled title="배치 확정하고 턴 종료 (Enter)">✅ 턴 완료</button>
+            <button id="btn-place-selected" class="btn btn-sm btn-emerald hidden" title="선택한 타일을 테이블에 바로 배치 (Space)">📥 놓기</button>
+            <button id="btn-undo" class="btn btn-sm hidden" title="방금 놓은 타일 되돌리기 (Ctrl+Z)">↩️ 취소</button>
+            <button id="btn-reset-turn" class="btn btn-sm hidden" title="이번 턴 배치 전체 취소">🔄 전체취소</button>
+            <button id="btn-primary-turn" class="btn btn-gold" disabled>🃏 타일 뽑기</button>
           </div>
         </div>
       </div>
@@ -362,12 +356,12 @@
         </li>
         <li><b>최초 등록 (30점 규칙):</b> 첫 등록 때는 <b>내 손패 타일만</b> 사용해 합계 <b>30점 이상</b>의 새 조합을 내려놓아야 합니다. (기존 테이블 조합 변형 불가)</li>
         <li><b>테이블 재배치:</b> 최초 등록 이후에는 턴마다 손패 타일을 최소 1개 이상 내려놓으면서 테이블 위 모든 조합을 자유롭게 붙이고, 나누고, 조커를 빼서 재조합할 수 있습니다. (단, 턴 종료 시 모든 조합이 유효해야 합니다!)</li>
-        <li><b>3D 편의 조작법:</b>
-          <br>• <b>드래그 앤 드롭:</b> 하단 받침대에서 타일을 3D 테이블 빈 펠트나 기존 3D 조합 위로 바로 끌어다 놓을 수 있습니다. (받침대 안에서는 드래그로 수동 순서 변경도 가능!)
-          <br>• <b>자동 조합 묶음 & 더블클릭:</b> <b>[✨ 조합묶음]</b>을 누르면 완성 가능한 조합이 초록 테두리로 자동 묶이며, 타일을 <b>더블클릭</b>하거나 <b>[놓기]</b> 버튼으로 한 번에 선택/배치할 수 있습니다.
-          <br>• <b>스마트 3D 하이라이트 & 자동 분리:</b> 손패 타일을 선택하면 붙일 수 있는 3D 조합이 <b>에메랄드 빛</b>으로 반짝이며, 긴 런 중간에 들어가는 타일은 자동으로 반으로 분리해 삽입해 줍니다.
-          <br>• <b>원클릭 조커 교체:</b> 테이블 위 조커를 대체할 타일을 선택하면 해당 조합이 <b>보라색</b>으로 빛나며, 클릭·드롭 시 조커가 즉시 교체되어 회수됩니다.
-          <br>• <b>단축키:</b> <code>Space</code> 새 조합 · <code>Enter</code> 턴 완료 · <code>Ctrl+Z</code> 되돌리기 · <code>Esc</code> 선택 해제 · <code>1/2/3</code> 정렬 전환.
+        <li><b>초간단 조작법:</b>
+          <br>• <b>1클릭 배치:</b> 손패에 완성된 조합은 초록색 카드로 자동 묶입니다. <b>[놓기]</b> 버튼만 누르면 3D 테이블에 바로 올라갑니다!
+          <br>• <b>붙이기 / 드래그:</b> 타일을 클릭하거나 끌어다 놓으면, 붙일 수 있는 3D 조합이 <b>초록색</b>(조커 교체는 <b>보라색</b>)으로 빛납니다. 타일을 <b>더블클릭</b>하면 맞는 자리에 자동으로 척 붙습니다.
+          <br>• <b>방금 놓은 타일 되돌리기:</b> 방금 테이블에 놓은 타일을 한 번 클릭하면 바로 손패로 돌아옵니다.
+          <br>• <b>자동추천:</b> 고민될 때 <b>[💡 자동추천]</b>을 누르면 최적 조합을 테이블에 미리 놓아줍니다. 마음에 들면 <b>[✅ 턴 완료]</b>, 아니면 <b>[↩️ 취소]</b>!
+          <br>• <b>턴 마치기:</b> 타일을 놓았다면 <b>[✅ 턴 완료]</b>, 낼 타일이 없다면 <b>[🃏 타일 뽑기]</b> 버튼 하나만 누르세요!
         </li>
       </ul>
       <div style="text-align:right; margin-top:14px;">
