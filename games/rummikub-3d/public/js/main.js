@@ -1563,7 +1563,8 @@ function renderPlayersList(view) {
 
     const chip = document.createElement('div');
     chip.className = `m-chip${active ? ' active' : ''}`;
-    chip.textContent = `${p.name} · ${count}장`;
+    const shortName = isMe ? '나' : p.name;
+    chip.innerHTML = `<span class="m-chip-name">${escapeHtml(shortName)}</span><span class="m-chip-cnt">${count}장</span>`;
     mobStrip.appendChild(chip);
   });
 }

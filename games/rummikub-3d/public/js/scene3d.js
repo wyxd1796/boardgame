@@ -68,8 +68,9 @@ export class RummikubScene3D {
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
 
-    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
-    this.camera.position.copy(CAMERA_PRESETS.tabletop.pos);
+    this.camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+    const initPreset = this._getResponsivePreset('tabletop', w, h);
+    this.camera.position.copy(initPreset.pos);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setSize(w, h);
@@ -83,11 +84,11 @@ export class RummikubScene3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
-    this.controls.target.copy(CAMERA_PRESETS.tabletop.target);
+    this.controls.target.copy(initPreset.target);
     this.controls.maxPolarAngle = Math.PI * 0.43;
     this.controls.minPolarAngle = 0.08;
     this.controls.minDistance = 6.2;
-    this.controls.maxDistance = 23.0;
+    this.controls.maxDistance = 42.0;
     this.controls.mouseButtons = {
       LEFT: THREE.MOUSE.PAN,
       MIDDLE: THREE.MOUSE.DOLLY,
@@ -261,9 +262,14 @@ export class RummikubScene3D {
       if (this._disposed) return;
       const w = this.container.clientWidth || window.innerWidth;
       const h = this.container.clientHeight || window.innerHeight;
+      const prevAspect = this.camera.aspect;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
+      // Reframe smoothly if orientation or aspect changed significantly
+      if (Math.abs(prevAspect - this.camera.aspect) > 0.12) {
+        this.setCameraPreset(this.currentPreset);
+      }
     };
     window.addEventListener('resize', this._onResize);
 
@@ -386,8 +392,40 @@ export class RummikubScene3D {
     }
   }
 
+  /**
+   * Adapt camera distance and target vertically so the full 3D table & melds fit cleanly
+   * inside narrow portrait mobile viewports (aspect < 1.2) without cropping left/right or hiding behind the bottom dock.
+   */
+  _getResponsivePreset(name, wOverride, hOverride) {
+    const base = CAMERA_PRESETS[name] || CAMERA_PRESETS.tabletop;
+    const w = wOverride || this.container.clientWidth || window.innerWidth;
+    const h = hOverride || this.container.clientHeight || window.innerHeight;
+    const aspect = w / Math.max(1, h);
+
+    const pos = base.pos.clone();
+    const target = base.target.clone();
+
+    if (aspect < 1.35) {
+      // Scale distance out proportionally as horizontal FOV narrows on portrait/tablet screens
+      const zoomOut = Math.min(2.05, 1.35 / Math.max(0.46, aspect));
+      const offset = pos.clone().sub(target).multiplyScalar(zoomOut);
+      // On portrait phones, shift target slightly +Z so board appears higher above the bottom tile dock
+      if (aspect < 0.85) {
+        target.z += name === 'topdown' ? 1.45 : 1.15;
+        // Tilt slightly more top-down on very narrow portrait screens for easier tapping on melds
+        if (name === 'tabletop') {
+          offset.y *= 1.12;
+          offset.z *= 0.82;
+        }
+      }
+      pos.copy(target).add(offset);
+    }
+
+    return { pos, target };
+  }
+
   setCameraPreset(name) {
-    const preset = CAMERA_PRESETS[name] || CAMERA_PRESETS.tabletop;
+    const preset = this._getResponsivePreset(name);
     this.currentPreset = name;
     this.cameraTween = {
       startPos: this.camera.position.clone(),

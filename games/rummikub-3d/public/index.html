@@ -162,9 +162,9 @@
               </div>
             </div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="online-action-grid">
             <button id="btn-create-room" class="btn btn-gold" style="padding:12px;">🏰 새 방 만들기</button>
-            <div style="display:flex; gap:8px;">
+            <div class="online-join-row">
               <input id="join-code-input" type="text" placeholder="방 코드 4자리" maxlength="4" class="join-code-input" />
               <button id="btn-join-room" class="btn">참가</button>
             </div>
@@ -207,14 +207,14 @@
     <!-- Top Status & Camera Toolbar -->
     <div class="top-bar">
       <div class="glass-panel status-pill">
-        <span id="hud-turn-num" class="muted-label">턴 1</span>
-        <span class="sep">|</span>
+        <span id="hud-turn-num" class="muted-label hide-xs">턴 1</span>
+        <span class="sep hide-xs">|</span>
         <div class="turn-badge">
           <span class="turn-dot"></span>
           <span id="hud-turn-text">차례 준비 중</span>
         </div>
-        <span class="sep">|</span>
-        <span id="hud-pool-pill" class="pool-pill">더미 50장</span>
+        <span class="sep hide-xs">|</span>
+        <span id="hud-pool-pill" class="pool-pill hide-xs">더미 50장</span>
         <span id="hud-timer-pill" class="timer-pill hidden">⏱ 60s</span>
       </div>
 
