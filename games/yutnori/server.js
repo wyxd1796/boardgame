@@ -238,7 +238,7 @@ attachWebSocketServer(server, (ws) => {
         const room = {
           code,
           hostId: clientId,
-          partyMode: msg.partyMode !== false,
+          partyMode: msg.partyMode === true,
           piecesPerPlayer: Number(msg.piecesPerPlayer) === 3 ? 3 : 4,
           status: 'lobby',
           members: [{ id: clientId, name, themeIndex: 0, isBot: false, ready: true, ws }],

@@ -25,6 +25,80 @@
 </head>
 <body>
   <div class="hanji-bg" aria-hidden="true"></div>
+
+  <!-- ==================== EXCEL 365 WINDOW CHROME (Visible ONLY in Excel Theme) ==================== -->
+  <div id="excel-window-chrome" class="excel-window-chrome" aria-label="Excel 도구 모음">
+    <!-- Row 1: Authentic Excel Green Title Bar -->
+    <div class="excel-titlebar">
+      <div class="excel-tb-left">
+        <span class="excel-autosave">자동 저장 <span class="excel-toggle-pill">끔</span></span>
+        <span class="excel-qat-icon" title="저장">💾</span>
+        <span class="excel-qat-icon" title="실행 취소">↶</span>
+        <span class="excel-qat-icon" title="다시 실행">↷</span>
+      </div>
+      <div class="excel-tb-center">
+        <span class="excel-doc-name">2026_4분기_실적보고서_최종.xlsx &nbsp;-&nbsp; Excel</span>
+        <span class="excel-search-mock">검색 (Alt+Q)</span>
+      </div>
+      <div class="excel-tb-right">
+        <span class="excel-user-pill">김대리</span>
+        <span class="excel-win-btn">─</span>
+        <span class="excel-win-btn">☐</span>
+        <span class="excel-win-btn close">✕</span>
+      </div>
+    </div>
+
+    <!-- Row 2: Excel Ribbon Tabs + Discreet Theme Switcher -->
+    <div class="excel-ribbon-tabs">
+      <div class="excel-tab-list">
+        <span class="excel-tab file">파일</span>
+        <span class="excel-tab active">홈</span>
+        <span class="excel-tab">삽입</span>
+        <span class="excel-tab">페이지 레이아웃</span>
+        <span class="excel-tab">수식</span>
+        <span class="excel-tab">데이터</span>
+        <span class="excel-tab">검토</span>
+        <span class="excel-tab">보기</span>
+        <span class="excel-tab">자동화</span>
+      </div>
+      <div class="excel-tab-right">
+        <span class="excel-ribbon-label">보기 테마:</span>
+        <div class="theme-switcher theme-switcher-xs excel-ribbon-switcher" role="group" aria-label="화면 테마 선택">
+          <button type="button" class="theme-opt-btn" data-ui-theme="hanji" title="전통 한지 테마">한지</button>
+          <button type="button" class="theme-opt-btn" data-ui-theme="dark" title="다크 모드 테마">다크</button>
+          <button type="button" class="theme-opt-btn active" data-ui-theme="excel" title="엑셀 스프레드시트 테마">엑셀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 3: Authentic Single-Line Excel Ribbon Toolbar -->
+    <div class="excel-ribbon-strip" aria-hidden="true">
+      <span class="excel-rb-item">붙여넣기 ▾</span>
+      <span class="excel-rb-sep"></span>
+      <span class="excel-rb-box">맑은 고딕 ▾</span>
+      <span class="excel-rb-box sm">11 ▾</span>
+      <span class="excel-rb-btn b">가</span>
+      <span class="excel-rb-btn i">가</span>
+      <span class="excel-rb-btn u">가</span>
+      <span class="excel-rb-btn">田▾</span>
+      <span class="excel-rb-sep"></span>
+      <span class="excel-rb-btn">≡</span>
+      <span class="excel-rb-item">텍스트 줄 바꿈</span>
+      <span class="excel-rb-item">병합하고 가운데 맞춤 ▾</span>
+      <span class="excel-rb-sep"></span>
+      <span class="excel-rb-box">회계 ▾</span>
+      <span class="excel-rb-btn">%</span>
+      <span class="excel-rb-btn">,</span>
+      <span class="excel-rb-sep"></span>
+      <span class="excel-rb-item">조건부 서식 ▾</span>
+      <span class="excel-rb-item">표 서식 ▾</span>
+      <span class="excel-rb-item">셀 스타일 ▾</span>
+      <span class="excel-rb-sep"></span>
+      <span class="excel-rb-item">Σ 자동 합계 ▾</span>
+      <span class="excel-rb-item">정렬 및 필터 ▾</span>
+    </div>
+  </div>
+
   <div id="toast-container" class="toast-container"></div>
   <div id="emoji-stage" class="emoji-stage" aria-hidden="true"></div>
   <div id="yut-callout-overlay" class="yut-callout-overlay hidden" aria-hidden="true"></div>
@@ -68,8 +142,8 @@
             <div class="sub-box">
               <div class="sub-label">새 마당 열기</div>
               <div class="seg-btns" id="online-rule-toggle">
-                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
-                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn active" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn" data-party="true">파티 룰</button>
               </div>
               <button id="btn-create-room" class="btn btn-crimson btn-block">🪵 마당 만들기</button>
             </div>
@@ -107,8 +181,8 @@
             <div class="cfg-group">
               <span class="cfg-label">규칙</span>
               <div class="seg-btns" id="local-rule-toggle">
-                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
-                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn active" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn" data-party="true">파티 룰</button>
               </div>
             </div>
             <div class="cfg-group">
@@ -155,8 +229,8 @@
             <h3>참가자 (<span id="room-member-count">1</span>/4)</h3>
             <div id="room-host-controls" class="host-controls">
               <div class="seg-btns" id="room-rule-toggle">
-                <button type="button" class="seg-btn active" data-party="true">파티 룰</button>
-                <button type="button" class="seg-btn" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn active" data-party="false">정통 룰</button>
+                <button type="button" class="seg-btn" data-party="true">파티 룰</button>
               </div>
               <div class="seg-btns" id="room-pieces-toggle">
                 <button type="button" class="seg-btn" data-pieces="3">말 3개</button>
@@ -199,7 +273,7 @@
       <header class="arena-topbar">
         <div class="topbar-left">
           <span class="brand-yut">윷놀이 한마당</span>
-          <span id="hud-mode-badge" class="hud-pill">파티 룰</span>
+          <span id="hud-mode-badge" class="hud-pill">정통 룰</span>
           <span id="hud-room-badge" class="hud-pill pill-clickable hidden" title="클릭해서 마당 코드 복사">코드: ----</span>
         </div>
 
@@ -225,10 +299,11 @@
       </header>
 
       <!-- Excel Mode Formula Bar (Visible only in Excel Theme) -->
-      <div id="excel-formula-bar" class="excel-formula-bar" aria-hidden="true">
+      <div id="excel-formula-bar" class="excel-formula-bar">
         <span id="excel-cell-ref" class="excel-name-box">F6</span>
-        <span class="excel-fx-badge">fx</span>
+        <span class="excel-fx-controls" aria-hidden="true"><span>✕</span><span>✓</span><span class="excel-fx-badge">fx</span></span>
         <span id="excel-formula-text" class="excel-formula-text">=YUTNORI("1회전", "대기 중")</span>
+        <div id="excel-sticks-cells" class="excel-sticks-cells" title="최근 윷가락 결과"></div>
       </div>
 
       <div class="arena-body">
@@ -239,6 +314,9 @@
             <div class="excel-corner-cell" aria-hidden="true">◢</div>
             <div class="excel-col-headers" aria-hidden="true">
               <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span>
+            </div>
+            <div class="excel-extra-col-headers" aria-hidden="true">
+              <span>G</span><span>H</span><span>I</span><span>J</span><span>K</span>
             </div>
             <div class="excel-row-headers" aria-hidden="true">
               <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
@@ -260,10 +338,40 @@
               </button>
               <div id="board-tooltip" class="board-tooltip hidden"></div>
             </div>
+            <div class="excel-decoy-sheet" aria-hidden="true">
+              <table class="excel-decoy-table">
+                <thead>
+                  <tr><th>구분</th><th>Q1 실적</th><th>Q2 실적</th><th>Q3 실적</th><th>Q4 목표</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>국내 영업</td><td class="num">12,450</td><td class="num">13,820</td><td class="num">14,910</td><td class="num">16,200</td></tr>
+                  <tr><td>해외 법인</td><td class="num">8,340</td><td class="num">9,120</td><td class="num">10,480</td><td class="num">11,500</td></tr>
+                  <tr><td>온라인 채널</td><td class="num">5,690</td><td class="num">6,450</td><td class="num">7,210</td><td class="num">8,400</td></tr>
+                  <tr><td>B2B 제휴</td><td class="num">4,120</td><td class="num">4,380</td><td class="num">4,890</td><td class="num">5,300</td></tr>
+                  <tr><td>유지보수</td><td class="num">2,890</td><td class="num">3,010</td><td class="num">3,150</td><td class="num">3,400</td></tr>
+                  <tr class="sum-row"><td>합계 (백만)</td><td class="num">33,490</td><td class="num">36,780</td><td class="num">40,640</td><td class="num">44,800</td></tr>
+                  <tr><td>전분기 대비</td><td class="pct">+4.2%</td><td class="pct">+9.8%</td><td class="pct">+10.5%</td><td class="pct">+10.2%</td></tr>
+                  <tr><td>영업이익률</td><td class="pct">14.8%</td><td class="pct">15.6%</td><td class="pct">16.3%</td><td class="pct">17.1%</td></tr>
+                  <tr><td>비용 집행률</td><td class="pct">91.2%</td><td class="pct">88.7%</td><td class="pct">89.4%</td><td class="pct">86.0%</td></tr>
+                  <tr><td>목표 달성률</td><td class="pct ok">102.4%</td><td class="pct ok">104.1%</td><td class="pct ok">106.8%</td><td class="pct">진행중</td></tr>
+                </tbody>
+              </table>
+
+              <!-- 2D Yut Roll Visualizer (Visible in Excel Theme when 3D is OFF) -->
+              <div id="excel-2d-yut-panel" class="excel-2d-yut-panel hidden">
+                <div class="excel-2d-head">
+                  <span class="excel-2d-title">차트 1: 항목별 산출 분포</span>
+                  <span id="excel-2d-badge" class="excel-2d-badge">대기 중</span>
+                </div>
+                <div id="excel-2d-stage" class="yut-2d-stage"></div>
+                <div id="excel-2d-caption" class="excel-2d-caption">Space 또는 [데이터 갱신]을 눌러 결과를 확인하세요.</div>
+              </div>
+            </div>
             <div class="excel-sheet-tabs" aria-hidden="true">
-              <span class="excel-sheet-tab active">윷판_Sheet1</span>
-              <span class="excel-sheet-tab">말현황_요약</span>
-              <span class="excel-sheet-tab">확률_계산</span>
+              <span class="excel-sheet-nav">◀ ▶</span>
+              <span class="excel-sheet-tab active">4분기_실적</span>
+              <span class="excel-sheet-tab">부서별_KPI</span>
+              <span class="excel-sheet-tab">예산_집계</span>
               <span class="excel-sheet-plus">＋</span>
             </div>
           </div>
@@ -283,15 +391,24 @@
 
         <!-- Right Sidebar: Emoji Reactions & Chat Only -->
         <aside class="arena-sidebar">
+          <div id="side-2d-yut-card" class="side-card side-2d-yut-card hidden">
+            <div class="side-2d-head">
+              <span class="side-title">🪵 2D 윷 결과</span>
+              <span id="side-2d-badge" class="excel-2d-badge">대기 중</span>
+            </div>
+            <div id="side-2d-stage" class="yut-2d-stage yut-2d-stage-sm"></div>
+            <div id="side-2d-caption" class="excel-2d-caption">윷을 던지면 2D 결과가 표시됩니다.</div>
+          </div>
+
           <div class="side-card">
             <div class="side-title">🎉 흥겨운 추임새</div>
             <div id="emoji-bar" class="emoji-bar">
-              <button type="button" class="emoji-btn" data-emoji="🎉">🎉</button>
-              <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
-              <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
-              <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
-              <button type="button" class="emoji-btn" data-emoji="🍶">🍶</button>
-              <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
+              <button type="button" class="emoji-btn" data-emoji="🎉" data-excel-label="승인">🎉</button>
+              <button type="button" class="emoji-btn" data-emoji="😂" data-excel-label="확인">😂</button>
+              <button type="button" class="emoji-btn" data-emoji="😱" data-excel-label="보류">😱</button>
+              <button type="button" class="emoji-btn" data-emoji="🔥" data-excel-label="긴급">🔥</button>
+              <button type="button" class="emoji-btn" data-emoji="🍶" data-excel-label="협의">🍶</button>
+              <button type="button" class="emoji-btn" data-emoji="👏" data-excel-label="완료">👏</button>
             </div>
           </div>
 
@@ -343,7 +460,7 @@
           </ul>
         </div>
         <div class="rules-section party-box">
-          <h4>🎉 파티 룰 특별 요소 (기본 ON)</h4>
+          <h4>🎉 파티 룰 특별 요소 (선택 옵션)</h4>
           <ul>
             <li><strong>💨 낙 (0칸)</strong>: 약 8% 확률로 윷가락이 멍석 밖으로 튕겨나가 0칸 처리!</li>
             <li><strong>🍶 막걸리 / 🏮 황금 연등</strong>: 윷 한 번 더 던지기!</li>
@@ -370,6 +487,21 @@
       </div>
     </div>
   </div>
+
+  <!-- ==================== EXCEL BOTTOM STATUS BAR (Visible ONLY in Excel Theme) ==================== -->
+  <footer id="excel-statusbar" class="excel-statusbar" aria-hidden="true">
+    <div class="excel-sb-left">
+      <span class="excel-sb-ready">준비</span>
+      <span class="excel-sb-sep"></span>
+      <span>접근성: 모두 양호</span>
+    </div>
+    <div class="excel-sb-right">
+      <span id="excel-sb-stats">평균: 2.50 &nbsp;&nbsp; 개수: 16 &nbsp;&nbsp; 합계: 0</span>
+      <span class="excel-sb-sep"></span>
+      <span class="excel-sb-views">⊞ &nbsp; ▤ &nbsp; ▥</span>
+      <span class="excel-sb-zoom">─ ━━●━━ ＋ &nbsp; 100%</span>
+    </div>
+  </footer>
 
   <script type="module" src="./js/app.js"></script>
 </body>

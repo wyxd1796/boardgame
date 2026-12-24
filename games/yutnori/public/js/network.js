@@ -88,7 +88,7 @@ export class NetworkClient {
     const room = {
       code,
       hostId: this.clientId,
-      partyMode: msg.partyMode !== false,
+      partyMode: msg.partyMode === true,
       piecesPerPlayer: Number(msg.piecesPerPlayer) === 3 ? 3 : 4,
       status: 'lobby',
       members: [

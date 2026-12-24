@@ -1,6 +1,7 @@
 // 윷놀이 한마당 (YUTNORI) — Frontend Controller (Online + Local + AI + Three.js 3D Sticks)
 import {
   PLAYER_THEMES,
+  YUT_RESULTS,
   BOARD_NODES,
   PARTY_TILES,
   FINISH_POS,
@@ -19,9 +20,9 @@ import { Yut3DStage } from './yut3d.js';
 const app = {
   screen: 'home',
   isOnline: false,
-  onlinePartyMode: true,
+  onlinePartyMode: false,
   localCount: 4,
-  localPartyMode: true,
+  localPartyMode: false,
   localPieces: 4,
   localSlots: [
     { name: '선비 1', isBot: false },
@@ -39,9 +40,12 @@ const app = {
   winnerShown: false,
   activeSideTab: 'log',
   enable3D: true,
+  savedEnable3D: true,
   animating3D: false,
   animSeq: 0,
   uiTheme: 'hanji',
+  lastSticksAction: null,
+  lastRendered2DTs: -1,
 };
 
 const UI_THEME_LABELS = {
@@ -50,13 +54,229 @@ const UI_THEME_LABELS = {
   excel: '📊 엑셀 스타일 테마',
 };
 
+const EXCEL_EVENT_CODES = {
+  makgeolli: '추가+1',
+  wind: '가속+2',
+  pouch: '랜덤',
+  frog: '감속-2',
+  goblin: '견제-2',
+  lantern: '보너스',
+};
+
+const EXCEL_TEAM_CODES = ['A팀', 'B팀', 'C팀', 'D팀'];
+
+const EXCEL_EMOJI_NOTES = {
+  '🎉': '[승인] 검토 완료되었습니다.',
+  '😂': '[확인] 내용 확인했습니다.',
+  '😱': '[보류] 재검토 요청합니다.',
+  '🔥': '[긴급] 우선 처리 부탁드립니다.',
+  '🍶': '[협의] 일정 공유 부탁드립니다.',
+  '👏': '[완료] 수고하셨습니다.',
+};
+
+function isExcelTheme() {
+  return app.uiTheme === 'excel';
+}
+
+function update3DButton() {
+  const btn = $('btn-game-3d');
+  if (btn) {
+    if (isExcelTheme()) {
+      btn.textContent = app.enable3D ? '3D: 켬' : '3D: 끔(스텔스)';
+    } else {
+      btn.textContent = app.enable3D ? '✨ 3D 켜짐' : '✨ 3D 꺼짐';
+    }
+  }
+  sync2DYutVisibility();
+}
+
+function sync2DYutVisibility() {
+  const show2D = !app.enable3D;
+  const excelPanel = $('excel-2d-yut-panel');
+  const sideCard = $('side-2d-yut-card');
+  if (excelPanel) excelPanel.classList.toggle('hidden', !show2D);
+  if (sideCard) sideCard.classList.toggle('hidden', !show2D || isExcelTheme());
+  if (show2D) {
+    const curTs = app.lastSticksAction?.ts || 0;
+    const isEmpty = !$('excel-2d-stage')?.children.length;
+    if (isEmpty || curTs !== app.lastRendered2DTs) {
+      render2DYutPanels(false);
+    }
+  }
+}
+
+function build2DYutSticksHtml(act, animate = false) {
+  if (!act || !Array.isArray(act.sticks) || act.sticks.length !== 4) {
+    return [1, 2, 3, 4]
+      .map(
+        (n) => `
+        <div class="yut-2d-col">
+          <div class="yut-2d-stick is-idle"><span class="yut-2d-mark">-</span></div>
+          <span class="yut-2d-axis">S${n} 대기</span>
+        </div>`
+      )
+      .join('');
+  }
+
+  const isNak = act.resultId === 'nak';
+  return act.sticks
+    .map((flat, idx) => {
+      const isBackdoStick = idx === 3;
+      const isRogue = isNak && idx === 3;
+      const animCls = animate ? 'rolling' : '';
+      const delayStyle = animate ? `style="animation-delay:${idx * 45}ms"` : '';
+      const stickCls = flat
+        ? `is-flat ${isBackdoStick ? 'is-backdo' : ''}`
+        : 'is-round';
+      const rogueCls = isRogue ? 'is-nak-rogue' : '';
+
+      let marksHtml = '';
+      if (flat) {
+        marksHtml = isBackdoStick
+          ? `<span class="yut-2d-mark">×</span><span class="yut-2d-mark backdo-seal">빽</span><span class="yut-2d-mark">×</span>`
+          : `<span class="yut-2d-mark">×</span><span class="yut-2d-mark">×</span><span class="yut-2d-mark">×</span>`;
+      } else {
+        marksHtml = `<span class="yut-2d-mark">─</span><span class="yut-2d-mark">─</span>`;
+      }
+
+      const axisLabel = isRogue
+        ? `S${idx + 1} 이탈`
+        : flat
+          ? isBackdoStick
+            ? `S${idx + 1} 빽`
+            : `S${idx + 1} 배`
+          : `S${idx + 1} 등`;
+
+      return `
+        <div class="yut-2d-col">
+          <div class="yut-2d-stick ${stickCls} ${rogueCls} ${animCls}" ${delayStyle}>${marksHtml}</div>
+          <span class="yut-2d-axis">${axisLabel}</span>
+        </div>`;
+    })
+    .join('');
+}
+
+function render2DYutPanels(animate = false) {
+  const act = app.lastSticksAction;
+  app.lastRendered2DTs = act?.ts || 0;
+  const html = build2DYutSticksHtml(act, animate);
+
+  let badgeText = '대기 중';
+  let badgeCls = 'excel-2d-badge';
+  let captionText = isExcelTheme()
+    ? 'Space 또는 [데이터 갱신]을 눌러 결과를 산출하세요.'
+    : '윷을 던지면 2D 윷가락 결과가 표시됩니다.';
+
+  if (act && Array.isArray(act.sticks) && act.sticks.length === 4) {
+    const steps = YUT_RESULTS[act.resultId]?.steps ?? 0;
+    const stepStr = steps > 0 ? `+${steps}칸` : `${steps}칸`;
+    const isBonus = act.resultId === 'yut' || act.resultId === 'mo';
+    badgeText = isBonus ? `${act.resultName} (${stepStr} · +1회)` : `${act.resultName} (${stepStr})`;
+    if (isBonus) badgeCls += ' is-yutmo';
+    else if (act.resultId === 'backdo') badgeCls += ' is-backdo';
+    else if (act.resultId === 'nak') badgeCls += ' is-nak';
+
+    const flatCount = act.sticks.filter(Boolean).length;
+    const roundCount = 4 - flatCount;
+    const actor = app.gameState?.players?.find((p) => p.id === act.playerId);
+    const who = actor ? actor.name : '';
+    captionText =
+      act.resultId === 'nak'
+        ? `${who ? who + ' · ' : ''}낙 (이탈 처리 → 이동 0칸)`
+        : `${who ? who + ' · ' : ''}배 ${flatCount} / 등 ${roundCount} → ${act.resultName} (${stepStr})`;
+  }
+
+  for (const prefix of ['excel-2d', 'side-2d']) {
+    const stageEl = $(`${prefix}-stage`);
+    const badgeEl = $(`${prefix}-badge`);
+    const capEl = $(`${prefix}-caption`);
+    if (stageEl) stageEl.innerHTML = html;
+    if (badgeEl) {
+      badgeEl.className = badgeCls;
+      badgeEl.textContent = badgeText;
+    }
+    if (capEl) capEl.textContent = captionText;
+  }
+}
+
+function syncStealthCopy() {
+  const excel = isExcelTheme();
+  document.title = excel
+    ? '2026_4분기_실적보고서_최종.xlsx - Excel'
+    : '윷놀이 한마당 — 전통 파티 윷놀이 (3D)';
+
+  const heroTitle = document.querySelector('.hero-title');
+  if (heroTitle) heroTitle.textContent = excel ? '2026년 4분기 부서별 실적 집계표' : '윷놀이 한마당';
+
+  const brandYut = document.querySelector('.brand-yut');
+  if (brandYut) brandYut.textContent = excel ? 'Sheet1: 4분기_실적' : '윷놀이 한마당';
+
+  const statusTitle = document.querySelector('.pieces-status-title');
+  if (statusTitle) statusTitle.textContent = excel ? '부서별 진행 요약 (집계표)' : '현재 말 현황';
+
+  const sideTitles = document.querySelectorAll('.arena-sidebar .side-card:not(.side-2d-yut-card) .side-title');
+  if (sideTitles[0]) sideTitles[0].textContent = excel ? '빠른 검토 태그' : '🎉 흥겨운 추임새';
+  if (sideTitles[1]) sideTitles[1].textContent = excel ? '검토 메모' : '💬 채팅';
+
+  const throwMain = document.querySelector('.center-throw-main');
+  if (throwMain) throwMain.textContent = excel ? '▶ 데이터 갱신' : '윷 던지기!';
+
+  const rulesBtn = $('btn-game-rules');
+  if (rulesBtn) rulesBtn.textContent = excel ? '도움말' : '📜 규칙';
+  const exitBtn = $('btn-game-exit');
+  if (exitBtn) exitBtn.textContent = excel ? '닫기' : '🚪 나가기';
+  const homeRulesBtn = $('btn-home-rules');
+  if (homeRulesBtn) homeRulesBtn.textContent = excel ? '작성 가이드' : '📜 윷놀이 규칙';
+
+  const cardHeads = document.querySelectorAll('#screen-home .card-head');
+  if (cardHeads[0]) {
+    cardHeads[0].querySelector('h2').textContent = excel ? '공유 통합 문서 (실시간 협업)' : '온라인 마당 (멀티플레이)';
+    cardHeads[0].querySelector('p').textContent = excel
+      ? '문서 코드로 팀원들과 실시간 시트 동기화 (+ 자동 처리 가능)'
+      : '마당 코드로 친구들과 실시간 윷놀이 (+ AI 혼합 가능)';
+  }
+  if (cardHeads[1]) {
+    cardHeads[1].querySelector('h2').textContent = excel ? '로컬 시트 작성 & 자동 집계' : '로컬 한판 & AI 대전';
+    cardHeads[1].querySelector('p').textContent = excel
+      ? '단일 워크북에서 부서별 진행 현황을 바로 시뮬레이션'
+      : '한 기기에서 친구들과 번갈아 던지거나 AI와 바로 대결';
+  }
+  const createBtn = $('btn-create-room');
+  if (createBtn) createBtn.textContent = excel ? '새 통합 문서 생성' : '🪵 마당 만들기';
+  const joinBtn = $('btn-join-room');
+  if (joinBtn) joinBtn.textContent = excel ? '공유 문서 열기' : '🏮 마당 입장';
+  const startLocalBtn = $('btn-start-local');
+  if (startLocalBtn) startLocalBtn.textContent = excel ? '통합 문서 열기 (집계 시작)' : '🎉 윷판 바로 벌이기!';
+
+  const gameChatInput = $('game-chat-input');
+  if (gameChatInput) gameChatInput.placeholder = excel ? '검토 메모 입력...' : '채팅 입력...';
+  const gameChatSubmit = document.querySelector('#game-chat-form button[type="submit"]');
+  if (gameChatSubmit) gameChatSubmit.textContent = excel ? '등록' : '전송';
+
+  document.querySelectorAll('#emoji-bar .emoji-btn').forEach((btn) => {
+    btn.textContent = excel ? btn.dataset.excelLabel || '확인' : btn.dataset.emoji;
+  });
+
+  updateSoundButtons();
+  update3DButton();
+}
+
 function applyUiTheme(theme, { silent = false } = {}) {
+  const prevTheme = app.uiTheme;
   const valid = theme === 'dark' || theme === 'excel' ? theme : 'hanji';
   app.uiTheme = valid;
   document.documentElement.dataset.theme = valid;
   try {
     localStorage.setItem('yut_ui_theme', valid);
   } catch {}
+
+  // Auto-enable stealth mode (disable flashy 3D sticks) when entering Excel theme, and restore when leaving
+  if (valid === 'excel' && prevTheme !== 'excel') {
+    app.savedEnable3D = app.enable3D;
+    app.enable3D = false;
+  } else if (valid !== 'excel' && prevTheme === 'excel') {
+    app.enable3D = app.savedEnable3D;
+  }
 
   document.querySelectorAll('.theme-opt-btn[data-ui-theme]').forEach((btn) => {
     const isActive = btn.dataset.uiTheme === valid;
@@ -65,8 +285,18 @@ function applyUiTheme(theme, { silent = false } = {}) {
   });
 
   stage3d.setTheme(valid);
-  if (app.gameState) updateExcelFormulaBar(app.gameState);
-  if (!silent) showToast(`${UI_THEME_LABELS[valid]}로 변경되었습니다!`);
+  syncStealthCopy();
+  renderLocalSlots();
+  if (app.room) renderRoom(app.room);
+  if (app.gameState) renderArena(app.gameState);
+
+  if (!silent) {
+    showToast(
+      valid === 'excel'
+        ? '엑셀 보기 모드 적용 (스텔스 3D 끔 — 상단에서 다시 켤 수 있음)'
+        : `${UI_THEME_LABELS[valid]}로 변경되었습니다!`
+    );
+  }
 }
 
 function nodeToExcelRef(nodeId) {
@@ -78,9 +308,32 @@ function nodeToExcelRef(nodeId) {
   return `${cols[cIdx]}${rIdx + 1}`;
 }
 
+function renderExcelSticksCells() {
+  const wrap = $('excel-sticks-cells');
+  if (!wrap) return;
+  const act = app.lastSticksAction;
+  if (!act || !Array.isArray(act.sticks) || act.sticks.length !== 4) {
+    wrap.innerHTML = `<span class="excel-stick-bit">-</span><span class="excel-stick-bit">-</span><span class="excel-stick-bit">-</span><span class="excel-stick-bit">-</span><span class="excel-stick-res">대기</span>`;
+    return;
+  }
+  const bits = act.sticks
+    .map((flat, idx) => {
+      const isBackdo = idx === 3 && flat && act.resultId === 'backdo';
+      const cls = isBackdo ? 'backdo' : flat ? 'flat' : '';
+      const val = isBackdo ? '-1' : flat ? '1' : '0';
+      return `<span class="excel-stick-bit ${cls}">${val}</span>`;
+    })
+    .join('');
+  const resCls = act.resultId === 'nak' ? 'nak' : '';
+  const steps = YUT_RESULTS[act.resultId]?.steps ?? 0;
+  const stepStr = steps > 0 ? `+${steps}` : `${steps}`;
+  wrap.innerHTML = `${bits}<span class="excel-stick-res ${resCls}">${escapeHtml(act.resultName)}(${stepStr})</span>`;
+}
+
 function updateExcelFormulaBar(state) {
   const refEl = $('excel-cell-ref');
   const txtEl = $('excel-formula-text');
+  const sbEl = $('excel-sb-stats');
   if (!refEl || !txtEl || !state) return;
 
   const active = getActivePlayer(state);
@@ -88,11 +341,18 @@ function updateExcelFormulaBar(state) {
     (sum, p) => sum + p.pieces.filter((x) => x.pos === FINISH_POS).length,
     0
   );
+  const totalPieces = state.players.length * state.piecesPerPlayer;
+
+  if (sbEl) {
+    const pct = totalPieces > 0 ? ((finishedTotal / totalPieces) * 100).toFixed(1) : '0.0';
+    sbEl.innerHTML = `진척률: ${pct}% &nbsp;&nbsp; 회전: ${state.round} &nbsp;&nbsp; 완료: ${finishedTotal}/${totalPieces}`;
+  }
+  renderExcelSticksCells();
 
   if (state.phase === 'finished') {
     const winner = state.players.find((p) => p.id === state.winnerId);
     refEl.textContent = 'F6';
-    txtEl.textContent = `=WINNER("${winner ? winner.name : ''}", 회전:${state.round}, 완주:${state.piecesPerPlayer})`;
+    txtEl.textContent = `=IF(완료=${state.piecesPerPlayer}, "${winner ? winner.name : ''}_확정", "진행중")`;
     return;
   }
 
@@ -106,11 +366,11 @@ function updateExcelFormulaBar(state) {
   refEl.textContent = nodeToExcelRef(focusNode);
 
   if (state.phase === 'throw') {
-    txtEl.textContent = `=YUTNORI("${state.round}회전", "${active ? active.name : ''}", "윷_던지기", 기회:${state.throwsLeft}, 완주합계:${finishedTotal})`;
+    txtEl.textContent = `=SUMIFS(실적!A1:F6, 담당자,"${active ? active.name : ''}", 상태,"갱신대기", 회차,${state.round})`;
   } else {
     const curRoll = state.pendingRolls[app.selectedRollIndex];
     const rollStr = curRoll ? `${curRoll.name}(${curRoll.steps > 0 ? '+' : ''}${curRoll.steps})` : '-';
-    txtEl.textContent = `=MOVE_CELL("${active ? active.name : ''}", "${rollStr}", 남은이동:${state.pendingRolls.length})`;
+    txtEl.textContent = `=OFFSET(${refEl.textContent}, "${active ? active.name : ''}", "${rollStr}", 대기:${state.pendingRolls.length})`;
   }
 }
 
@@ -193,8 +453,13 @@ function spawnFloatingEmoji(emoji, senderName, color = '#c9382b') {
 
 function updateSoundButtons() {
   const on = sound.enabled;
-  $('btn-home-sound').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
-  $('btn-game-sound').textContent = on ? '🔊' : '🔇';
+  if (isExcelTheme()) {
+    $('btn-home-sound').textContent = on ? '오디오: 켬' : '오디오: 음소거';
+    $('btn-game-sound').textContent = on ? '음량: 켬' : '음소거';
+  } else {
+    $('btn-home-sound').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐';
+    $('btn-game-sound').textContent = on ? '🔊' : '🔇';
+  }
 }
 
 function getActivePlayer(state) {
@@ -216,14 +481,16 @@ function renderLocalSlots() {
   list.innerHTML = '';
   for (let i = 0; i < app.localCount; i++) {
     const slot = app.localSlots[i];
-    const th = PLAYER_THEMES[i % PLAYER_THEMES.length];
+    const tIdx = i % PLAYER_THEMES.length;
+    const th = PLAYER_THEMES[tIdx];
     const row = document.createElement('div');
     row.className = 'local-slot';
+    const sealText = isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon;
     row.innerHTML = `
-      <span class="team-seal" style="background:${th.color}">${th.icon}</span>
+      <span class="team-seal" data-team-idx="${tIdx}" style="background:${th.color}">${sealText}</span>
       <input type="text" maxlength="12" value="${escapeHtml(slot.name)}" />
       <button type="button" class="bot-toggle-btn ${slot.isBot ? 'is-bot' : ''}">
-        ${slot.isBot ? '🤖 AI' : '👤 사람'}
+        ${isExcelTheme() ? (slot.isBot ? '자동(AI)' : '담당자') : slot.isBot ? '🤖 AI' : '👤 사람'}
       </button>
     `;
     row.querySelector('input').addEventListener('input', (e) => {
@@ -258,6 +525,8 @@ function startLocalGame() {
   app.selectedRollIndex = 0;
   app.selectedPieceId = null;
   app.lastActionTs = 0;
+  app.lastSticksAction = null;
+  app.lastRendered2DTs = -1;
   app.winnerShown = false;
 
   const configs = app.localSlots.slice(0, app.localCount).map((s, idx) => ({
@@ -330,12 +599,13 @@ function renderRoom(room) {
       card.className = 'room-slot-card empty';
       card.textContent = '빈 자리 — 친구 초대 또는 AI 추가';
     } else {
-      const th = PLAYER_THEMES[m.themeIndex % PLAYER_THEMES.length];
+      const tIdx = m.themeIndex % PLAYER_THEMES.length;
+      const th = PLAYER_THEMES[tIdx];
       const isMemberHost = m.id === room.hostId;
       card.className = 'room-slot-card';
       card.style.borderColor = m.id === app.myClientId ? th.color : '';
       card.innerHTML = `
-        <span class="team-seal" style="background:${th.color}">${th.icon}</span>
+        <span class="team-seal" data-team-idx="${tIdx}" style="background:${th.color}">${isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon}</span>
         <div class="room-slot-info">
           <div class="room-slot-name">${escapeHtml(m.name)} ${m.id === app.myClientId ? '<small class="me-tag">(나)</small>' : ''}</div>
           <div class="room-slot-meta">
@@ -440,6 +710,24 @@ function commitYutStateToUI(state) {
 }
 
 function revealThrowOutcome(act) {
+  app.lastSticksAction = act;
+  renderExcelSticksCells();
+  if (!app.enable3D) render2DYutPanels(true);
+  if (isExcelTheme()) {
+    const steps = YUT_RESULTS[act.resultId]?.steps ?? 0;
+    if (act.resultId === 'nak') {
+      sound.nak();
+      showYutCallout('[계산] 낙 (0칸 · 이동 없음)', 'nak');
+    } else if (act.resultId === 'yut' || act.resultId === 'mo') {
+      sound.yutMo();
+      showYutCallout(`[계산] ${act.resultName} (+${steps}칸 · 추가 1회)`, 'yutmo');
+    } else if (act.resultId === 'backdo') {
+      showYutCallout('[계산] 빽도 (-1칸)', '');
+    } else {
+      showYutCallout(`[계산] ${act.resultName} (+${steps}칸)`, '');
+    }
+    return;
+  }
   if (act.resultId === 'nak') {
     sound.nak();
     showYutCallout('낙!! (멍석 밖)', 'nak');
@@ -499,14 +787,16 @@ async function runPieceMoveAnimation(act, mySeq) {
 
   const startNodeId = act.fromPos === OFFBOARD_POS ? 0 : act.fromPos;
   const startNode = BOARD_NODES[startNodeId] || BOARD_NODES[0];
-  const th = PLAYER_THEMES[(act.themeIndex ?? 0) % PLAYER_THEMES.length];
+  const tIdx = (act.themeIndex ?? 0) % PLAYER_THEMES.length;
+  const th = PLAYER_THEMES[tIdx];
 
   const hopper = document.createElement('div');
   hopper.className = 'yut-piece hopping-piece';
+  hopper.dataset.teamIdx = String(tIdx);
   hopper.style.background = `linear-gradient(145deg, ${th.color}, ${th.dark})`;
   hopper.style.left = `${startNode.x}%`;
   hopper.style.top = `${startNode.y}%`;
-  hopper.innerHTML = `${th.icon}${act.stackSize > 1 ? `<span class="stack-badge">×${act.stackSize}</span>` : ''}`;
+  hopper.innerHTML = `${isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon}${act.stackSize > 1 ? `<span class="stack-badge">×${act.stackSize}</span>` : ''}`;
   piecesLayer.appendChild(hopper);
 
   // Brief frame so initial CSS position paints before transitioning to step 1
@@ -525,7 +815,7 @@ async function runPieceMoveAnimation(act, mySeq) {
   // Trigger landing effects (capture / party event / normal landing)
   if (act.captured && act.captured.length > 0) {
     sound.capture();
-    showYutCallout('잡았다!! 한 번 더!', 'yutmo');
+    showYutCallout(isExcelTheme() ? '[갱신] 항목 교체 완료 (+1회)' : '잡았다!! 한 번 더!', 'yutmo');
     if (app.enable3D && stage3d.ready) {
       const landNode = act.path?.[act.path.length - 1] ?? act.dest;
       const nodeEl = document.querySelector(`.board-node[data-node="${landNode}"]`);
@@ -605,7 +895,13 @@ function onGameStateUpdated(state) {
 
 // ---------------- Render Yutnori Arena ----------------
 function renderArena(state) {
-  $('hud-mode-badge').textContent = state.partyMode ? '파티 룰 (빽도·낙·특수칸)' : '정통 룰';
+  $('hud-mode-badge').textContent = isExcelTheme()
+    ? state.partyMode
+      ? '모드: 확장집계'
+      : '모드: 기본집계'
+    : state.partyMode
+      ? '파티 룰 (빽도·낙·특수칸)'
+      : '정통 룰';
   const roomBadge = $('hud-room-badge');
   if (app.isOnline && app.room) {
     roomBadge.textContent = `마당: ${app.room.code}`;
@@ -615,34 +911,47 @@ function renderArena(state) {
   }
 
   const active = getActivePlayer(state);
-  const activeTheme = active ? PLAYER_THEMES[active.themeIndex % PLAYER_THEMES.length] : PLAYER_THEMES[0];
+  const activeIdx = active ? active.themeIndex % PLAYER_THEMES.length : 0;
+  const activeTheme = PLAYER_THEMES[activeIdx];
   const seal = $('turn-seal-dot');
+  seal.dataset.teamIdx = String(activeIdx);
   seal.style.background = activeTheme.color;
-  seal.textContent = activeTheme.icon;
+  seal.textContent = isExcelTheme() ? EXCEL_TEAM_CODES[activeIdx] : activeTheme.icon;
   $('hud-round').textContent = `${state.round}회전`;
 
   if (state.phase === 'finished') {
     const winner = state.players.find((p) => p.id === state.winnerId);
-    $('turn-banner-text').textContent = `👑 ${winner ? winner.name : ''} 장원 급제!`;
+    $('turn-banner-text').textContent = isExcelTheme()
+      ? `[완료] ${winner ? winner.name : ''} 최종 확정`
+      : `👑 ${winner ? winner.name : ''} 장원 급제!`;
   } else if (active) {
     const canAct = canControlTurn(state);
     const stepText =
       state.phase === 'throw'
         ? state.throwsLeft > 1
-          ? `윷을 던지세요! (남은 기회 ${state.throwsLeft}회)`
-          : '윷을 던지세요!'
-        : '이동할 말과 칸을 선택하세요!';
+          ? isExcelTheme()
+            ? `데이터 갱신 대기 (잔여 ${state.throwsLeft}회)`
+            : `윷을 던지세요! (남은 기회 ${state.throwsLeft}회)`
+          : isExcelTheme()
+            ? '데이터 갱신 대기 (Space)'
+            : '윷을 던지세요!'
+        : isExcelTheme()
+          ? '이동할 셀 선택'
+          : '이동할 말과 칸을 선택하세요!';
     $('turn-banner-text').textContent = active.isBot
-      ? `🤖 ${active.name} 생각 중...`
+      ? isExcelTheme()
+        ? `[자동] ${active.name} 처리 중...`
+        : `🤖 ${active.name} 생각 중...`
       : canAct
-        ? `${active.name}님의 차례 — ${stepText}`
-        : `${active.name}님의 차례`;
+        ? `${active.name} — ${stepText}`
+        : `${active.name} 대기 중`;
   }
 
   renderBoard(state);
   renderTurnControls(state);
   renderScoreboard(state);
   updateExcelFormulaBar(state);
+  sync2DYutVisibility();
 }
 
 function renderBoard(state) {
@@ -680,7 +989,20 @@ function renderBoard(state) {
     el.style.left = `${node.x}%`;
     el.style.top = `${node.y}%`;
 
-    if (event) {
+    if (isExcelTheme()) {
+      if (event) {
+        const code = EXCEL_EVENT_CODES[event.id] || '특수';
+        el.innerHTML = `<span class="node-excel-event">${code}</span>`;
+      } else if (node.id === 0) {
+        el.innerHTML = `<span class="node-label">기준(완)</span>`;
+      } else if (node.id === 22) {
+        el.innerHTML = `<span class="node-label">중앙</span>`;
+      } else if (node.label) {
+        el.innerHTML = `<span class="node-label">분기</span>`;
+      } else {
+        el.innerHTML = `<span class="node-excel-ref">${nodeToExcelRef(node.id)}</span>`;
+      }
+    } else if (event) {
       el.innerHTML = `<span class="node-event-icon">${event.icon}</span>`;
     } else if (node.label) {
       el.innerHTML = `<span class="node-label">${node.label}</span>`;
@@ -746,7 +1068,8 @@ function renderBoard(state) {
     if (!node) continue;
 
     stacks.forEach((stack, sIdx) => {
-      const th = PLAYER_THEMES[stack.player.themeIndex % PLAYER_THEMES.length];
+      const tIdx = stack.player.themeIndex % PLAYER_THEMES.length;
+      const th = PLAYER_THEMES[tIdx];
       const repPiece = stack.pieces[0];
       const moveOpt = legalMoves.find(
         (m) => m.fromPos === pos && stack.player.id === active?.id
@@ -758,10 +1081,11 @@ function renderBoard(state) {
       el.className = `yut-piece ${isMovable ? 'movable' : ''} ${isSelected ? 'selected-piece' : ''}`;
       el.dataset.player = stack.player.id;
       el.dataset.pos = String(pos);
+      el.dataset.teamIdx = String(tIdx);
       el.style.background = `linear-gradient(145deg, ${th.color}, ${th.dark})`;
       el.style.left = `${node.x + (stacks.length > 1 ? (sIdx === 0 ? -2.2 : 2.2) : 0)}%`;
       el.style.top = `${node.y + (stacks.length > 1 ? (sIdx === 0 ? -1.8 : 1.8) : 0)}%`;
-      el.innerHTML = `${th.icon}${stack.pieces.length > 1 ? `<span class="stack-badge">×${stack.pieces.length}</span>` : ''}`;
+      el.innerHTML = `${isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon}${stack.pieces.length > 1 ? `<span class="stack-badge">×${stack.pieces.length}</span>` : ''}`;
 
       if (isMovable) {
         const stackTargetMove = moveByNode.get(pos);
@@ -798,11 +1122,19 @@ function renderTurnControls(state) {
   centerBtn.classList.toggle('hidden', !canThrow);
   if (canThrow && active) {
     const isBonus = state.pendingRolls.length > 0 || state.throwsLeft > 1;
-    $('center-throw-badge').textContent = isBonus
-      ? `${active.name} 보너스 기회!`
-      : `${active.name}님의 차례!`;
-    $('center-throw-sub').textContent =
-      state.throwsLeft > 1 ? `남은 기회 ${state.throwsLeft}회 · 클릭/Space` : '클릭 또는 Space';
+    if (isExcelTheme()) {
+      $('center-throw-badge').textContent = isBonus
+        ? `${active.name} 추가 갱신`
+        : `${active.name} 갱신 대기`;
+      $('center-throw-sub').textContent =
+        state.throwsLeft > 1 ? `잔여 ${state.throwsLeft}회 · Space` : '클릭 또는 Space';
+    } else {
+      $('center-throw-badge').textContent = isBonus
+        ? `${active.name} 보너스 기회!`
+        : `${active.name}님의 차례!`;
+      $('center-throw-sub').textContent =
+        state.throwsLeft > 1 ? `남은 기회 ${state.throwsLeft}회 · 클릭/Space` : '클릭 또는 Space';
+    }
   }
 
   // Inline pending rolls bar inside bottom status panel header (never covers the board!)
@@ -811,20 +1143,25 @@ function renderTurnControls(state) {
   rollsBar.innerHTML = '';
 
   if (state.phase === 'finished') {
-    guideEl.textContent = '경기가 종료되었습니다!';
+    guideEl.textContent = isExcelTheme() ? '4분기 실적 집계가 완료되었습니다.' : '경기가 종료되었습니다!';
     return;
   }
 
   if (!canAct) {
-    guideEl.textContent = active?.isBot
-      ? `${active.name}의 차례를 지켜보는 중...`
-      : `${active ? active.name : ''}님의 차례를 기다리는 중...`;
+    guideEl.textContent = isExcelTheme()
+      ? `${active ? active.name : ''} 데이터 처리 대기 중...`
+      : active?.isBot
+        ? `${active.name}의 차례를 지켜보는 중...`
+        : `${active ? active.name : ''}님의 차례를 기다리는 중...`;
     return;
   }
 
   if (state.phase === 'throw') {
-    guideEl.textContent =
-      state.pendingRolls.length > 0
+    guideEl.textContent = isExcelTheme()
+      ? state.pendingRolls.length > 0
+        ? '추가 갱신 가능 — [데이터 갱신] 또는 Space 키를 누르세요.'
+        : '시트 중앙 [데이터 갱신] 또는 Space 키로 다음 값을 산출하세요.'
+      : state.pendingRolls.length > 0
         ? '보너스 윷 기회! 윷판 가운데 버튼을 눌러 한 번 더 던지세요!'
         : '윷판 가운데 [윷 던지기!] 버튼(또는 Space키)을 눌러주세요!';
     return;
@@ -847,7 +1184,9 @@ function renderTurnControls(state) {
   });
 
   const curRoll = state.pendingRolls[app.selectedRollIndex];
-  guideEl.textContent = `[${curRoll?.name}] 윷판에서 반짝이는 도착 칸을 직접 클릭하세요!`;
+  guideEl.textContent = isExcelTheme()
+    ? `[${curRoll?.name}] 초록색 강조 셀을 클릭해 시트에 반영하세요.`
+    : `[${curRoll?.name}] 윷판에서 반짝이는 도착 칸을 직접 클릭하세요!`;
 }
 
 function renderScoreboard(state) {
@@ -856,23 +1195,24 @@ function renderScoreboard(state) {
   listEl.className = 'scoreboard-list scoreboard-horizontal';
   listEl.innerHTML = state.players
     .map((p) => {
-      const th = PLAYER_THEMES[p.themeIndex % PLAYER_THEMES.length];
+      const tIdx = p.themeIndex % PLAYER_THEMES.length;
+      const th = PLAYER_THEMES[tIdx];
       const finished = p.pieces.filter((x) => x.pos === FINISH_POS).length;
       const isTurn = p.id === activeId && state.phase !== 'finished';
       const dots = p.pieces
         .map((pc) => {
           const cls = pc.pos === FINISH_POS ? 'finished' : pc.pos === OFFBOARD_POS ? 'offboard' : '';
-          return `<span class="mini-piece-dot ${cls}" style="background:${th.color}" title="${pc.pos === FINISH_POS ? '완주' : pc.pos === OFFBOARD_POS ? '대기' : pc.pos + '번 칸'}">${pc.pos === FINISH_POS ? '★' : ''}</span>`;
+          return `<span class="mini-piece-dot ${cls}" data-team-idx="${tIdx}" style="background:${th.color}" title="${pc.pos === FINISH_POS ? '완주' : pc.pos === OFFBOARD_POS ? '대기' : pc.pos + '번 칸'}">${pc.pos === FINISH_POS ? (isExcelTheme() ? '✓' : '★') : ''}</span>`;
         })
         .join('');
       return `
         <div class="score-row ${isTurn ? 'is-active' : ''}">
           <div class="score-cell-top">
             <span class="score-cell-name">
-              <span class="team-seal" style="background:${th.color};width:20px;height:20px;font-size:0.68rem">${th.icon}</span>
+              <span class="team-seal" data-team-idx="${tIdx}" style="background:${th.color};width:${isExcelTheme() ? '28px' : '20px'};height:20px;font-size:0.65rem">${isExcelTheme() ? EXCEL_TEAM_CODES[tIdx] : th.icon}</span>
               <span>${escapeHtml(p.name)}</span>
             </span>
-            <strong data-team-text="${p.themeIndex % PLAYER_THEMES.length}">${finished}/${state.piecesPerPlayer}</strong>
+            <strong data-team-text="${tIdx}">${finished}/${state.piecesPerPlayer}</strong>
           </div>
           <div class="score-dots">${dots}</div>
         </div>
@@ -978,8 +1318,9 @@ function bindEvents() {
   $('btn-game-3d').addEventListener('click', () => {
     sound.click();
     app.enable3D = !app.enable3D;
-    $('btn-game-3d').textContent = app.enable3D ? '✨ 3D 켜짐' : '✨ 3D 꺼짐';
-    showToast(app.enable3D ? 'Three.js 3D 윷가락 애니메이션 켜짐!' : '3D 애니메이션 꺼짐');
+    if (!isExcelTheme()) app.savedEnable3D = app.enable3D;
+    update3DButton();
+    showToast(app.enable3D ? '3D 윷가락 애니메이션 켜짐' : '3D 애니메이션 꺼짐 (스텔스)');
   });
 
   const openRules = () => {
@@ -1141,7 +1482,7 @@ function bindEvents() {
     input.value = '';
   });
 
-  // Emoji bar
+  // Emoji bar (quiet review note in Excel stealth mode!)
   $('emoji-bar').addEventListener('click', (e) => {
     const btn = e.target.closest('.emoji-btn');
     if (!btn) return;
@@ -1151,8 +1492,16 @@ function bindEvents() {
       net.send({ type: 'emoji', emoji });
     } else {
       const p = getActivePlayer(app.gameState);
-      const th = p ? PLAYER_THEMES[p.themeIndex % PLAYER_THEMES.length] : PLAYER_THEMES[0];
-      spawnFloatingEmoji(emoji, p ? p.name : '선비', th.color);
+      if (isExcelTheme()) {
+        appendChatMessage($('game-chat-messages'), {
+          senderName: p ? p.name : '담당자',
+          themeIndex: p ? p.themeIndex : 0,
+          text: EXCEL_EMOJI_NOTES[emoji] || '[검토] 확인했습니다.',
+        });
+      } else {
+        const th = p ? PLAYER_THEMES[p.themeIndex % PLAYER_THEMES.length] : PLAYER_THEMES[0];
+        spawnFloatingEmoji(emoji, p ? p.name : '선비', th.color);
+      }
     }
   });
 
@@ -1260,6 +1609,14 @@ function bindNetwork() {
   });
 
   net.on('emoji', ({ emoji, senderName, themeIndex }) => {
+    if (isExcelTheme()) {
+      appendChatMessage($('game-chat-messages'), {
+        senderName,
+        themeIndex: themeIndex ?? 0,
+        text: EXCEL_EMOJI_NOTES[emoji] || '[검토] 확인했습니다.',
+      });
+      return;
+    }
     const th = PLAYER_THEMES[themeIndex % PLAYER_THEMES.length] || PLAYER_THEMES[0];
     spawnFloatingEmoji(emoji, senderName, th.color);
   });

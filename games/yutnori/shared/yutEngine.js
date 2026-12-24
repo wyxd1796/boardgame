@@ -219,7 +219,7 @@ function rollYutOutcome(partyMode) {
 
 export function createInitialGameState(playerConfigs, options = {}) {
   const piecesPerPlayer = Number(options.piecesPerPlayer) === 3 ? 3 : 4;
-  const partyMode = options.partyMode !== false; // default true!
+  const partyMode = options.partyMode === true; // default false (정통 룰)
 
   const players = playerConfigs.map((cfg, idx) => ({
     id: cfg.id || `p_${idx + 1}`,
